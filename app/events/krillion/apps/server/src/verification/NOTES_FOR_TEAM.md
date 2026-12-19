@@ -48,9 +48,11 @@ something I should just change on my own branch): give
 app/events/krillion its own tsconfig.json + package.json/pnpm workspace
 (per A2/A6 step 1, which was M1+M6's job) and have the ROOT tsconfig
 exclude "app/events/krillion" so the two typecheck separately, each in
-its own CI job. Until that's in place, I'll hold off installing any real
-npm packages in my folder and keep verification/_contract.ts dependency
--free, so I don't break root CI for everyone else.
+its own CI job. In the meantime I tested a narrower workaround that
+doesn't touch anything outside my own folder — see "How I'm running my
+own code and tests for now" below — and confirmed it doesn't break root
+`tsc --noEmit`. It's still throwaway scaffolding, not a replacement for
+the real workspace.
 ```
 
 ## 5. A BOM in app/events/krillion/package.json breaks tooling that searches upward
@@ -91,3 +93,21 @@ just for my own module until the real workspace exists. Phase 1 onward
 (`decide.ts` and later) has real passing Vitest tests. Phase 0 (`fake.ts`)
 predates this setup and was checked by hand instead — worth a quick look
 once there's a shared test runner everyone can run it with.
+
+## Status: all 6 phases done (branch m3/verification)
+
+- `createVerification({ redis, repo })` in `index.ts` is the real thing,
+  matching `IVerification` from A6 exactly. `createFakeVerification`
+  (Phase 0) is still there too if anyone wants the simpler stand-in.
+- 81 passing tests, including a 150-submission end-to-end run and an
+  "AI outage" run (everything the bank doesn't know becomes pending,
+  nothing crashes) — the two "done when" checks from my section.
+- Still waiting on: the real `@krillion/shared` (I'm using
+  `_contract.ts`, a temporary copy) and the real `db/repo.ts` (I'm using
+  `testSupport/fakeRepo.ts` for tests; the real `createVerification`
+  takes a real `IRepo` as a parameter, so swapping it in needs no changes
+  here once M6 publishes it).
+- Also untested here because it needs a real Postgres: `jobQueue.pgboss.ts`.
+  Worth a trial run against M6's docker-compose Postgres once that
+  exists, before the event.
+- Items 1–5 above are still open asks for the team.
