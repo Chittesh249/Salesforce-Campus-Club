@@ -3,19 +3,20 @@
  * ------------------------------------------------------------
  * packages/shared (owned by M1) and apps/server/src/db/repo.ts (owned by M6)
  * are still empty stubs. Everything in this file is copied from the team
- * plan (sections A4, A5, A6, A12) so the verification module can be built
- * and tested against the exact contract now.
+ * plan (sections A4, A5, A6, A7, A12) so the verification module can be
+ * built and tested against the exact contract now.
  *
  * Once M1 publishes @krillion/shared and M6 publishes the real IRepo:
  *   1. Replace every `import { X } from './_contract'` in this folder
  *      with `import { X } from '@krillion/shared'` (types/constants) or
  *      the real repo wiring (IRepo).
  *   2. Delete this file.
- *   3. Delete the temporary normalize()/matchBank() below — use the real
- *      ones from @krillion/shared instead.
+ *   3. Delete the temporary normalize()/matchBank()/verdictCacheKey below
+ *      — use the real ones from @krillion/shared instead.
  *
  * Do not add anything to this file that isn't already in the team plan.
  */
+import { createHash } from 'node:crypto';
 
 // ---------- A4: core types (subset M3 needs) ----------
 
@@ -227,4 +228,22 @@ export function matchBank(
   if (bestAnswerId === null) return null;
   if (ambiguous) return null;
   return { answerId: bestAnswerId, method: 'fuzzy' };
+}
+
+// ---------- A7: temporary verdict cache key builder ----------
+// Real version lives in @krillion/shared/src/redisKeys.ts (owned by M1).
+
+/**
+ * vc:{questionId}:{rubricVersion}:{validatorVersion}:{sha256(normalized)}
+ * Bump rubricVersion when question rules change, validatorVersion when
+ * the model/prompt/schema/validation logic changes (A13 #6).
+ */
+export function verdictCacheKey(args: {
+  questionId: string;
+  rubricVersion: number;
+  validatorVersion: string;
+  normalized: string;
+}): string {
+  const hash = createHash('sha256').update(args.normalized).digest('hex');
+  return `vc:${args.questionId}:${args.rubricVersion}:${args.validatorVersion}:${hash}`;
 }
