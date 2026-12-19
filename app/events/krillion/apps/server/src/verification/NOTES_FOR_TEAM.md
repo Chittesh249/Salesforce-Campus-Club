@@ -53,13 +53,41 @@ npm packages in my folder and keep verification/_contract.ts dependency
 -free, so I don't break root CI for everyone else.
 ```
 
-## Also: no test runner anywhere yet
+## 5. A BOM in app/events/krillion/package.json breaks tooling that searches upward
 
-Nobody has set up Vitest (or any test runner) at the root or inside
-app/events/krillion yet — there's no node_modules, no lockfile for the
-krillion folder, nothing to run `pnpm test` with. I can't "run tests after
-every change" until that exists. This is blocked on the same root-CI
-question above (item 4): once we know whether krillion gets its own
-tsconfig/package.json, I'll add Vitest there and start running real tests
-from Phase 1 onward. Phase 0 (`fake.ts`) has no automated test yet for
-this reason — I checked its logic by hand instead.
+```
+[CONTRACT] app/events/krillion/package.json starts with a UTF-8 BOM, which
+makes anything that parses it as plain JSON.parse (not all parsers skip
+the BOM) throw. I hit this via Vite's postcss-config search, which walks
+up from any subfolder and crashed on it. Easy fix whenever someone who
+owns that file is making a change anyway: re-save it as UTF-8 without a
+BOM.
+```
+
+## How I'm running my own code and tests for now
+
+Since nobody has set up a pnpm workspace for krillion yet (item 4 above),
+I added a small, self-contained `package.json` + `tsconfig.json` +
+`vitest.config.ts` **inside my own `verification/` folder only** — its
+own `node_modules/` (gitignored) holds zod, p-limit, openai, pg-boss,
+vitest, and friends. I tested that this does NOT touch or break the root
+build: root `npx tsc --noEmit` still resolves everything fine (TypeScript
+finds packages in my nested node_modules via normal upward lookup), and
+nothing outside `verification/` changed. Run my tests with:
+```
+cd app/events/krillion/apps/server/src/verification
+npm install   # first time only
+npm test
+```
+This is meant to be throwaway scaffolding — once the real pnpm workspace
+(item 4) exists, these files should be deleted and my dependencies moved
+into it.
+
+## Test runner status (update)
+
+Nobody has set up Vitest at the root or for the whole krillion folder
+yet — see the scoped, throwaway setup described above, which I'm using
+just for my own module until the real workspace exists. Phase 1 onward
+(`decide.ts` and later) has real passing Vitest tests. Phase 0 (`fake.ts`)
+predates this setup and was checked by hand instead — worth a quick look
+once there's a shared test runner everyone can run it with.
