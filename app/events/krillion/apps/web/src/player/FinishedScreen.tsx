@@ -1,10 +1,8 @@
 "use client";
 
-import { Award, Compass, RotateCcw, Trophy } from "lucide-react";
 import type { ConnectionStatus, LeaderboardEntry } from "../lib/contracts";
 import { getOceanDepthZone } from "../lib/gameStore";
 import { ConnectionBanner } from "./components/ConnectionBanner";
-import DepthGauge from "./components/DepthGauge";
 import LeaderboardPanel from "./components/LeaderboardPanel";
 import OceanStage from "./components/OceanStage";
 import { GameFooter, GameHeader } from "./components/PixelLogo";
@@ -14,7 +12,8 @@ import styles from "./FinishedScreen.module.css";
 interface FinishedScreenProps {
   playerName: string;
   finalScore: number;
-  finalDepth: number;
+  /** Leave out when the server never sent a depth. */
+  finalDepth?: number;
   leaderboard: LeaderboardEntry[];
   me: LeaderboardEntry | null;
   currentPlayerId?: string;
@@ -32,86 +31,57 @@ export default function FinishedScreen({
   connectionStatus = "connected",
   onReturnToSurface,
 }: FinishedScreenProps) {
-  const zone = getOceanDepthZone(finalDepth);
+  const known = typeof finalDepth === "number";
 
   return (
     <OceanStage depth={finalDepth} mood="finished">
-      <GameHeader
-        connectionStatus={connectionStatus}
-        depth={finalDepth}
-        showDepth
-        badgeText="EXPEDITION COMPLETE"
-      />
-
-      <ConnectionBanner status={connectionStatus} />
+      <GameHeader connectionStatus={connectionStatus} />
+      {connectionStatus !== "mock" && <ConnectionBanner status={connectionStatus} />}
 
       <main className={styles.main}>
-        <div className={styles.crest}>
-          <Trophy size={16} />
-          <span>DIVE LOG FINALIZED</span>
-        </div>
+        <section className={styles.log}>
+          <h1 className={styles.title}>Expedition complete</h1>
+          <p className={styles.subtitle}>
+            {known
+              ? `${playerName}, you reached the ${getOceanDepthZone(finalDepth).label.toLowerCase()}.`
+              : `Well dived, ${playerName}.`}
+          </p>
 
-        <h1 className={styles.title}>EXPEDITION COMPLETE</h1>
-        <p className={styles.subtitle}>
-          Well dived, <strong>{playerName}</strong>! Your vessel has reached the final depth reading.
-        </p>
-
-        <div className={styles.subBay}>
           <PixelSubmarine mode="finished" size="lg" />
-        </div>
 
-        {/* Final Telemetry Deck */}
-        <section className={styles.summaryGrid}>
-          <div className={styles.summaryTile}>
-            <span className={styles.tileLabel}>
-              <Award size={13} />
-              FINAL RANK
-            </span>
-            <strong className={styles.rankColor}>
-              {me ? `#${me.rank}` : "—"}
-            </strong>
-          </div>
+          <p className={styles.depth}>
+            {known ? finalDepth : "–"}
+            <span>m deep</span>
+          </p>
 
-          <div className={styles.summaryTile}>
-            <span className={styles.tileLabel}>
-              <Trophy size={13} />
-              FINAL SCORE
-            </span>
-            <strong className={styles.scoreColor}>{finalScore} pts</strong>
-          </div>
-
-          <div className={styles.summaryTile}>
-            <span className={styles.tileLabel}>
-              <Compass size={13} />
-              FINAL DEPTH
-            </span>
-            <strong style={{ color: zone.accent }}>{finalDepth} m</strong>
-            <span className={styles.zoneNote}>{zone.label}</span>
-          </div>
+          <dl className={styles.summary}>
+            <div>
+              <dt>Final rank</dt>
+              <dd className={styles.rank}>{me ? `#${me.rank}` : "–"}</dd>
+            </div>
+            <div>
+              <dt>Final score</dt>
+              <dd>{finalScore}</dd>
+            </div>
+          </dl>
         </section>
 
-        <DepthGauge depth={finalDepth} />
-
-        <LeaderboardPanel
-          top={leaderboard}
-          me={me}
-          currentPlayerId={currentPlayerId}
-          title="FINAL TOP 10 STANDINGS"
-        />
-
-        {onReturnToSurface && (
-          <button
-            type="button"
-            className={styles.returnBtn}
-            onClick={onReturnToSurface}
-          >
-            <RotateCcw size={16} />
-            <span>RETURN TO SURFACE</span>
-          </button>
-        )}
+        <div className={styles.board}>
+          <LeaderboardPanel
+            top={leaderboard}
+            me={me}
+            currentPlayerId={currentPlayerId}
+            title="Final top 10"
+          />
+          {onReturnToSurface && (
+            <button type="button" className={styles.returnBtn} onClick={onReturnToSurface}>
+              Return to surface
+            </button>
+          )}
+        </div>
       </main>
 
-      <GameFooter rightText="THANKS FOR DIVING WITH KRILLION" />
+      <GameFooter rightText="Thanks for diving with KRILLION" />
     </OceanStage>
   );
 }

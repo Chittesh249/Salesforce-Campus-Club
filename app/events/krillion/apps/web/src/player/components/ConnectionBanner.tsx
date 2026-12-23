@@ -1,9 +1,10 @@
 "use client";
 
-import { AlertTriangle, Radio, ShieldAlert, WifiOff } from "lucide-react";
+import { AlertTriangle, Radio, WifiOff } from "lucide-react";
 import type { ConnectionStatus } from "../../lib/contracts";
 import OceanStage from "./OceanStage";
-import { GameFooter, GameHeader } from "./PixelLogo";
+import { GameHeader } from "./PixelLogo";
+import PixelSubmarine from "./PixelSubmarine";
 import styles from "./ConnectionBanner.module.css";
 
 interface ConnectionBannerProps {
@@ -17,7 +18,7 @@ export function ConnectionBanner({ status }: ConnectionBannerProps) {
     return (
       <div className={`${styles.banner} ${styles.warn}`} role="status" aria-live="polite">
         <Radio size={15} />
-        <span>SIGNAL LOST — RECONNECTING TO SURFACE RELAY...</span>
+        <span>Signal lost. Reconnecting…</span>
       </div>
     );
   }
@@ -26,7 +27,7 @@ export function ConnectionBanner({ status }: ConnectionBannerProps) {
     return (
       <div className={`${styles.banner} ${styles.err}`} role="alert">
         <WifiOff size={15} />
-        <span>DISCONNECTED FROM GAME SERVER. WAITING FOR SIGNAL...</span>
+        <span>Disconnected from the game server. Your place is saved in this tab, so refresh to try again.</span>
       </div>
     );
   }
@@ -35,7 +36,7 @@ export function ConnectionBanner({ status }: ConnectionBannerProps) {
     return (
       <div className={`${styles.banner} ${styles.info}`} role="status">
         <Radio size={15} />
-        <span>ESTABLISHING SONAR LINK...</span>
+        <span>Connecting to the game server…</span>
       </div>
     );
   }
@@ -44,7 +45,7 @@ export function ConnectionBanner({ status }: ConnectionBannerProps) {
     return (
       <div className={`${styles.banner} ${styles.mock}`} role="status">
         <AlertTriangle size={14} />
-        <span>OFFLINE DEMO PREVIEW — SIMULATED SERVER FIXTURES</span>
+        <span>Demo dive with made-up results. No server is connected.</span>
       </div>
     );
   }
@@ -53,7 +54,7 @@ export function ConnectionBanner({ status }: ConnectionBannerProps) {
     return (
       <div className={`${styles.banner} ${styles.mock}`} role="status">
         <AlertTriangle size={14} />
-        <span>BACKEND NOT CONNECTED — SET NEXT_PUBLIC_SERVER_URL FOR LIVE PLAY</span>
+        <span>The live game server isn’t set up yet. You can still try the demo dive.</span>
       </div>
     );
   }
@@ -70,34 +71,24 @@ export function KickedScreen({ reason, onReturnToSurface }: KickedScreenProps) {
   const isKicked = reason === "kicked";
 
   return (
-    <OceanStage depth={120} mood="calm">
-      <GameHeader connectionStatus={reason} badgeText="SIGNAL TERMINATED" />
+    <OceanStage mood="calm">
+      <GameHeader connectionStatus={reason} />
       <main className={styles.kickedMain}>
-        <section className={styles.kickedPanel}>
-          <div className={styles.kickedIcon}>
-            <ShieldAlert size={36} />
-          </div>
-          <span className={styles.kickedTag}>
-            {isKicked ? "DUPLICATE SESSION DETECTED" : "ACCESS DENIED"}
-          </span>
-          <h1>{isKicked ? "Submarine Hijacked!" : "Sonar Clearance Lost"}</h1>
+        <PixelSubmarine mode="none" size="lg" />
+        <section className={styles.kickedPanel} role="alert">
+          <h1>{isKicked ? "You joined from another device" : "Your session has ended"}</h1>
           <p>
             {isKicked
-              ? "You joined this expedition from another device or tab. Only one active submarine link is allowed per diver."
-              : "Your session token is no longer valid. Return to the surface and rejoin with the expedition code."}
+              ? "Each diver can only use one device or tab at a time. Carry on there, or return to the surface to join again here."
+              : "Return to the surface and join again with the game code."}
           </p>
           {onReturnToSurface && (
-            <button
-              type="button"
-              className={styles.surfaceButton}
-              onClick={onReturnToSurface}
-            >
-              RETURN TO SURFACE
+            <button type="button" className={styles.surfaceButton} onClick={onReturnToSurface}>
+              Return to surface
             </button>
           )}
         </section>
       </main>
-      <GameFooter />
     </OceanStage>
   );
 }

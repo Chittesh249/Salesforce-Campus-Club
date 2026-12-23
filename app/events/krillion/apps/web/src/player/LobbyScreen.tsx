@@ -1,6 +1,5 @@
 "use client";
 
-import { Radio, Users } from "lucide-react";
 import type { ConnectionStatus } from "../lib/contracts";
 import { ConnectionBanner } from "./components/ConnectionBanner";
 import OceanStage from "./components/OceanStage";
@@ -21,73 +20,52 @@ export default function LobbyScreen({
   gameCode,
   playerCount = null,
   connectionStatus = "connected",
-  depth = 0,
+  depth,
 }: LobbyScreenProps) {
-  return (
-    <OceanStage depth={depth} mood="surface">
-      <GameHeader
-        connectionStatus={connectionStatus}
-        depth={depth}
-        showDepth
-      />
+  const waiting =
+    connectionStatus === "connected" || connectionStatus === "mock"
+      ? "Waiting for the host to start"
+      : "Waiting for a connection";
 
-      <ConnectionBanner status={connectionStatus} />
+  return (
+    <OceanStage depth={depth} mood="surface" crew={playerCount ?? undefined}>
+      <GameHeader connectionStatus={connectionStatus} />
+      {connectionStatus !== "mock" && <ConnectionBanner status={connectionStatus} />}
 
       <main className={styles.main}>
-        <div className={styles.surfaceTag}>
-          <Radio size={14} />
-          <span>ROOM {gameCode}</span>
-        </div>
-
-        <h1 className={styles.heading}>HOLDING AT SURFACE</h1>
-        <p className={styles.sub}>
-          Welcome aboard, <strong>{playerName}</strong>. Your vessel is docked and ready to descend.
-        </p>
-
-        <div className={styles.harbor}>
+        <div className={styles.berth}>
           <PixelSubmarine mode="surface" size="lg" />
-          <div className={styles.buoyLine} aria-hidden="true" />
+          <strong className={styles.nameplate}>{playerName}</strong>
         </div>
 
-        <section className={styles.statusConsole} aria-live="polite">
-          <div className={styles.consoleTop}>
-            <span>MISSION STATUS</span>
-            <span className={styles.pulseBars} aria-hidden="true">
+        <section className={styles.console} aria-live="polite">
+          <h1 className={styles.heading}>
+            {waiting}
+            <span className={styles.dots} aria-hidden="true">
               <i />
               <i />
               <i />
             </span>
-          </div>
-
-          <div className={styles.consoleBody}>
-            <h2>Waiting for Host to Launch Dive</h2>
-            <p>
-              Keep this tab open. When the captain starts the round, your sonar challenge will appear automatically.
-            </p>
-
-            <div className={styles.crewRow}>
-              <div className={styles.crewStat}>
-                <span className={styles.statLabel}>DIVER</span>
-                <strong>{playerName}</strong>
-              </div>
-              <div className={styles.crewStat}>
-                <span className={styles.statLabel}>ROOM CODE</span>
-                <strong className={styles.codeVal}>{gameCode}</strong>
-              </div>
-              {typeof playerCount === "number" && (
-                <div className={styles.crewStat}>
-                  <span className={styles.statLabel}>
-                    <Users size={12} /> CREW
-                  </span>
-                  <strong className={styles.countVal}>{playerCount}</strong>
-                </div>
-              )}
+          </h1>
+          <p className={styles.sub}>
+            Keep this tab open. The first question appears here as soon as the dive begins.
+          </p>
+          <dl className={styles.facts}>
+            <div>
+              <dt>Game code</dt>
+              <dd>{gameCode}</dd>
             </div>
-          </div>
+            {typeof playerCount === "number" && (
+              <div>
+                <dt>{playerCount === 1 ? "Diver here" : "Divers here"}</dt>
+                <dd>{playerCount}</dd>
+              </div>
+            )}
+          </dl>
         </section>
       </main>
 
-      <GameFooter rightText="AWAITING LAUNCH ORDER" />
+      <GameFooter />
     </OceanStage>
   );
 }

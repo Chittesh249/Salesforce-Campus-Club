@@ -1,19 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ArrowDown, BarChart3, CheckCircle2, Sparkles, Target, XCircle } from "lucide-react";
+import { memo } from "react";
 import type {
   ConnectionStatus,
   LeaderboardEntry,
   RarityTier,
 } from "../lib/contracts";
-import { getOceanDepthZone } from "../lib/gameStore";
 import { ConnectionBanner } from "./components/ConnectionBanner";
-import DepthGauge from "./components/DepthGauge";
 import LeaderboardPanel from "./components/LeaderboardPanel";
 import OceanStage from "./components/OceanStage";
-import { GameFooter, GameHeader } from "./components/PixelLogo";
+import { GameHeader } from "./components/PixelLogo";
 import PixelSubmarine, { type SubmarineMode } from "./components/PixelSubmarine";
+import { useDescent } from "./useDescent";
 import styles from "./RevealScreen.module.css";
 
 interface DistributionItem {
@@ -51,55 +49,124 @@ interface RevealScreenProps {
   connectionStatus?: ConnectionStatus;
 }
 
-const RARITY_PRESENTATION: Record<
-  RarityTier,
-  { badge: string; headline: string; caption: string; subMode: SubmarineMode }
-> = {
+interface Presentation {
+  badge: string;
+  headline: string;
+  caption: string;
+  subMode: SubmarineMode;
+}
+
+const RARITY_PRESENTATION: Record<RarityTier, Presentation> = {
   legendary: {
-    badge: "ABYSSAL DISCOVERY",
-    headline: "Legendary Dive!",
-    caption: "Almost nobody found this — massive descent granted!",
+    badge: "Legendary",
+    headline: "Into the abyss!",
+    caption: "Hardly anyone thought of that.",
     subMode: "legendary",
   },
   epic: {
-    badge: "EPIC SIGNAL",
-    headline: "Incredible Pick!",
-    caption: "Deep-trench rarity — plunging far below the reef!",
+    badge: "Epic",
+    headline: "What a plunge!",
+    caption: "Very few divers went there.",
     subMode: "epic",
   },
   rare: {
-    badge: "RARE FIND",
-    headline: "Deep Descent!",
-    caption: "A scarce answer — your submarine dives deeper!",
+    badge: "Rare",
+    headline: "Deep dive!",
+    caption: "Only a handful of divers matched you.",
     subMode: "rare",
   },
   uncommon: {
-    badge: "UNCOMMON",
-    headline: "Clean Dive!",
-    caption: "Nice originality — steady descent unlocked.",
+    badge: "Uncommon",
+    headline: "Good depth",
+    caption: "A little off the usual route.",
     subMode: "uncommon",
   },
   common: {
-    badge: "COMMON",
-    headline: "Safe Passage",
-    caption: "Valid answer, shared by many — modest descent.",
+    badge: "Common",
+    headline: "Small descent",
+    caption: "A lot of divers said the same.",
     subMode: "common",
   },
   invalid: {
-    badge: "INVALID SIGNAL",
-    headline: "No Descent",
-    caption: "Answer was not accepted — holding current depth.",
+    badge: "Not accepted",
+    headline: "No descent",
+    caption: "That answer didn’t count this time.",
     subMode: "invalid",
   },
   none: {
-    badge: "NO TRANSMISSION",
-    headline: "Held Position",
-    caption: "No answer received — submarine stays put.",
+    badge: "No answer",
+    headline: "Holding depth",
+    caption: "Nothing was sent, so you stay where you are.",
     subMode: "none",
   },
 };
 
-export default function RevealScreen({
+/** Used when the server accepts an answer but sends no rarity tier. */
+const UNRATED: Presentation = {
+  badge: "Accepted",
+  headline: "Answer counted",
+  caption: "The server accepted your answer.",
+  subMode: "common",
+};
+
+const Distribution = memo(function Distribution({
+  distribution,
+  yourCanonical,
+  validTotal,
+}: {
+  distribution: DistributionItem[];
+  yourCanonical?: string | null;
+  validTotal: number;
+}) {
+  const highest = Math.max(...distribution.map((item) => item.count), 1);
+  return (
+    <section className={styles.distPanel} aria-label="What everyone said">
+      <h2>What everyone said</h2>
+      {distribution.length === 0 ? (
+        <p className={styles.emptyDist}>No accepted answers this round.</p>
+      ) : (
+        <ul>
+          {distribution.map((item, index) => {
+            const isMine = Boolean(yourCanonical) && item.label === yourCanonical;
+            return (
+              <li key={item.label} className={isMine ? styles.mine : ""}>
+                <span className={styles.distLabel}>
+                  {item.label}
+                  {isMine && <em> you</em>}
+                </span>
+                <strong>{item.count}</strong>
+                <span className={styles.barTrack} aria-hidden="true">
+                  <i
+                    style={{
+                      width: `${(item.count / highest) * 100}%`,
+                      animationDelay: `${0.25 + index * 0.07}s`,
+                    }}
+                  />
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className={styles.distTotal}>
+        {validTotal} accepted {validTotal === 1 ? "answer" : "answers"} in total
+      </p>
+    </section>
+  );
+});
+
+/** Restarts the dive for each new result, but not for a repeat of the same one. */
+export default function RevealScreen(props: RevealScreenProps) {
+  const { previousDepth, depth, pointsEarned, rarityTier, isValid, yourAnswer } = props;
+  return (
+    <RevealDive
+      key={[previousDepth, depth, pointsEarned, rarityTier, isValid, yourAnswer].join("|")}
+      {...props}
+    />
+  );
+}
+
+function RevealDive({
   isValid,
   matchedCount,
   validTotal,
@@ -110,7 +177,7 @@ export default function RevealScreen({
   yourCanonical,
   rarityTier,
   previousDepth = 0,
-  depth = 0,
+  depth,
   depthDelta,
   leaderboard,
   myLeaderboardEntry = null,
@@ -118,237 +185,93 @@ export default function RevealScreen({
   currentPlayerId,
   connectionStatus = "connected",
 }: RevealScreenProps) {
-  const effectiveTier: RarityTier | null = rarityTier ?? (!isValid ? "invalid" : null);
-  const meta = effectiveTier
-    ? RARITY_PRESENTATION[effectiveTier]
-    : {
-        badge: isValid ? "VALID SIGNAL" : "INVALID SIGNAL",
-        headline: isValid ? "Answer Verified!" : "No Descent",
-        caption: isValid
-          ? "Official depth and score updated by server."
-          : "Answer was not accepted — holding current depth.",
-        subMode: (isValid ? "common" : "invalid") as SubmarineMode,
-      };
-
-  const serverDelta =
-    typeof depthDelta === "number" ? depthDelta : Math.max(0, depth - previousDepth);
-
-  // Trigger smooth descent animation from previousDepth -> depth right after mount / prop change
-  const [animDepth, setAnimDepth] = useState(previousDepth);
-  const [descended, setDescended] = useState(false);
-  const [shownPoints, setShownPoints] = useState(0);
-
-  useEffect(() => {
-    setDescended(false);
-    setAnimDepth(previousDepth);
-    setShownPoints(0);
-
-    const startTimer = window.setTimeout(() => {
-      setDescended(true);
-      setAnimDepth(depth);
-    }, 180);
-
-    const duration = 850;
-    const start = performance.now();
-    let rafId = 0;
-
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setShownPoints(Math.round(pointsEarned * eased));
-      if (progress < 1) {
-        rafId = window.requestAnimationFrame(tick);
-      }
-    };
-    rafId = window.requestAnimationFrame(tick);
-
-    return () => {
-      window.clearTimeout(startTimer);
-      window.cancelAnimationFrame(rafId);
-    };
-  }, [previousDepth, depth, pointsEarned, rarityTier]);
-
-  const highestCount = Math.max(...distribution.map((item) => item.count), 1);
-  const zone = getOceanDepthZone(animDepth);
-
-  // Purely visual vertical travel inside the animation shaft based on server-provided delta
-  const startShaftPct = 14;
-  const descentRatio = Math.min(1, serverDelta / 520);
-  const endShaftPct = Math.round(startShaftPct + descentRatio * 56);
-  const currentShaftPct = descended ? endShaftPct : startShaftPct;
+  // Without a tier, only "rejected" and "no answer" are told apart here. A valid answer's rarity comes from the server or stays unnamed.
+  const tier: RarityTier | null = rarityTier ?? (isValid ? null : yourAnswer ? "invalid" : "none");
+  const meta = tier ? RARITY_PRESENTATION[tier] : UNRATED;
+  const depthKnown = typeof depth === "number";
+  const dive = useDescent(previousDepth, depth ?? previousDepth, pointsEarned);
+  const gained =
+    typeof depthDelta === "number" ? depthDelta : depthKnown ? depth - previousDepth : null;
+  const answer = yourCanonical ?? yourAnswer;
 
   return (
-    <OceanStage depth={animDepth} mood="reveal">
-      <GameHeader
-        connectionStatus={connectionStatus}
-        depth={animDepth}
-        showDepth
-        badgeText="REVEAL"
-      />
+    <OceanStage depth={depthKnown ? dive.depth : undefined} mood="reveal">
+      <GameHeader connectionStatus={connectionStatus} />
+      {connectionStatus !== "mock" && <ConnectionBanner status={connectionStatus} />}
 
-      <ConnectionBanner status={connectionStatus} />
+      <main
+        className={`${styles.main} ${styles[`tier_${tier ?? "valid"}`]} ${dive.landed ? styles.landed : ""}`}
+      >
+        <section className={styles.dive}>
+          <p className={styles.answer}>{answer ? `“${answer}”` : "No answer"}</p>
 
-      <main className={styles.main}>
-        {/* Rarity Banner */}
-        <div
-          className={`${styles.rarityBanner} ${styles[`tier_${effectiveTier ?? (isValid ? "valid" : "invalid")}`]}`}
-        >
-          <span className={styles.rarityPill}>
-            {isValid ? <Sparkles size={13} /> : <XCircle size={13} />}
-            {meta.badge}
-          </span>
-          <h1 className={styles.headline}>{meta.headline}</h1>
-          <p className={styles.caption}>{meta.caption}</p>
-        </div>
-
-        {/* Core Descent Animation Chamber */}
-        <section
-          className={`${styles.diveChamber} ${styles[`chamber_${effectiveTier ?? (isValid ? "valid" : "invalid")}`]}`}
-          aria-label={`Submarine descent from ${previousDepth}m to ${depth}m`}
-        >
-          <div className={styles.chamberAxis} aria-hidden="true">
-            <span>{previousDepth}m</span>
-            <span className={styles.axisLine} />
-            <span>{depth}m</span>
+          <div className={styles.shaft}>
+            <PixelSubmarine mode={dive.landed ? meta.subMode : "diving"} size="lg" />
           </div>
 
-          <div
-            className={styles.subElevator}
-            style={{ top: `${currentShaftPct}%` }}
-          >
-            <PixelSubmarine
-              mode={descended ? meta.subMode : "idle"}
-              size="md"
-              showBeam
-              showTrail
-            />
-          </div>
+          <p className={styles.depth} aria-hidden={!dive.landed}>
+            {depthKnown ? dive.depth : "–"}
+            <span>m</span>
+          </p>
 
-          <div className={styles.chamberReadout}>
-            <div className={styles.readoutItem}>
-              <span>POINTS</span>
-              <strong>+{shownPoints}</strong>
-            </div>
-            <div className={styles.readoutItem}>
-              <span>DESCENT</span>
-              <strong className={serverDelta > 0 ? styles.deltaUp : styles.deltaZero}>
-                {serverDelta > 0 ? (
-                  <>
-                    <ArrowDown size={16} /> {serverDelta}m
-                  </>
-                ) : (
-                  "0m"
-                )}
-              </strong>
-            </div>
-            <div className={styles.readoutItem}>
-              <span>ZONE</span>
-              <strong style={{ color: zone.accent }}>{zone.label.replace(" ZONE", "")}</strong>
-            </div>
-          </div>
-        </section>
-
-        {/* Server Depth Gauge */}
-        <DepthGauge depth={animDepth} delta={serverDelta} />
-
-        {/* Answer & Stats Deck */}
-        <section className={styles.statsDeck}>
-          <div className={styles.statTile}>
-            <span className={styles.statLabel}>
-              {isValid ? <CheckCircle2 size={13} /> : <XCircle size={13} />}
-              VERDICT
-            </span>
-            <strong className={isValid ? styles.validText : styles.invalidText}>
-              {isValid ? "VALID" : effectiveTier === "none" ? "NO ANSWER" : "INVALID"}
-            </strong>
-            {(yourCanonical || yourAnswer) && (
-              <span className={styles.answerEcho}>
-                {yourCanonical ?? yourAnswer}
-              </span>
+          <div className={styles.verdict} role="status">
+            {dive.landed && (
+              <>
+                <span className={styles.badge}>{meta.badge}</span>
+                <h1 className={styles.headline}>{meta.headline}</h1>
+                <p className={styles.caption}>{meta.caption}</p>
+              </>
             )}
           </div>
 
-          <div className={styles.statTile}>
-            <span className={styles.statLabel}>
-              <Target size={13} />
-              MATCHED
-            </span>
-            <strong>
-              {matchedCount} / {validTotal}
-            </strong>
-            <span className={styles.answerEcho}>same answer</span>
-          </div>
-
-          <div className={styles.statTile}>
-            <span className={styles.statLabel}>
-              <Sparkles size={13} />
-              TOTAL SCORE
-            </span>
-            <strong className={styles.scoreText}>{totalScore}</strong>
-            <span className={styles.answerEcho}>pts</span>
+          <div className={styles.results}>
+            <dl className={styles.stats}>
+              <div>
+                <dt>Points</dt>
+                <dd>+{dive.points}</dd>
+              </div>
+              <div>
+                <dt>Descent</dt>
+                <dd>{!dive.landed ? "…" : gained === null ? "–" : `${gained} m`}</dd>
+              </div>
+              <div>
+                <dt>Total</dt>
+                <dd>{totalScore - pointsEarned + dive.points}</dd>
+              </div>
+            </dl>
+            {/* Kept back until the dive lands, so it doesn't give the result away. */}
+            <p className={styles.matched}>
+              {!dive.landed
+                ? "Diving…"
+                : isValid
+                  ? `${matchedCount} of ${validTotal} said this`
+                  : "Your total stays the same"}
+            </p>
           </div>
         </section>
 
-        {/* Distribution Chart + Optional Leaderboard */}
-        <div className={leaderboard ? styles.splitGrid : styles.singleGrid}>
-          <section className={styles.distPanel} aria-label="Answer Distribution">
-            <div className={styles.distHeader}>
-              <div className={styles.distTitle}>
-                <BarChart3 size={15} />
-                <h2>SONAR DISTRIBUTION</h2>
-              </div>
-              <span>{validTotal} VALID</span>
+        {dive.landed && (
+          <>
+            <div className={styles.distSlot}>
+              <Distribution
+                distribution={distribution}
+                yourCanonical={yourCanonical}
+                validTotal={validTotal}
+              />
             </div>
-
-            {distribution.length === 0 ? (
-              <p className={styles.emptyDist}>No distribution data for this round.</p>
-            ) : (
-              <div className={styles.bars}>
-                {distribution.map((item) => {
-                  const isMine =
-                    Boolean(yourCanonical) &&
-                    item.label.toLowerCase() === yourCanonical?.toLowerCase();
-                  return (
-                    <div
-                      key={item.label}
-                      className={`${styles.barRow} ${isMine ? styles.barRowMine : ""}`}
-                    >
-                      <div className={styles.barMeta}>
-                        <span>
-                          {item.label}
-                          {isMine ? " ★" : ""}
-                        </span>
-                        <strong>{item.count}</strong>
-                      </div>
-                      <div className={styles.barTrack}>
-                        <div
-                          className={`${styles.barFill} ${isMine ? styles.barFillMine : ""}`}
-                          style={{
-                            width: descended
-                              ? `${Math.max(4, (item.count / highestCount) * 100)}%`
-                              : "0%",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+            {leaderboard && (
+              <div className={styles.boardSlot}>
+                <LeaderboardPanel
+                  top={leaderboard}
+                  me={myLeaderboardEntry}
+                  currentPlayerId={currentPlayerId}
+                  previousRanks={previousRanks}
+                />
               </div>
             )}
-          </section>
-
-          {leaderboard && (
-            <LeaderboardPanel
-              top={leaderboard}
-              me={myLeaderboardEntry}
-              currentPlayerId={currentPlayerId}
-              previousRanks={previousRanks}
-            />
-          )}
-        </div>
+          </>
+        )}
       </main>
-
-      <GameFooter rightText="WAITING FOR NEXT DIVE ORDER" />
     </OceanStage>
   );
 }

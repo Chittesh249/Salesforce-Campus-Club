@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { useOceanWorld } from "../world/OceanWorld";
 import styles from "./PixelSubmarine.module.css";
 
 export type SubmarineMode =
@@ -24,7 +26,39 @@ interface PixelSubmarineProps {
   className?: string;
 }
 
-export default function PixelSubmarine({
+/**
+ * Marks where the submarine should be on a screen. Inside the ocean world the
+ * vessel is drawn on the shared canvas and glides from one screen's slot to the
+ * next. Outside it, this falls back to the standalone SVG submarine.
+ */
+export default function PixelSubmarine(props: PixelSubmarineProps) {
+  const world = useOceanWorld();
+  const slotRef = useRef<HTMLDivElement | null>(null);
+  const { mode = "idle", size = "md", className } = props;
+
+  useEffect(() => {
+    const slot = slotRef.current;
+    if (!world || !slot) return;
+    world.attachSlot(slot);
+    return () => world.detachSlot(slot);
+  }, [world]);
+
+  useEffect(() => {
+    world?.setMode(mode);
+  }, [world, mode]);
+
+  if (!world) return <SvgSubmarine {...props} />;
+  return (
+    <div
+      ref={slotRef}
+      className={`${styles.wrapper} ${styles[`size_${size}`]} ${className ?? ""}`}
+      role="img"
+      aria-label="Your submarine"
+    />
+  );
+}
+
+function SvgSubmarine({
   mode = "idle",
   size = "md",
   showBeam = true,

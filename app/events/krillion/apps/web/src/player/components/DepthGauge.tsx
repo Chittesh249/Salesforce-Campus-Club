@@ -4,60 +4,52 @@ import { getOceanDepthZone } from "../../lib/gameStore";
 import styles from "./DepthGauge.module.css";
 
 interface DepthGaugeProps {
-  depth: number;
+  /** Server-provided depth in meters. Leave out when the server has not sent one. */
+  depth?: number;
   delta?: number;
   compact?: boolean;
 }
 
 const MAX_DISPLAY_DEPTH = 1600;
+const CELLS = 24;
 
-export default function DepthGauge({
-  depth,
-  delta,
-  compact = false,
-}: DepthGaugeProps) {
-  const zone = getOceanDepthZone(depth);
-  const progressPct = Math.min(100, Math.max(4, (depth / MAX_DISPLAY_DEPTH) * 100));
+/** The submarine's depth meter: a row of lamps that light as it goes deeper. */
+export default function DepthGauge({ depth, delta, compact = false }: DepthGaugeProps) {
+  const known = typeof depth === "number";
+  const zone = getOceanDepthZone(depth ?? 0);
+  const lit = known ? Math.min(CELLS, Math.ceil((depth / MAX_DISPLAY_DEPTH) * CELLS)) : 0;
 
   return (
     <div className={`${styles.gauge} ${compact ? styles.compact : ""}`}>
-      <div className={styles.topRow}>
-        <div className={styles.labelBlock}>
-          <span className={styles.kicker}>SONAR DEPTH</span>
-          <div className={styles.valueRow}>
-            <strong className={styles.value}>{depth} m</strong>
-            {typeof delta === "number" && delta > 0 && (
-              <span className={styles.delta}>▼ +{delta}m</span>
-            )}
-            {typeof delta === "number" && delta === 0 && (
-              <span className={styles.deltaFlat}>— 0m</span>
-            )}
-          </div>
-        </div>
-        <span className={styles.zoneBadge} style={{ borderColor: zone.accent, color: zone.accent }}>
-          {zone.label}
+      <div className={styles.readout}>
+        <span className={styles.label}>Depth</span>
+        <strong className={styles.value}>{known ? `${depth} m` : "–"}</strong>
+        {typeof delta === "number" && delta > 0 && (
+          <span className={styles.delta}>+{delta} m</span>
+        )}
+        <span className={styles.zone} style={{ color: zone.accent }}>
+          {known ? zone.label.toLowerCase() : "no reading yet"}
         </span>
       </div>
-
       <div
-        className={styles.track}
-        role="progressbar"
-        aria-valuenow={depth}
+        className={styles.lamps}
+        role="meter"
+        aria-label="Depth"
         aria-valuemin={0}
-        aria-valuemax={MAX_DISPLAY_DEPTH}
-        aria-label={`Ocean depth ${depth} meters`}
+        aria-valuemax={Math.max(MAX_DISPLAY_DEPTH, depth ?? 0)}
+        aria-valuenow={depth ?? 0}
+        aria-valuetext={known ? `${depth} meters` : "No reading yet"}
       >
-        <div
-          className={styles.fill}
-          style={{
-            width: `${progressPct}%`,
-            background: `linear-gradient(90deg, #3de8f5, ${zone.accent}, ${zone.coralGlow})`,
-          }}
-        />
-        <span className={styles.tick} style={{ left: "12.5%" }} />
-        <span className={styles.tick} style={{ left: "31.25%" }} />
-        <span className={styles.tick} style={{ left: "56.25%" }} />
-        <span className={styles.tick} style={{ left: "87.5%" }} />
+        {Array.from({ length: CELLS }, (_, i) => (
+          <i
+            key={i}
+            style={
+              i < lit
+                ? { background: getOceanDepthZone((i / CELLS) * MAX_DISPLAY_DEPTH).accent }
+                : undefined
+            }
+          />
+        ))}
       </div>
     </div>
   );

@@ -61,6 +61,7 @@ export const INITIAL_GAME_STATE: PlayerGameState = {
 };
 
 export type GameAction =
+  | { type: "RESET" }
   | { type: "CONNECTION"; status: ConnectionStatus }
   | { type: "SNAPSHOT"; payload: StateSnapshotPayload }
   | { type: "QUESTION_OPEN"; payload: QuestionOpenPayload }
@@ -92,6 +93,8 @@ export function gameReducer(
   action: GameAction
 ): PlayerGameState {
   switch (action.type) {
+    case "RESET":
+      return INITIAL_GAME_STATE;
     case "CONNECTION":
       return {
         ...state,

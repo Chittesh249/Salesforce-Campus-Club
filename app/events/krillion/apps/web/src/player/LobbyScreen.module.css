@@ -1,200 +1,106 @@
 .main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
   width: 100%;
-  max-width: 680px;
-  margin: auto;
-  padding: 16px 18px 32px;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: clamp(24px, 9vh, 96px) 16px 8px;
+}
+
+.berth {
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
+  max-width: 100%;
 }
 
-.surfaceTag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  background: rgba(5, 22, 46, 0.9);
-  border: 2px solid #22d3ee;
-  color: #67f7e2;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  box-shadow: 0 3px 0 #030a18;
+.nameplate {
+  max-width: 100%;
+  padding: 2px 12px;
+  overflow-wrap: anywhere;
+  text-align: center;
+  background: #071527;
+  color: #ffce7d;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.console {
+  composes: frame from "./components/PixelFrame.module.css";
+  width: calc(100% - 8px);
+  padding: 20px 22px;
 }
 
 .heading {
-  margin: 18px 0 8px;
-  font-size: clamp(26px, 6vw, 44px);
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  color: #e8fcff;
-  text-shadow:
-    3px 3px 0 #092544,
-    0 0 20px rgba(61, 232, 245, 0.4);
+  margin: 0 0 8px;
+  font-size: clamp(24px, 5.4vw, 32px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #f1fffc;
+}
+
+.dots {
+  display: inline-flex;
+  gap: 5px;
+  margin-left: 8px;
+}
+
+.dots i {
+  width: 6px;
+  height: 6px;
+  background: #6ff0e0;
+  animation: dotPulse 1.5s steps(3, end) infinite;
+}
+
+.dots i:nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.dots i:nth-child(3) {
+  animation-delay: 0.5s;
 }
 
 .sub {
   margin: 0;
-  max-width: 480px;
-  font-size: 13px;
-  line-height: 1.6;
-  color: #a5e0f5;
+  color: #bfd9e0;
 }
 
-.sub strong {
-  color: #67f7e2;
-}
-
-.harbor {
-  position: relative;
-  width: 100%;
-  min-height: 150px;
-  margin: 18px 0 20px;
+.facts {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 44px;
+  margin: 18px 0 0;
 }
 
-.buoyLine {
-  position: absolute;
-  bottom: 12px;
-  width: min(100%, 340px);
-  height: 4px;
-  background: repeating-linear-gradient(
-    90deg,
-    #22d3ee 0 12px,
-    transparent 12px 24px
-  );
-  opacity: 0.45;
+.facts dt {
+  color: #a9cdd6;
 }
 
-.statusConsole {
-  width: 100%;
-  background: rgba(4, 15, 34, 0.93);
-  border: 3px solid #1e6f92;
-  box-shadow:
-    inset 0 0 0 2px rgba(56, 189, 248, 0.14),
-    0 7px 0 #020814;
-  text-align: left;
-}
-
-.consoleTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 9px 16px;
-  background: #0a2a4a;
-  border-bottom: 3px solid #164e63;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.16em;
-  color: #7dd3fc;
-}
-
-.pulseBars {
-  display: inline-flex;
-  gap: 5px;
-}
-
-.pulseBars i {
-  display: block;
-  width: 8px;
-  height: 8px;
-  background: #3de8f5;
-  animation: blockPulse 1.2s ease-in-out infinite;
-}
-
-.pulseBars i:nth-child(2) {
-  animation-delay: 0.2s;
-  background: #c084fc;
-}
-
-.pulseBars i:nth-child(3) {
-  animation-delay: 0.4s;
-  background: #5eead4;
-}
-
-.consoleBody {
-  padding: 20px 18px;
-}
-
-.consoleBody h2 {
-  margin: 0 0 8px;
-  font-size: 18px;
-  font-weight: 900;
-  color: #ecfeff;
-  letter-spacing: 0.04em;
-}
-
-.consoleBody > p {
-  margin: 0 0 20px;
-  font-size: 12px;
-  line-height: 1.65;
-  color: #93c5fd;
-}
-
-.crewRow {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 10px;
-}
-
-.crewStat {
-  padding: 12px;
-  background: #020c1d;
-  border: 2px solid #164e63;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.statLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  color: #7dd3fc;
-}
-
-.crewStat strong {
-  font-size: 15px;
-  color: #e8fcff;
+.facts dd {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
   overflow-wrap: anywhere;
+  color: #6ff0e0;
 }
 
-.codeVal {
-  color: #67f7e2 !important;
-  letter-spacing: 0.1em;
-}
-
-.countVal {
-  color: #d8b4fe !important;
-}
-
-@keyframes blockPulse {
-  0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
-  50% { opacity: 1; transform: scaleY(1); }
-}
-
-@media (max-width: 400px) {
-  .main {
-    padding: 12px 12px 24px;
+@keyframes dotPulse {
+  0%,
+  100% {
+    opacity: 0.15;
   }
-
-  .consoleBody {
-    padding: 16px 14px;
-  }
-
-  .crewRow {
-    grid-template-columns: 1fr 1fr;
+  50% {
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pulseBars i {
+  .dots i {
     animation: none;
   }
 }

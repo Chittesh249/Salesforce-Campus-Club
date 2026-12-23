@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Clock3, Lock, Pause, Send, Zap } from "lucide-react";
 import {
   GAME_LIMITS,
   type AnswerRejectReason,
@@ -10,7 +9,7 @@ import {
 import { ConnectionBanner } from "./components/ConnectionBanner";
 import DepthGauge from "./components/DepthGauge";
 import OceanStage from "./components/OceanStage";
-import { GameFooter, GameHeader } from "./components/PixelLogo";
+import { GameHeader } from "./components/PixelLogo";
 import PixelSubmarine from "./components/PixelSubmarine";
 import styles from "./QuestionScreen.module.css";
 
@@ -36,11 +35,14 @@ interface QuestionScreenProps {
 }
 
 const REJECT_MESSAGES: Record<AnswerRejectReason, string> = {
-  late: "Too late — the sonar window just closed.",
-  duplicate: "Your answer was already locked in for this round.",
-  invalid: "Please enter a valid non-empty answer.",
-  closed: "This round is no longer accepting answers.",
+  late: "That arrived after time ran out, so it wasn’t counted.",
+  duplicate: "You already locked in an answer for this question.",
+  invalid: "The server couldn’t read that answer. Try typing it again.",
+  closed: "This question has closed.",
 };
+
+/** Lamps in the countdown bar. */
+const AIR_CELLS = 20;
 
 export default function QuestionScreen({
   question,
@@ -48,7 +50,7 @@ export default function QuestionScreen({
   questionIndex,
   totalQuestions,
   maxSeconds = 30,
-  depth = 0,
+  depth,
   submitted = false,
   submitting = false,
   paused = false,
@@ -60,19 +62,18 @@ export default function QuestionScreen({
   const [answer, setAnswer] = useState(savedAnswer ?? "");
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    if (!submitted && !paused && remainingSeconds > 0) {
-      inputRef.current?.focus();
-    }
-  }, [question, submitted, paused]);
-
   const timeExpired = remainingSeconds <= 0;
   const locked = submitted || submitting || paused || timeExpired;
   const urgent = remainingSeconds > 0 && remainingSeconds <= 5 && !submitted;
-  const barPercent =
+  const litCells =
     maxSeconds > 0
-      ? Math.min(100, Math.max(0, (remainingSeconds / maxSeconds) * 100))
+      ? Math.min(AIR_CELLS, Math.ceil((remainingSeconds / maxSeconds) * AIR_CELLS))
       : 0;
+
+  // Ready the keyboard when a question opens or the host resumes the round.
+  useEffect(() => {
+    if (!locked) inputRef.current?.focus({ preventScroll: true });
+  }, [question, locked]);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -81,145 +82,102 @@ export default function QuestionScreen({
     onSubmit(cleaned);
   }
 
+  const buttonLabel = submitted
+    ? "Answer locked in"
+    : submitting
+      ? "Sending…"
+      : paused
+        ? "Paused by the host"
+        : timeExpired
+          ? "Time’s up"
+          : "Submit answer";
+
   return (
     <OceanStage depth={depth} mood="active">
       <GameHeader
         connectionStatus={connectionStatus}
-        depth={depth}
-        showDepth
+        badgeText={
+          typeof questionIndex === "number" && typeof totalQuestions === "number" && totalQuestions > 0
+            ? `${questionIndex + 1} of ${totalQuestions}`
+            : undefined
+        }
       />
-
-      <ConnectionBanner status={connectionStatus} />
+      {connectionStatus !== "mock" && <ConnectionBanner status={connectionStatus} />}
 
       <main className={styles.main}>
-        {/* Top HUD Strip: Depth + Round + Countdown */}
-        <div className={styles.hudRow}>
-          <div className={styles.depthWrap}>
-            <DepthGauge depth={depth} compact />
-          </div>
+        <div className={styles.hud}>
+          <DepthGauge depth={depth} compact />
 
           <div
-            className={`${styles.timerBox} ${urgent ? styles.timerUrgent : ""} ${paused ? styles.timerPaused : ""}`}
-            aria-live="off"
+            className={`${styles.timer} ${urgent ? styles.timerUrgent : ""} ${paused ? styles.timerPaused : ""}`}
           >
-            <span className={styles.timerLabel}>
-              {paused ? <Pause size={11} /> : <Clock3 size={11} />}
-              {paused ? "PAUSED" : "TIME LEFT"}
-            </span>
-            <strong>{remainingSeconds}s</strong>
+            <div className={styles.timerReadout} role="timer" aria-label="Time left">
+              <span>{paused ? "Paused" : "Time"}</span>
+              <strong key={urgent ? remainingSeconds : "steady"}>{remainingSeconds}s</strong>
+            </div>
+            <div className={styles.cells} aria-hidden="true">
+              {Array.from({ length: AIR_CELLS }, (_, i) => (
+                <i key={i} className={i < litCells ? styles.cellLit : ""} />
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Countdown progress strip */}
-        <div className={styles.timerTrack} aria-hidden="true">
-          <div
-            className={`${styles.timerFill} ${urgent ? styles.timerFillUrgent : ""}`}
-            style={{ width: `${barPercent}%` }}
-          />
-        </div>
-
-        {/* Persistent Submarine Cruising Above the Sonar Deck */}
         <div className={styles.subBay}>
-          <PixelSubmarine
-            mode={submitted ? "scanning" : urgent ? "diving" : "idle"}
-            size="md"
-          />
+          <PixelSubmarine mode={urgent ? "diving" : "idle"} size="md" />
         </div>
 
-        {/* Question Sonar Terminal */}
         <section className={styles.terminal}>
-          <div className={styles.terminalHeader}>
-            <span className={styles.signalTag}>
-              <Zap size={13} />
-              {typeof questionIndex === "number" &&
-              typeof totalQuestions === "number" &&
-              totalQuestions > 0
-                ? `ROUND ${questionIndex + 1} OF ${totalQuestions}`
-                : "SONAR TRANSMISSION"}
-            </span>
-            <span className={styles.maxTag}>MAX {GAME_LIMITS.MAX_ANSWER_LEN} CHARS</span>
-          </div>
-
           <h1 className={styles.questionText}>{question}</h1>
 
           <form onSubmit={handleSubmit} className={styles.form} noValidate>
             <label htmlFor="krillion-answer" className={styles.label}>
-              <span>YOUR RESPONSE</span>
-              <span className={styles.charCount}>
-                {answer.length}/{GAME_LIMITS.MAX_ANSWER_LEN}
+              Your answer
+              <span>
+                {(submitted && savedAnswer ? savedAnswer : answer).length}/{GAME_LIMITS.MAX_ANSWER_LEN}
               </span>
             </label>
 
-            <input
-              ref={inputRef}
-              id="krillion-answer"
-              type="text"
-              className={styles.answerInput}
-              placeholder={
-                submitted
-                  ? savedAnswer ?? "Answer locked"
-                  : paused
-                    ? "Round paused by host..."
-                    : "Type your rarest answer..."
-              }
-              value={submitted && savedAnswer ? savedAnswer : answer}
-              onChange={(e) => setAnswer(e.target.value)}
-              maxLength={GAME_LIMITS.MAX_ANSWER_LEN}
-              disabled={locked}
-              autoComplete="off"
-              autoCorrect="off"
-              enterKeyHint="send"
-            />
+            <div className={styles.entry}>
+              <input
+                ref={inputRef}
+                id="krillion-answer"
+                type="text"
+                className={styles.answerInput}
+                value={submitted && savedAnswer ? savedAnswer : answer}
+                onChange={(e) => setAnswer(e.target.value)}
+                maxLength={GAME_LIMITS.MAX_ANSWER_LEN}
+                disabled={locked}
+                autoComplete="off"
+                autoCorrect="off"
+                enterKeyHint="send"
+                aria-describedby="krillion-answer-note"
+              />
+              <button
+                type="submit"
+                className={styles.submitButton}
+                disabled={locked || !answer.trim()}
+              >
+                {buttonLabel}
+              </button>
+            </div>
 
-            <button
-              type="submit"
-              className={`${styles.submitButton} ${submitted ? styles.lockedBtn : ""}`}
-              disabled={locked || !answer.trim()}
+            <p
+              id="krillion-answer-note"
+              className={`${styles.note} ${submitError ? styles.noteError : ""}`}
+              role={submitError ? "alert" : "status"}
             >
-              {submitted ? (
-                <>
-                  <Lock size={17} />
-                  <span>ANSWER LOCKED IN</span>
-                </>
-              ) : submitting ? (
-                <span>TRANSMITTING...</span>
-              ) : paused ? (
-                <>
-                  <Pause size={17} />
-                  <span>ROUND PAUSED</span>
-                </>
-              ) : timeExpired ? (
-                <span>TIME UP — LOCKING</span>
-              ) : (
-                <>
-                  <span>SUBMIT ANSWER</span>
-                  <Send size={17} />
-                </>
-              )}
-            </button>
-
-            {submitted && (
-              <p className={styles.feedbackOk} role="status">
-                Signal received. Hold position while all divers lock in.
-              </p>
-            )}
-
-            {submitError && (
-              <p className={styles.feedbackErr} role="alert">
-                {REJECT_MESSAGES[submitError]}
-              </p>
-            )}
-
-            {!submitted && timeExpired && !paused && (
-              <p className={styles.feedbackWarn} role="status">
-                Countdown reached zero. Waiting for the server to lock the round.
-              </p>
-            )}
+              {submitError
+                ? REJECT_MESSAGES[submitError]
+                : submitted
+                  ? "Holding here until everyone has answered."
+                  : timeExpired && !paused
+                    ? "Waiting for the server to close the question."
+                    : "Think of something nobody else will say."}
+            </p>
           </form>
         </section>
       </main>
-
-      <GameFooter rightText="RARITY DRIVES YOUR DESCENT" />
     </OceanStage>
   );
 }

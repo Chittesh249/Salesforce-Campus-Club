@@ -7,18 +7,18 @@
 }
 
 .size_sm {
-  width: 112px;
-  height: 62px;
+  width: 130px;
+  height: 80px;
 }
 
 .size_md {
-  width: 176px;
-  height: 98px;
+  width: 200px;
+  height: 116px;
 }
 
 .size_lg {
-  width: clamp(190px, 34vw, 270px);
-  height: clamp(106px, 19vw, 150px);
+  width: 240px;
+  height: 160px;
 }
 
 .craft {

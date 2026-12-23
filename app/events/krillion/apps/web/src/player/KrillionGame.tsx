@@ -3,8 +3,14 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import {
   EV,
+  type AnswerAckPayload,
+  type ErrorFatalPayload,
+  type LeaderboardPayload,
   type PlayerSession,
+  type QuestionOpenPayload,
   type RarityTier,
+  type RevealPayload,
+  type StateSnapshotPayload,
 } from "../lib/contracts";
 import {
   clearPlayerSession,
@@ -31,32 +37,45 @@ import LobbyScreen from "./LobbyScreen";
 import QuestionScreen from "./QuestionScreen";
 import RevealScreen from "./RevealScreen";
 import VerifyingScreen from "./VerifyingScreen";
+import OceanWorld from "./world/OceanWorld";
+import { pixelFont } from "./font";
 import styles from "./KrillionGame.module.css";
+
+const DEMO_TIERS: RarityTier[] = [
+  "common",
+  "uncommon",
+  "rare",
+  "epic",
+  "legendary",
+  "invalid",
+  "none",
+];
 
 export default function KrillionGame() {
   const [session, setSession] = useState<PlayerSession | null>(null);
-  const [hydrated, setHydrated] = useState(false);
   const [joinLoading, setJoinLoading] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
 
   const [state, dispatch] = useReducer(gameReducer, INITIAL_GAME_STATE);
-  const [remainingSeconds, setRemainingSeconds] = useState(0);
+  const [countdown, setCountdown] = useState<{ questionId: string; seconds: number } | null>(null);
+  const [demoOpen, setDemoOpen] = useState(false);
 
   const socketRef = useRef<KrillionSocket | null>(null);
   const mockRef = useRef<MockSocketController | null>(null);
 
-  // Restore persisted player session after mount (avoids SSR mismatch)
+  // Restore the saved session after mount, so the server-rendered HTML still matches.
   useEffect(() => {
-    const existing = loadPlayerSession();
-    if (existing) {
-      // Only auto-restore mock sessions when mock mode is still enabled or live sessions when server URL is set
-      if ((existing.isMock && isMockModeEnabled()) || (!existing.isMock && getServerUrl())) {
+    const restore = window.setTimeout(() => {
+      const existing = loadPlayerSession();
+      if (!existing) return;
+      // A demo session only survives a refresh in mock mode; a live one needs a server URL.
+      if (existing.isMock ? isMockModeEnabled() : getServerUrl()) {
         setSession(existing);
       } else {
         clearPlayerSession();
       }
-    }
-    setHydrated(true);
+    }, 0);
+    return () => window.clearTimeout(restore);
   }, []);
 
   // Connect transport when session becomes active
@@ -82,13 +101,13 @@ export default function KrillionGame() {
 
     socketRef.current = socket;
 
-    const handleSnapshot = (payload: Parameters<typeof gameReducer>[1] extends never ? never : import("../lib/contracts").StateSnapshotPayload) => {
+    const handleSnapshot = (payload: StateSnapshotPayload) => {
       dispatch({ type: "SNAPSHOT", payload });
     };
-    const handleQuestionOpen = (payload: import("../lib/contracts").QuestionOpenPayload) => {
+    const handleQuestionOpen = (payload: QuestionOpenPayload) => {
       dispatch({ type: "QUESTION_OPEN", payload });
     };
-    const handleAnswerAck = (payload: import("../lib/contracts").AnswerAckPayload) => {
+    const handleAnswerAck = (payload: AnswerAckPayload) => {
       dispatch({ type: "ANSWER_ACK", payload });
     };
     const handleLocked = () => {
@@ -97,16 +116,16 @@ export default function KrillionGame() {
     const handleVerifying = () => {
       dispatch({ type: "ROUND_VERIFYING" });
     };
-    const handleReveal = (payload: import("../lib/contracts").RevealPayload) => {
+    const handleReveal = (payload: RevealPayload) => {
       dispatch({ type: "ROUND_REVEAL", payload });
     };
-    const handleLeaderboard = (payload: import("../lib/contracts").LeaderboardPayload) => {
+    const handleLeaderboard = (payload: LeaderboardPayload) => {
       dispatch({ type: "LEADERBOARD_UPDATE", payload });
     };
-    const handleFinished = (payload: import("../lib/contracts").LeaderboardPayload) => {
+    const handleFinished = (payload: LeaderboardPayload) => {
       dispatch({ type: "GAME_FINISHED", payload });
     };
-    const handleFatal = (payload: import("../lib/contracts").ErrorFatalPayload) => {
+    const handleFatal = (payload: ErrorFatalPayload) => {
       dispatch({ type: "FATAL_ERROR", payload });
       socket.disconnect();
     };
@@ -152,30 +171,35 @@ export default function KrillionGame() {
     };
   }, [session]);
 
-  // Informational countdown timer synced against serverOffsetMs (per Part A10)
+  // Informational countdown synced against serverOffsetMs (Part A10). The server ends the round.
   useEffect(() => {
-    if (state.roundState !== "QUESTION_OPEN" || !state.activeQuestion) {
-      setRemainingSeconds(0);
-      return;
-    }
+    const question = state.activeQuestion;
+    if (state.roundState !== "QUESTION_OPEN" || !question) return;
 
     const updateTick = () => {
-      setRemainingSeconds(
-        computeRemainingSeconds(
-          state.activeQuestion?.endsAt ?? null,
-          state.serverOffsetMs,
-          state.paused,
-          state.remainingMs
-        )
+      const seconds = computeRemainingSeconds(
+        question.endsAt,
+        state.serverOffsetMs,
+        state.paused,
+        state.remainingMs
+      );
+      setCountdown((prev) =>
+        prev?.questionId === question.id && prev.seconds === seconds
+          ? prev
+          : { questionId: question.id, seconds }
       );
     };
-
-    updateTick();
-    if (state.paused) return;
 
     const timer = window.setInterval(updateTick, 100);
     return () => window.clearInterval(timer);
   }, [state.roundState, state.activeQuestion, state.serverOffsetMs, state.paused, state.remainingMs]);
+
+  const durationSeconds = Math.max(1, Math.ceil((state.questionDurationMs ?? 0) / 1000));
+  const remainingSeconds =
+    countdown && countdown.questionId === state.activeQuestion?.id
+      ? countdown.seconds
+      : Math.ceil((state.remainingMs ?? state.questionDurationMs ?? 0) / 1000);
+  const depth = state.depthReported ? state.currentDepth : undefined;
 
   const handleJoinSubmit = useCallback(async (name: string, code: string) => {
     setJoinLoading(true);
@@ -209,6 +233,8 @@ export default function KrillionGame() {
     clearPlayerSession();
     setSession(null);
     setJoinError(null);
+    // Without this, a kicked or finished game would reappear on the next join.
+    dispatch({ type: "RESET" });
   }, []);
 
   const handleAnswerSubmit = useCallback(
@@ -223,30 +249,26 @@ export default function KrillionGame() {
     [state.activeQuestion]
   );
 
-  // Clean hydration shell avoids flashing wrong screen on refresh
-  if (!hydrated || !session) {
-    return (
-      <JoinScreen
-        onSubmitJoin={handleJoinSubmit}
-        onStartDemo={handleStartDemo}
-        submitting={joinLoading}
-        externalError={joinError}
-      />
-    );
-  }
-
-  if (state.fatalError) {
-    return (
-      <KickedScreen
-        reason={state.fatalError}
-        onReturnToSurface={handleReturnToSurface}
-      />
-    );
-  }
-
-  const showMockControls = Boolean(session.isMock && mockRef.current);
+  const showMockControls = Boolean(session?.isMock);
 
   const renderScreen = () => {
+    if (!session) {
+      return (
+        <JoinScreen
+          onSubmitJoin={handleJoinSubmit}
+          onStartDemo={handleStartDemo}
+          submitting={joinLoading}
+          externalError={joinError}
+        />
+      );
+    }
+
+    if (state.fatalError) {
+      return (
+        <KickedScreen reason={state.fatalError} onReturnToSurface={handleReturnToSurface} />
+      );
+    }
+
     switch (state.roundState) {
       case "LOBBY":
         return (
@@ -255,19 +277,20 @@ export default function KrillionGame() {
             gameCode={session.gameCode}
             playerCount={state.playerCount}
             connectionStatus={state.connectionStatus}
-            depth={state.currentDepth}
+            depth={depth}
           />
         );
 
       case "QUESTION_OPEN":
         return (
           <QuestionScreen
-            question={state.activeQuestion?.text ?? "Waiting for question signal..."}
+            key={state.activeQuestion?.id}
+            question={state.activeQuestion?.text ?? "Waiting for the question…"}
             remainingSeconds={remainingSeconds}
             questionIndex={state.questionIndex}
             totalQuestions={state.totalQuestions}
-            maxSeconds={30}
-            depth={state.currentDepth}
+            maxSeconds={durationSeconds}
+            depth={depth}
             submitted={state.answered}
             submitting={state.submitting}
             paused={state.paused}
@@ -286,16 +309,16 @@ export default function KrillionGame() {
           <VerifyingScreen
             playerName={session.name}
             submittedAnswer={state.myAnswer}
-            depth={state.currentDepth}
+            depth={depth}
             connectionStatus={state.connectionStatus}
             statusLabel={
               state.roundState === "LOCKED"
-                ? "ROUND LOCKED"
+                ? "Answers are locked"
                 : state.roundState === "SCORING"
-                  ? "CALCULATING DEPTH"
+                  ? "Working out the scores"
                   : state.roundState === "REVIEW"
-                    ? "HOST REVIEW IN PROGRESS"
-                    : "SCANNING THE DEPTHS"
+                    ? "The host is reviewing answers"
+                    : "Checking every answer"
             }
           />
         );
@@ -307,9 +330,9 @@ export default function KrillionGame() {
             <VerifyingScreen
               playerName={session.name}
               submittedAnswer={state.myAnswer}
-              depth={state.currentDepth}
+              depth={depth}
               connectionStatus={state.connectionStatus}
-              statusLabel="RECEIVING REVEAL DATA"
+              statusLabel="Getting your result"
             />
           );
         }
@@ -324,7 +347,7 @@ export default function KrillionGame() {
             yourCanonical={reveal.yourCanonical}
             rarityTier={reveal.rarityTier}
             previousDepth={state.previousDepth}
-            depth={typeof reveal.depth === "number" ? reveal.depth : state.currentDepth}
+            depth={reveal.depth}
             depthDelta={reveal.depthDelta}
             distribution={reveal.distribution.map((d) => ({
               label: d.canonical,
@@ -344,7 +367,7 @@ export default function KrillionGame() {
           <FinishedScreen
             playerName={session.name}
             finalScore={state.myTotalScore}
-            finalDepth={state.currentDepth}
+            finalDepth={depth}
             leaderboard={state.leaderboardTop}
             me={state.leaderboardMe}
             currentPlayerId={session.playerId}
@@ -361,39 +384,42 @@ export default function KrillionGame() {
 
   return (
     <div className={styles.shell}>
-      {renderScreen()}
+      <OceanWorld>{renderScreen()}</OceanWorld>
 
-      {/* Preview-only control bar (only visible in offline Demo Preview mode) */}
+      {/* Preview-only controls, shown in the offline demo and never in a live game. */}
       {showMockControls && (
-        <aside className={styles.mockDock} aria-label="Demo Preview Controls">
-          <span className={styles.mockLabel}>DEMO CONTROLS</span>
+        <aside className={`${styles.mockDock} ${pixelFont.className}`} aria-label="Demo controls">
+          {demoOpen && (
+            <div className={styles.mockButtons}>
+              {DEMO_TIERS.map((tier) => (
+                <button key={tier} type="button" onClick={() => triggerMockRarity(tier)}>
+                  {tier}
+                </button>
+              ))}
+              <button type="button" onClick={() => mockRef.current?.triggerFinish()}>
+                finish
+              </button>
+              <button type="button" onClick={() => mockRef.current?.triggerReconnect()}>
+                reconnect
+              </button>
+              <button type="button" onClick={() => mockRef.current?.triggerKicked()}>
+                kicked
+              </button>
+              <button type="button" onClick={handleReturnToSurface}>
+                exit demo
+              </button>
+            </div>
+          )}
           <div className={styles.mockButtons}>
             <button type="button" onClick={() => mockRef.current?.advanceNext()}>
-              Next Phase
+              demo: next step
             </button>
-            <button type="button" onClick={() => triggerMockRarity("common")}>
-              Common
-            </button>
-            <button type="button" onClick={() => triggerMockRarity("rare")}>
-              Rare
-            </button>
-            <button type="button" onClick={() => triggerMockRarity("legendary")}>
-              Legendary
-            </button>
-            <button type="button" onClick={() => triggerMockRarity("invalid")}>
-              Invalid
-            </button>
-            <button type="button" onClick={() => mockRef.current?.triggerFinish()}>
-              Finish
-            </button>
-            <button type="button" onClick={() => mockRef.current?.triggerReconnect()}>
-              Reconnect FX
-            </button>
-            <button type="button" onClick={() => mockRef.current?.triggerKicked()}>
-              Kicked FX
-            </button>
-            <button type="button" onClick={handleReturnToSurface}>
-              Exit Demo
+            <button
+              type="button"
+              aria-expanded={demoOpen}
+              onClick={() => setDemoOpen((open) => !open)}
+            >
+              {demoOpen ? "less" : "more"}
             </button>
           </div>
         </aside>

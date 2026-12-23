@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Anchor, ArrowDown, KeyRound, Play, User } from "lucide-react";
 import {
   GAME_LIMITS,
   type ConnectionStatus,
@@ -13,7 +12,7 @@ import {
 } from "../lib/api";
 import { ConnectionBanner } from "./components/ConnectionBanner";
 import OceanStage from "./components/OceanStage";
-import { GameFooter, GameHeader } from "./components/PixelLogo";
+import { GameFooter, GameHeader, PixelLogo } from "./components/PixelLogo";
 import PixelSubmarine from "./components/PixelSubmarine";
 import LobbyScreen from "./LobbyScreen";
 import styles from "./JoinScreen.module.css";
@@ -94,53 +93,25 @@ export default function JoinScreen({
 
   return (
     <OceanStage depth={0} mood="surface">
-      <GameHeader
-        connectionStatus={resolvedStatus}
-        badgeText={mockEnabled ? "DEMO MODE" : serverConfigured ? "PORTAL OPEN" : "UI PREVIEW"}
-      />
-
-      {resolvedStatus === "unconfigured" && (
-        <ConnectionBanner status="unconfigured" />
+      <GameHeader connectionStatus={resolvedStatus} hideLogo />
+      {(resolvedStatus === "unconfigured" || resolvedStatus === "mock") && (
+        <ConnectionBanner status={resolvedStatus} />
       )}
-      {resolvedStatus === "mock" && <ConnectionBanner status="mock" />}
 
       <main className={styles.main}>
-        <section className={styles.hero}>
-          <div className={styles.eyebrow}>
-            <Anchor size={14} />
-            <span>DEEP-SEA MULTIPLAYER EXPEDITION</span>
-          </div>
-
+        <div className={styles.titleBlock}>
           <h1 className={styles.title}>
-            <span className={styles.titleMain}>KRILLION</span>
-            <span className={styles.titleSub}>HOW DEEP CAN YOU GO?</span>
+            <PixelLogo />
           </h1>
+          <p className={styles.tagline}>The rarer your answer, the deeper you dive.</p>
+        </div>
 
-          <div className={styles.subStage}>
-            <PixelSubmarine mode="surface" size="lg" />
-          </div>
+        <PixelSubmarine mode="surface" size="lg" className={styles.sub} />
 
-          <p className={styles.lore}>
-            Board your bathyscaphe. Answer with originality.
-            <br />
-            The rarer your answer, the deeper you dive.
-          </p>
-        </section>
-
-        <section className={styles.console} aria-label="Join Expedition Console">
-          <div className={styles.consoleBar}>
-            <span>DIVE HATCH</span>
-            <span className={styles.consoleLights} aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-          </div>
-
-          <form onSubmit={handleJoin} className={styles.form} noValidate>
-            <label htmlFor="playerName" className={styles.label}>
-              <User size={13} />
-              <span>DIVER CALLSIGN</span>
+        <form onSubmit={handleJoin} className={styles.console} noValidate>
+          <div className={styles.field}>
+            <label htmlFor="playerName">
+              Your name
               <span className={styles.counter}>
                 {name.trim().length}/{GAME_LIMITS.JOIN_NAME_MAX}
               </span>
@@ -149,7 +120,6 @@ export default function JoinScreen({
               id="playerName"
               type="text"
               className={styles.input}
-              placeholder="e.g. CoralFox"
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
@@ -158,19 +128,18 @@ export default function JoinScreen({
               minLength={GAME_LIMITS.JOIN_NAME_MIN}
               maxLength={GAME_LIMITS.JOIN_NAME_MAX}
               autoComplete="nickname"
+              aria-describedby="joinMessage"
               disabled={submitting}
               required
             />
+          </div>
 
-            <label htmlFor="gameCode" className={styles.label}>
-              <KeyRound size={13} />
-              <span>EXPEDITION CODE</span>
-            </label>
+          <div className={styles.field}>
+            <label htmlFor="gameCode">Game code</label>
             <input
               id="gameCode"
               type="text"
               className={`${styles.input} ${styles.codeInput}`}
-              placeholder="Enter game code"
               value={code}
               onChange={(e) => {
                 setCode(e.target.value.toUpperCase());
@@ -178,45 +147,32 @@ export default function JoinScreen({
               }}
               autoCapitalize="characters"
               autoComplete="off"
+              spellCheck={false}
+              aria-describedby="joinMessage"
               disabled={submitting}
               required
             />
-
-            <button
-              type="submit"
-              className={styles.diveButton}
-              disabled={submitting}
-            >
-              <span>{submitting ? "DOCKING..." : "BEGIN YOUR DIVE"}</span>
-              <ArrowDown size={18} />
-            </button>
-
-            {onStartDemo && !serverConfigured && (
-              <button
-                type="button"
-                className={styles.demoButton}
-                onClick={handleDemoClick}
-                disabled={submitting}
-              >
-                <Play size={14} />
-                <span>TRY OFFLINE DEMO DIVE</span>
-              </button>
-            )}
-
-            <p
-              className={styles.message}
-              role={shownError ? "alert" : "status"}
-              aria-live="polite"
-            >
-              {shownError}
-            </p>
-          </form>
-
-          <div className={styles.consoleFoot}>
-            <span>DEPTH: 0M</span>
-            <span>HULL: READY</span>
           </div>
-        </section>
+
+          <button type="submit" className={styles.diveButton} disabled={submitting}>
+            {submitting ? "Joining…" : "Begin your dive"}
+          </button>
+
+          <p id="joinMessage" className={styles.message} role={shownError ? "alert" : "status"}>
+            {shownError}
+          </p>
+        </form>
+
+        {onStartDemo && !serverConfigured && (
+          <button
+            type="button"
+            className={styles.demoButton}
+            onClick={handleDemoClick}
+            disabled={submitting}
+          >
+            Try a demo dive
+          </button>
+        )}
       </main>
 
       <GameFooter />
