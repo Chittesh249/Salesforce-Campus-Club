@@ -1,0 +1,97 @@
+.gauge {
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(4, 15, 34, 0.9);
+  border: 2px solid #1e5f80;
+  box-shadow:
+    inset 0 2px 0 rgba(103, 247, 226, 0.14),
+    0 4px 0 #020814;
+}
+
+.compact {
+  padding: 9px 12px;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.labelBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kicker {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #7dd3fc;
+}
+
+.valueRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.value {
+  font-size: 20px;
+  font-weight: 900;
+  color: #e8fcff;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 10px rgba(61, 232, 245, 0.45);
+}
+
+.compact .value {
+  font-size: 16px;
+}
+
+.delta {
+  font-size: 11px;
+  font-weight: 800;
+  color: #5eead4;
+  letter-spacing: 0.06em;
+}
+
+.deltaFlat {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fda4af;
+}
+
+.zoneBadge {
+  padding: 4px 8px;
+  border: 2px solid #3de8f5;
+  background: rgba(6, 24, 48, 0.85);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.track {
+  position: relative;
+  height: 10px;
+  width: 100%;
+  background: #020b18;
+  border: 2px solid #164e63;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(2, 11, 24, 0.7);
+}

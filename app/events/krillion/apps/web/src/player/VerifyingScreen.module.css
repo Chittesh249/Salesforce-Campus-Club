@@ -1,0 +1,224 @@
+.main {
+  width: 100%;
+  max-width: 660px;
+  margin: auto;
+  padding: 14px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.lockTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  background: rgba(5, 22, 46, 0.9);
+  border: 2px solid #5eead4;
+  color: #5eead4;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  box-shadow: 0 3px 0 #020814;
+}
+
+.title {
+  margin: 16px 0 8px;
+  font-size: clamp(26px, 6vw, 42px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #e8fcff;
+  text-shadow:
+    3px 3px 0 #08294a,
+    0 0 22px rgba(61, 232, 245, 0.48);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #a5e0f5;
+}
+
+.subtitle strong {
+  color: #67f7e2;
+}
+
+/* Radar / Sonar Scanning Arena */
+.sonarStage {
+  position: relative;
+  width: min(260px, 78vw);
+  height: min(260px, 78vw);
+  margin: 18px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.radarGrid {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(6, 182, 212, 0.12) 0%,
+    rgba(4, 15, 34, 0.72) 70%,
+    rgba(2, 8, 20, 0.85) 100%
+  );
+  border: 3px solid #22d3ee;
+  box-shadow:
+    inset 0 0 26px rgba(34, 211, 238, 0.25),
+    0 0 24px rgba(34, 211, 238, 0.22);
+  overflow: hidden;
+}
+
+.radarCircleOuter,
+.radarCircleMid {
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  border: 2px dashed rgba(103, 247, 226, 0.35);
+}
+
+.radarCircleMid {
+  inset: 34%;
+  border-style: solid;
+  border-color: rgba(56, 189, 248, 0.32);
+}
+
+.radarSweep {
+  position: absolute;
+  inset: -4%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(103, 247, 226, 0.42) 0deg,
+    rgba(34, 211, 238, 0.08) 48deg,
+    transparent 70deg
+  );
+  animation: radarSpin 2.6s linear infinite;
+}
+
+.blipOne,
+.blipTwo {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #67f7e2;
+  box-shadow: 0 0 12px #67f7e2;
+  animation: blipBlink 2.6s ease-in-out infinite;
+}
+
+.blipOne {
+  top: 24%;
+  right: 26%;
+}
+
+.blipTwo {
+  bottom: 28%;
+  left: 22%;
+  background: #c084fc;
+  box-shadow: 0 0 12px #c084fc;
+  animation-delay: -1.3s;
+}
+
+.subCenter {
+  position: relative;
+  z-index: 3;
+}
+
+/* Answer Locked Console */
+.console {
+  width: 100%;
+  max-width: 520px;
+  background: rgba(4, 15, 34, 0.94);
+  border: 3px solid #22d3ee;
+  box-shadow: 0 7px 0 #020814;
+  text-align: left;
+}
+
+.consoleHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  background: #0a2a4a;
+  border-bottom: 3px solid #164e63;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: #67f7e2;
+}
+
+.consoleBody {
+  padding: 18px 16px;
+}
+
+.answerLabel {
+  display: block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #7dd3fc;
+  margin-bottom: 6px;
+}
+
+.answerValue {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  background: #020b18;
+  border: 2px solid #1e5f80;
+  font-size: 17px;
+  font-weight: 800;
+  color: #ecfeff;
+  overflow-wrap: anywhere;
+}
+
+.scanBar {
+  width: 100%;
+  height: 10px;
+  background: #020b18;
+  border: 2px solid #164e63;
+  overflow: hidden;
+  position: relative;
+}
+
+.scanBarFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38%;
+  background: linear-gradient(90deg, #a855f7, #22d3ee, #67f7e2);
+  animation: scanSlide 1.6s ease-in-out infinite alternate;
+}
+
+.waitNote {
+  margin: 12px 0 0;
+  font-size: 11px;
+  color: #93c5fd;
+  text-align: center;
+}
+
+@keyframes radarSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes blipBlink {
+  0%, 100% { opacity: 0.15; transform: scale(0.7); }
+  45% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes scanSlide {
+  from { left: 0%; }
+  to { left: 62%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radarSweep,
+  .blipOne,
+  .blipTwo,
+  .scanBarFill {
+    animation: none !important;
+  }
+}

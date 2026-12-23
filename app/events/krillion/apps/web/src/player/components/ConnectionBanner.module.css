@@ -1,0 +1,134 @@
+.banner {
+  width: min(100% - 24px, 760px);
+  margin: 4px auto 8px;
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-align: center;
+  border: 2px solid;
+  box-shadow: 0 3px 0 #020814;
+  position: relative;
+  z-index: 15;
+}
+
+.warn {
+  color: #fef08a;
+  background: rgba(66, 32, 6, 0.92);
+  border-color: #facc15;
+  animation: warnBlink 1.8s ease-in-out infinite;
+}
+
+.err {
+  color: #fecdd3;
+  background: rgba(76, 5, 25, 0.94);
+  border-color: #f43f5e;
+}
+
+.info {
+  color: #a5f3fc;
+  background: rgba(8, 47, 73, 0.92);
+  border-color: #22d3ee;
+}
+
+.mock {
+  color: #e9d5ff;
+  background: rgba(46, 16, 101, 0.9);
+  border-color: #a855f7;
+}
+
+.kickedMain {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.kickedPanel {
+  width: 100%;
+  max-width: 480px;
+  padding: 32px 24px;
+  text-align: center;
+  background: rgba(8, 12, 28, 0.94);
+  border: 3px solid #f43f5e;
+  box-shadow:
+    inset 0 0 0 2px rgba(251, 113, 133, 0.2),
+    0 8px 0 #020612,
+    0 0 30px rgba(244, 63, 94, 0.24);
+}
+
+.kickedIcon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  color: #fda4af;
+  background: rgba(136, 19, 55, 0.5);
+  border: 2px solid #f43f5e;
+}
+
+.kickedTag {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: #fb7185;
+  margin-bottom: 10px;
+}
+
+.kickedPanel h1 {
+  margin: 0 0 12px;
+  font-size: clamp(22px, 5vw, 30px);
+  font-weight: 900;
+  color: #fff1f2;
+  letter-spacing: 0.04em;
+}
+
+.kickedPanel p {
+  margin: 0 0 24px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #cbd5e1;
+}
+
+.surfaceButton {
+  width: 100%;
+  min-height: 48px;
+  border: 3px solid #67f7e2;
+  background: #0e7490;
+  color: #ecfeff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #042f3e;
+  transition: transform 0.12s ease;
+}
+
+.surfaceButton:hover {
+  background: #0891b2;
+  transform: translateY(-2px);
+}
+
+.surfaceButton:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #042f3e;
+}
+
+@keyframes warnBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .warn {
+    animation: none;
+  }
+}
