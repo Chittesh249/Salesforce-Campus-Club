@@ -92,8 +92,7 @@ export function registerSocketHandlers({ io, roundManager, redis, log }: SocketH
     counting = true;
     try {
       const questionId = await roundManager.getCurrentQuestionId();
-      if (!questionId) return; // the contract's admin:counts needs a question
-      const answered = await redis.hlen(K.answers(questionId));
+      const answered = questionId ? await redis.hlen(K.answers(questionId)) : 0;
       admin.emit('admin:counts', { questionId, answered, connected: io.sockets.sockets.size });
     } catch (err) {
       log('admin:counts failed', err);
