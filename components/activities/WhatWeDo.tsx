@@ -1,6 +1,7 @@
 /*  */"use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useLenis } from "lenis/react";
 import { ArrowRight } from "lucide-react";
 
 const activities = [
@@ -38,44 +39,36 @@ export default function WhatWEDo() {
   const [active, setActive] = useState(0);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
+  const updateActiveOnScroll = useCallback(() => {
+    const focalY = window.innerHeight * 0.62;
+    let closestIndex = 0;
+    let closestDistance = Number.POSITIVE_INFINITY;
+
+    itemRefs.current.forEach((el, index) => {
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const itemCenter = rect.top + rect.height / 2;
+      const distance = Math.abs(itemCenter - focalY);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    });
+
+    setActive((prev) => (prev === closestIndex ? prev : closestIndex));
+  }, []);
+
+  useLenis(updateActiveOnScroll, [updateActiveOnScroll]);
+
   useEffect(() => {
-    let rafId = 0;
-
-    const updateActiveOnScroll = () => {
-      rafId = 0;
-      const focalY = window.innerHeight * 0.62;
-      let closestIndex = 0;
-      let closestDistance = Number.POSITIVE_INFINITY;
-
-      itemRefs.current.forEach((el, index) => {
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        const itemCenter = rect.top + rect.height / 2;
-        const distance = Math.abs(itemCenter - focalY);
-        if (distance < closestDistance) {
-          closestDistance = distance;
-          closestIndex = index;
-        }
-      });
-
-      setActive((prev) => (prev === closestIndex ? prev : closestIndex));
-    };
-
-    const handleScroll = () => {
-      if (rafId) return;
-      rafId = window.requestAnimationFrame(updateActiveOnScroll);
-    };
-
-    updateActiveOnScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll, { passive: true });
+    const rafId = window.requestAnimationFrame(updateActiveOnScroll);
+    window.addEventListener("resize", updateActiveOnScroll, { passive: true });
 
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", updateActiveOnScroll);
     };
-  }, []);
+  }, [updateActiveOnScroll]);
 
   return (
     <section

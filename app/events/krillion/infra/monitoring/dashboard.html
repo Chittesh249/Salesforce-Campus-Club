@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Krillion Event-Day Monitor</title>
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js" crossorigin="anonymous"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #050b18;
+        --panel: #0a162d;
+        --border: rgba(255, 255, 255, 0.12);
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --ok: #22c55e;
+        --warn: #f59e0b;
+        --bad: #ef4444;
+        --accent: #38bdf8;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 24px;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      h1 { margin: 0 0 8px; font-size: 1.5rem; }
+      p.sub { margin: 0 0 24px; color: var(--muted); font-size: 0.9rem; }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+      input, button {
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        font-size: 0.9rem;
+      }
+      input { min-width: 240px; }
+      button {
+        cursor: pointer;
+        background: var(--accent);
+        color: #050b18;
+        font-weight: 700;
+        border: none;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 14px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+      }
+      .label {
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .val {
+        margin-top: 8px;
+        font-size: 1.9rem;
+        font-weight: 800;
+      }
+      .ok { color: var(--ok); }
+      .warn { color: var(--warn); }
+      .bad { color: var(--bad); }
+      #log {
+        margin-top: 24px;
+        padding: 14px;
+        border-radius: 12px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        font-family: ui-monospace, SFMono-Regular, monospace;
+        font-size: 0.8rem;
+        max-height: 220px;
+        overflow: auto;
+        color: var(--muted);
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Krillion Event-Day Monitor</h1>
+    <p class="sub">
+      Read-only operational dashboard polling <code>/api/health</code> and listening to
+      <code>/admin</code> (<code>admin:counts</code>, <code>admin:state</code>, <code>admin:pending</code>).
+      Host JWT stays in page memory only.
+    </p>
+
+    <div class="bar">
+      <input id="serverUrl" type="url" value="http://localhost:4000" placeholder="Server URL" />
+      <input id="hostToken" type="password" placeholder="Optional host JWT (from /api/host/login)" />
+      <button id="connectBtn" type="button">Connect / Refresh</button>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="label">API Health</div><div id="health" class="val warn">—</div></div>
+      <div class="card"><div class="label">Postgres</div><div id="db" class="val warn">—</div></div>
+      <div class="card"><div class="label">Redis</div><div id="redis" class="val warn">—</div></div>
+      <div class="card"><div class="label">Round State</div><div id="state" class="val">—</div></div>
+      <div class="card"><div class="label">Connected Sockets</div><div id="connected" class="val">0</div></div>
+      <div class="card"><div class="label">Answers Submitted</div><div id="answered" class="val">0</div></div>
+      <div class="card"><div class="label">Pending Review</div><div id="pending" class="val">0</div></div>
+      <div class="card"><div class="label">Last Update</div><div id="updated" class="val" style="font-size:1.1rem">—</div></div>
+    </div>
+
+    <div id="log"></div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let healthTimer = null;
+      let socket = null;
+
+      function log(msg) {
+        const line = `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+        $("log").textContent = line + $("log").textContent.slice(0, 4000);
+      }
+
+      function setStatus(id, ok) {
+        const el = $(id);
+        el.textContent = ok ? "OK" : "DOWN";
+        el.className = `val ${ok ? "ok" : "bad"}`;
+      }
+
+      async function pollHealth() {
+        const base = $("serverUrl").value.trim().replace(/\/+$/, "");
+        try {
+          const res = await fetch(`${base}/api/health`);
+          const data = await res.json();
+          setStatus("health", Boolean(res.ok && data.ok));
+          setStatus("db", Boolean(data.db));
+          setStatus("redis", Boolean(data.redis));
+          $("updated").textContent = new Date().toLocaleTimeString();
+        } catch (err) {
+          setStatus("health", false);
+          setStatus("db", false);
+          setStatus("redis", false);
+          log(`Health check failed: ${err.message}`);
+        }
+      }
+
+      function connectAdmin() {
+        const base = $("serverUrl").value.trim().replace(/\/+$/, "");
+        const token = $("hostToken").value.trim();
+        if (socket) {
+          socket.disconnect();
+          socket = null;
+        }
+        if (!token || typeof window.io !== "function") return;
+
+        socket = window.io(`${base}/admin`, {
+          auth: { token },
+          transports: ["websocket"],
+        });
+
+        socket.on("connect", () => log("Connected to /admin"));
+        socket.on("disconnect", (reason) => log(`Disconnected: ${reason}`));
+        socket.on("connect_error", (err) => log(`Admin socket error: ${err.message}`));
+        socket.on("admin:state", (p) => {
+          $("state").textContent = `${p.state} (Q${(p.questionIndex ?? 0) + 1}/${p.totalQuestions ?? "?"})`;
+          $("updated").textContent = new Date().toLocaleTimeString();
+        });
+        socket.on("admin:counts", (p) => {
+          $("connected").textContent = String(p.connected ?? 0);
+          $("answered").textContent = String(p.answered ?? 0);
+          $("updated").textContent = new Date().toLocaleTimeString();
+        });
+        socket.on("admin:pending", (p) => {
+          $("pending").textContent = String(p.count ?? 0);
+          $("updated").textContent = new Date().toLocaleTimeString();
+        });
+      }
+
+      $("connectBtn").addEventListener("click", () => {
+        if (healthTimer) clearInterval(healthTimer);
+        pollHealth();
+        healthTimer = setInterval(pollHealth, 5000);
+        connectAdmin();
+      });
+    </script>
+  </body>
+</html>

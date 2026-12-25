@@ -1,1 +1,29 @@
-﻿{}
+{
+  "gameId": "main",
+  "title": "Krillion Club Night",
+  "questions": [
+    {
+      "position": 0,
+      "text": "Name a fruit that is red",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept fruits whose commonly recognized flesh or skin is red; do not accept vegetables.",
+        "acceptanceCriteria": [
+          "The answer must be a fruit.",
+          "The fruit must commonly be red."
+        ],
+        "rejectedExamples": ["Tomato"],
+        "examples": [
+          { "answer": "Apple", "valid": true },
+          { "answer": "Banana", "valid": false }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        { "canonical": "Apple", "aliases": ["apple", "red apple"] },
+        { "canonical": "Strawberry", "aliases": ["strawberry", "strawberries"] }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { useLenis } from "lenis/react";
 import { ArrowRight, X } from "lucide-react";
 
 interface NavbarProps {
@@ -52,6 +53,7 @@ const menuItems = [
 
 export default function Navbar({ open, onClose }: NavbarProps) {
   const pathname = usePathname();
+  const lenis = useLenis();
 
   /* =====================================================
      ESCAPE KEY
@@ -74,22 +76,23 @@ export default function Navbar({ open, onClose }: NavbarProps) {
      PREVENT BACKGROUND SCROLL
   ===================================================== */
   useEffect(() => {
-    if (open) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    if (!open) return;
+
+    document.body.style.overflow = "hidden";
+    lenis?.stop();
 
     return () => {
       document.body.style.overflow = "";
+      lenis?.start();
     };
-  }, [open]);
+  }, [open, lenis]);
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Site navigation"
+      data-lenis-prevent
       className={`
         fixed
         inset-0

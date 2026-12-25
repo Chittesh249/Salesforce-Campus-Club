@@ -1,0 +1,95 @@
+name: Krillion CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/events/krillion/**"
+      - ".github/workflows/krillion-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/events/krillion/**"
+      - ".github/workflows/krillion-ci.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  krillion-ci:
+    name: Krillion Lint, Typecheck, Test & DB Check
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: app/events/krillion
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: krillion
+          POSTGRES_PASSWORD: krillion
+          POSTGRES_DB: krillion
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U krillion -d krillion"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+
+    env:
+      DATABASE_URL: postgres://krillion:krillion@localhost:5432/krillion
+      REDIS_URL: redis://localhost:6379
+      GAME_ID: main
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          # Re-enable once app/events/krillion/pnpm-lock.yaml is committed:
+          # cache: "pnpm"
+          # cache-dependency-path: app/events/krillion/pnpm-lock.yaml
+
+      - name: Install dependencies
+        # Switch to `pnpm install --frozen-lockfile` once pnpm-lock.yaml is committed.
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Run lint
+        run: pnpm lint
+
+      - name: Run typecheck
+        run: pnpm typecheck
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Verify DB migrations and idempotent seed
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
+          pnpm db:seed

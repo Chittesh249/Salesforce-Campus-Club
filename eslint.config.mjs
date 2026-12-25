@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "app/events/krillion/apps/server/**",
+    "app/events/krillion/infra/**",
+    "app/events/krillion/packages/shared/**",
   ]),
 ]);
 

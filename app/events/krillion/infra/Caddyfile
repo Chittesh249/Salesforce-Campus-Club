@@ -1,0 +1,42 @@
+# Krillion Production Caddyfile (Contract M6 step 9)
+# Automatic TLS + WebSocket reverse proxy for the game server.
+# Set CADDY_DOMAIN in your VPS .env (e.g. play.example.edu).
+
+{$CADDY_DOMAIN} {
+  encode zstd gzip
+
+  request_body {
+    max_size 64KB
+  }
+
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options "nosniff"
+    X-Frame-Options "DENY"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    -Server
+  }
+
+  # Health check endpoint (used by UptimeRobot / Docker)
+  handle /api/health {
+    reverse_proxy server:4000
+  }
+
+  # HTTP API + Socket.IO WebSocket upgrades
+  handle {
+    reverse_proxy server:4000 {
+      header_up Host {host}
+      header_up X-Real-IP {remote_host}
+      header_up X-Forwarded-Proto {scheme}
+      transport http {
+        read_timeout 60s
+        write_timeout 60s
+      }
+    }
+  }
+
+  log {
+    output stdout
+    format json
+  }
+}

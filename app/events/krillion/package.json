@@ -1,1 +1,23 @@
-﻿{"name":"krillion","private":true}
+{
+  "name": "krillion",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "postinstall": "pnpm --filter @krillion/shared build",
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "db:migrate": "pnpm --filter @krillion/server db:migrate",
+    "db:migrate:down": "pnpm --filter @krillion/server db:migrate:down",
+    "db:seed": "pnpm --filter @krillion/server db:seed",
+    "db:reset": "pnpm --filter @krillion/server db:reset",
+    "bots": "pnpm --filter @krillion/infra bots",
+    "loadtest": "k6 run infra/loadtest/krillion-ws.k6.js"
+  }
+}

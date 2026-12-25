@@ -1,0 +1,128 @@
+# Production Docker Compose for 2 vCPU / 4 GB VPS (Contract M6 step 9)
+# Usage:
+#   docker compose -f infra/docker-compose.prod.yml --env-file .env up -d
+#
+# Note: Only Caddy exposes ports 80/443 publicly. Postgres and Redis stay private
+# on the internal Docker network.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: krillion-prod-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-krillion}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-krillion}
+    volumes:
+      - krillion_pg_data:/var/lib/postgresql/data
+      - ./backups:/backups
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-krillion} -d ${POSTGRES_DB:-krillion}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+
+  redis:
+    image: redis:7-alpine
+    container_name: krillion-prod-redis
+    restart: unless-stopped
+    # noeviction prevents Redis from silently dropping live game keys under memory pressure.
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--appendfsync",
+        "everysec",
+        "--maxmemory",
+        "512mb",
+        "--maxmemory-policy",
+        "noeviction",
+      ]
+    volumes:
+      - krillion_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          memory: 640M
+
+  # Enable with `--profile app` once M2 adds apps/server/Dockerfile.
+  server:
+    profiles: ["app"]
+    build:
+      context: ..
+      dockerfile: apps/server/Dockerfile
+    container_name: krillion-prod-server
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      DATABASE_URL: postgres://${POSTGRES_USER:-krillion}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-krillion}
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: krillion-prod-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      CADDY_DOMAIN: ${CADDY_DOMAIN:?Set CADDY_DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - krillion_caddy_data:/data
+      - krillion_caddy_config:/config
+    depends_on:
+      - postgres
+      - redis
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+volumes:
+  krillion_pg_data:
+  krillion_redis_data:
+  krillion_caddy_data:
+  krillion_caddy_config:
