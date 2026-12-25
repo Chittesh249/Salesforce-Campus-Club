@@ -164,6 +164,7 @@ describe('Zod schemas', () => {
     const state = { state: 'QUESTION_OPEN', serverNow: 1, questionIndex: 0, totalQuestions: 2, endsAt: 5, paused: true, remainingMs: 4, question: null };
     expect(AdminStateSchema.safeParse(state).success).toBe(true);
     expect(AdminStateSchema.safeParse({ ...state, remainingMs: null }).success).toBe(true);
+    expect(AdminStateSchema.safeParse({ ...state, remainingMs: -1 }).success).toBe(false);
     expect(AdminStateSchema.safeParse({ ...state, serverNow: undefined }).success).toBe(false);
 
     expect(AdminCountsSchema.safeParse({ questionId: null, answered: 0, connected: 12 }).success).toBe(true);

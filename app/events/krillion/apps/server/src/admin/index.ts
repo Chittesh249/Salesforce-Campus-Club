@@ -94,15 +94,21 @@ export function registerAdmin(deps: AdminDeps): void {
     return { ...now, totalQuestions: list.length, question };
   }
 
-  async function sendState(target: Pick<AdminIO, 'emit'> | AdminSocket) {
-    // IRoundManager does not expose the time left on a paused question, so it comes from the state hash (A7).
-    const stored = await redis.hget(K.gameState(gameId), 'remainingMs');
+  async function sendState(target: Pick<AdminIO, 'emit'> | AdminSocket): Promise<{ state: RoundState; question: Question | null }> {
     const { state, questionIndex, totalQuestions, endsAt, paused, question } = await readState();
-    const serverNow = Date.now();
+    let serverNow = Date.now();
     let remainingMs: AdminStatePayload['remainingMs'] = null;
     if (state === 'QUESTION_OPEN') {
       if (!paused) remainingMs = Math.max(0, (endsAt ?? serverNow) - serverNow);
-      else if (stored) remainingMs = Number(stored);
+      else {
+        // IRoundManager does not expose the time left on a paused question, so it comes from the state hash (A7).
+        const stored = await redis.hget(K.gameState(gameId), 'remainingMs');
+        const latest = await roundManager.getState();
+        // Resumed, locked or skipped during the read: send the new state, not the old pause.
+        if (!latest.paused || latest.state !== state) return sendState(target);
+        if (stored) remainingMs = Number(stored);
+        serverNow = Date.now();
+      }
     }
     target.emit(EV.ADMIN_STATE, { state, serverNow, questionIndex, totalQuestions, endsAt, paused, remainingMs, question });
     return { state, question };

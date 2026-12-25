@@ -232,7 +232,7 @@ export const AdminStateSchema = z.object({
   totalQuestions: z.number().int().nonnegative(),
   endsAt: z.number().nullable(),
   paused: z.boolean(),
-  remainingMs: z.number().nullable(),
+  remainingMs: z.number().nonnegative().nullable(),
   question: QuestionSchema.nullable(),
 });
 export type AdminStatePayload = z.infer<typeof AdminStateSchema>;
