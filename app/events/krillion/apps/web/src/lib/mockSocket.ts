@@ -1,4 +1,4 @@
-﻿/**
+/**
  * PREVIEW / MOCK SOCKET ONLY.
  *
  * Used strictly for visual testing when `NEXT_PUBLIC_GAME_MOCK=1` or when a

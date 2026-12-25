@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Generic typed socket client helper for KRILLION.
  *
  * Shared by both Player (M4, namespace `/`) and Host/Admin (M5, namespace `/admin`).

@@ -1,4 +1,4 @@
-﻿import {
+import {
   GAME_LIMITS,
   type JoinRequestBody,
   type JoinResponseBody,

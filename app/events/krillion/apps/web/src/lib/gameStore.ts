@@ -34,6 +34,8 @@ export interface PlayerGameState {
   leaderboardTop: LeaderboardEntry[];
   leaderboardMe: LeaderboardEntry | null;
   previousRanks: Record<string, number>;
+  questionDurationMs: number | null;
+  depthReported: boolean;
 }
 
 export const INITIAL_GAME_STATE: PlayerGameState = {
@@ -58,6 +60,8 @@ export const INITIAL_GAME_STATE: PlayerGameState = {
   leaderboardTop: [],
   leaderboardMe: null,
   previousRanks: {},
+  questionDurationMs: null,
+  depthReported: false,
 };
 
 export type GameAction =
@@ -135,6 +139,13 @@ export function gameReducer(
         leaderboardTop: nextTop,
         leaderboardMe: nextMe,
         previousRanks: recordRankMap(state.leaderboardTop, state.leaderboardMe),
+        questionDurationMs: p.question
+           ? Math.max(0, p.question.endsAt - p.serverNow)
+           : null,
+
+        depthReported:
+           typeof p.myDepth === "number" ||
+           typeof p.reveal?.depth === "number",
       };
     }
 
@@ -160,6 +171,8 @@ export function gameReducer(
         submitError: null,
         reveal: null,
         previousDepth: state.currentDepth,
+        questionDurationMs: Math.max(0, p.endsAt - p.serverNow),
+        depthReported: state.depthReported,
       };
     }
 
@@ -214,6 +227,9 @@ export function gameReducer(
         currentDepth: serverDepth,
         myAnswer: p.yourRaw ?? state.myAnswer,
         submitting: false,
+        questionDurationMs: null,
+        depthReported:
+          typeof p.depth === "number" || state.depthReported,
       };
     }
 
