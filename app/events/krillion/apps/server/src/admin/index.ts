@@ -2,6 +2,8 @@ import { pino } from 'pino';
 import type { Socket } from 'socket.io';
 import {
   EV,
+  K,
+  ReviewAnswersSchema,
   ReviewApproveSchema,
   ReviewListSchema,
   ReviewRejectSchema,
@@ -9,6 +11,8 @@ import {
   type AdminClientToServerEvents,
   type AdminDataAck,
   type AdminServerToClientEvents,
+  type AdminStatePayload,
+  type AnswerOption,
   type IRepo,
   type IRoundManager,
   type IVerification,
@@ -69,7 +73,7 @@ function assertAllowed({ label, allowed, paused }: RoundCommand, now: GameState)
 }
 
 export function registerAdmin(deps: AdminDeps): void {
-  const { roundManager, verification, repo } = deps;
+  const { roundManager, verification, redis, repo } = deps;
   const gameId = deps.gameId ?? process.env.GAME_ID ?? 'main';
   const logger = deps.logger ?? pino({ name: 'krillion-admin' });
   const admin = deps.io.of('/admin') as unknown as AdminIO;
@@ -91,8 +95,16 @@ export function registerAdmin(deps: AdminDeps): void {
   }
 
   async function sendState(target: Pick<AdminIO, 'emit'> | AdminSocket) {
+    // IRoundManager does not expose the time left on a paused question, so it comes from the state hash (A7).
+    const stored = await redis.hget(K.gameState(gameId), 'remainingMs');
     const { state, questionIndex, totalQuestions, endsAt, paused, question } = await readState();
-    target.emit(EV.ADMIN_STATE, { state, questionIndex, totalQuestions, endsAt, paused, question });
+    const serverNow = Date.now();
+    let remainingMs: AdminStatePayload['remainingMs'] = null;
+    if (state === 'QUESTION_OPEN') {
+      if (!paused) remainingMs = Math.max(0, (endsAt ?? serverNow) - serverNow);
+      else if (stored) remainingMs = Number(stored);
+    }
+    target.emit(EV.ADMIN_STATE, { state, serverNow, questionIndex, totalQuestions, endsAt, paused, remainingMs, question });
     return { state, question };
   }
 
@@ -139,6 +151,12 @@ export function registerAdmin(deps: AdminDeps): void {
     const { questionId } = parse(ReviewListSchema, payload);
     await assertReviewable(questionId);
     return verification.getPendingGroups(questionId);
+  }
+
+  async function listAnswers(payload: unknown): Promise<AnswerOption[]> {
+    const { questionId } = parse(ReviewAnswersSchema, payload);
+    await assertReviewable(questionId);
+    return (await repo.getAnswers(questionId)).map(({ id, canonical }) => ({ id, canonical }));
   }
 
   async function approve(payload: unknown) {
@@ -201,6 +219,7 @@ export function registerAdmin(deps: AdminDeps): void {
       handle(socket, event, event === EV.ROUND_FORCE_CONTINUE ? () => inReviewOrder(run) : run);
     }
     handle(socket, EV.REVIEW_LIST, list);
+    handle(socket, EV.REVIEW_ANSWERS, listAnswers);
     handle(socket, EV.REVIEW_APPROVE, (payload) => inReviewOrder(() => approve(payload)));
     handle(socket, EV.REVIEW_REJECT, (payload) => inReviewOrder(() => reject(payload)));
 

@@ -72,8 +72,15 @@ it('lets a host run a whole game, review answers, pause and skip', async () => {
 
   expect(await host.send('round:pause')).toEqual({ ok: true });
   await host.reach({ paused: true });
+  // The time left is frozen, also for a host who connects during the pause.
+  const left = host.last<AdminStatePayload>('admin:state')!.remainingMs!;
+  expect(left).toBeGreaterThan(25_000);
+  expect(left).toBeLessThanOrEqual(30_000);
+  await (await hostOn(base)).reach({ paused: true, remainingMs: left });
   expect(await host.send('round:resume')).toEqual({ ok: true });
   await host.reach({ paused: false });
+  const running = host.last<AdminStatePayload>('admin:state')!;
+  expect(running.endsAt! - running.serverNow).toBe(running.remainingMs);
 
   for (const [p, text] of [[ann, 'Apple'], [bob, 'Dragonfruit'], [cat, 'aple'], [dan, 'Car']] as const) {
     p.socket.emit('answer:submit', { questionId: 'q-1', text });

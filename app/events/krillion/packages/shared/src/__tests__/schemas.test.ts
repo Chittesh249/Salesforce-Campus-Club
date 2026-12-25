@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AdminCountsSchema,
   AdminLeaderboardSchema,
+  AdminStateSchema,
   AnswerSubmitSchema,
   JoinBodySchema,
   LeaderboardUpdateSchema,
+  ReviewAnswersAckSchema,
   ReviewApproveSchema,
   ReviewListAckSchema,
   RevealPayloadSchema,
@@ -155,6 +158,19 @@ describe('Zod schemas', () => {
         distribution: Array.from({ length: 11 }, () => distItem),
       }).success
     ).toBe(false);
+  });
+
+  it('validates the host clock, lobby counts and answer options', () => {
+    const state = { state: 'QUESTION_OPEN', serverNow: 1, questionIndex: 0, totalQuestions: 2, endsAt: 5, paused: true, remainingMs: 4, question: null };
+    expect(AdminStateSchema.safeParse(state).success).toBe(true);
+    expect(AdminStateSchema.safeParse({ ...state, remainingMs: null }).success).toBe(true);
+    expect(AdminStateSchema.safeParse({ ...state, serverNow: undefined }).success).toBe(false);
+
+    expect(AdminCountsSchema.safeParse({ questionId: null, answered: 0, connected: 12 }).success).toBe(true);
+    expect(AdminCountsSchema.safeParse({ answered: 0, connected: 12 }).success).toBe(false);
+
+    expect(ReviewAnswersAckSchema.safeParse({ ok: true, data: [{ id: 'a1', canonical: 'Apple' }] }).success).toBe(true);
+    expect(ReviewAnswersAckSchema.safeParse({ ok: true, data: [{ id: 'a1' }] }).success).toBe(false);
   });
 
   it('validates ReviewListAckSchema with optional pending groups data', () => {

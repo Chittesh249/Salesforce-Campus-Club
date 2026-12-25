@@ -266,6 +266,10 @@ describe('game over sockets', () => {
     const { server, base } = await boot();
     const host = client(`${base}/admin`, await hostToken(base));
     const [a, b] = [await player(base, 'Ann'), await player(base, 'Bob')];
+    await vi.waitFor(
+      () => expect(host.all<AdminCountsPayload>('admin:counts').at(-1)).toEqual({ questionId: null, answered: 0, connected: 2 }),
+      { timeout: 2500 },
+    );
     await server.roundManager.startQuestion();
     await a.submit('q-1', 'Apple');
 

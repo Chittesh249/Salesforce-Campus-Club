@@ -196,6 +196,16 @@ export const ReviewListSchema = z.object({
 });
 export type ReviewListPayload = z.infer<typeof ReviewListSchema>;
 
+export const ReviewAnswersSchema = ReviewListSchema;
+export type ReviewAnswersPayload = z.infer<typeof ReviewAnswersSchema>;
+
+// One approved answer the host can accept a pending group as.
+export const AnswerOptionSchema = z.object({
+  id: z.string().min(1),
+  canonical: z.string().min(1),
+});
+export type AnswerOption = z.infer<typeof AnswerOptionSchema>;
+
 export const ReviewApproveSchema = z
   .object({
     questionId: z.string().min(1),
@@ -217,16 +227,18 @@ export type ReviewRejectPayload = z.infer<typeof ReviewRejectSchema>;
 
 export const AdminStateSchema = z.object({
   state: RoundStateSchema,
+  serverNow: z.number(),
   questionIndex: z.number().int().nonnegative(),
   totalQuestions: z.number().int().nonnegative(),
   endsAt: z.number().nullable(),
   paused: z.boolean(),
+  remainingMs: z.number().nullable(),
   question: QuestionSchema.nullable(),
 });
 export type AdminStatePayload = z.infer<typeof AdminStateSchema>;
 
 export const AdminCountsSchema = z.object({
-  questionId: z.string().min(1),
+  questionId: z.string().min(1).nullable(), // null in LOBBY and FINISHED
   answered: z.number().int().nonnegative(),
   connected: z.number().int().nonnegative(),
 });
@@ -254,3 +266,4 @@ export const createAdminDataAckSchema = <T extends z.ZodTypeAny>(dataSchema: T) 
   });
 
 export const ReviewListAckSchema = createAdminDataAckSchema(z.array(PendingGroupSchema));
+export const ReviewAnswersAckSchema = createAdminDataAckSchema(z.array(AnswerOptionSchema));
