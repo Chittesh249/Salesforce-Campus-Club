@@ -152,6 +152,15 @@ describe('review', () => {
     expect(await t.connect().send('review:list', { questionId: 'q-1' })).toEqual({ ok: true, data: [group('dragonfruit')] });
   });
 
+  it('lists the approved answers to accept as', async () => {
+    const { send } = t.connect();
+    expect(await send('review:answers', { questionId: 'q-1' })).toEqual({
+      ok: true,
+      data: [{ id: 'a-apple', canonical: 'Apple' }, { id: 'a-strawberry', canonical: 'Strawberry' }, { id: 'a-cherry', canonical: 'Cherry' }],
+    });
+    expect((await send('review:answers', { questionId: 'q-2' })).ok).toBe(false);
+  });
+
   it('approves into an existing answer or a new one, and rejects', async () => {
     const { send } = t.connect();
     expect(await send('review:approve', { ...target, answerId: 'a-apple' })).toEqual({ ok: true });
@@ -225,7 +234,7 @@ describe('updates to the host', () => {
     await vi.waitFor(() => expect(lobby.sent).toHaveLength(1));
     expect(lobby.sent[0]).toEqual({
       event: 'admin:state',
-      payload: { state: 'LOBBY', questionIndex: 0, totalQuestions: 2, endsAt: null, paused: false, question: null },
+      payload: { state: 'LOBBY', serverNow: expect.any(Number), questionIndex: 0, totalQuestions: 2, endsAt: null, paused: false, remainingMs: null, question: null },
     });
 
     t.set({ state: 'REVIEW' });
