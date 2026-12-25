@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createLlmGate } from './concurrency';
-import { LlmClient, VerifyInput } from './llmClient';
-import { AiOutcome } from './decide';
-import { Question } from './_contract';
+import { createLlmGate } from './concurrency.js';
+import { LlmClient, VerifyInput } from './llmClient.js';
+import { AiOutcome } from './decide.js';
+import { Question } from '@krillion/shared';
 
 const question: Question = {
   id: 'q1',

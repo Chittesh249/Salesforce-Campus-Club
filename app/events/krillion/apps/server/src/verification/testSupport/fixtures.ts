@@ -5,7 +5,7 @@
  * is a small, self-contained stand-in just for testing the verification
  * module end to end, not meant to be imported by anyone else.
  */
-import { Question } from '../_contract';
+import { Question } from '@krillion/shared';
 
 export const fixtureQuestion: Question = {
   id: 'q-fruit',

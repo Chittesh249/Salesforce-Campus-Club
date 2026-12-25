@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildPlayerAnswerMessage, buildSystemPrompt } from './prompt';
-import { MAX_ANSWER_LEN, Question } from './_contract';
+import { buildPlayerAnswerMessage, buildSystemPrompt } from './prompt.js';
+import { MAX_ANSWER_LEN, Question } from '@krillion/shared';
 
 const question: Question = {
   id: 'q1',
@@ -49,8 +49,7 @@ describe('buildSystemPrompt', () => {
 describe('buildPlayerAnswerMessage', () => {
   it('wraps the raw answer as clearly-labelled untrusted data', () => {
     const msg = buildPlayerAnswerMessage('Apple');
-    expect(msg).toContain('UNTRUSTED PLAYER ANSWER');
-    expect(msg).toContain('Apple');
+    expect(JSON.parse(msg)).toEqual({ untrustedPlayerAnswer: 'Apple' });
   });
 
   it('truncates to MAX_ANSWER_LEN even if a longer string sneaks in', () => {

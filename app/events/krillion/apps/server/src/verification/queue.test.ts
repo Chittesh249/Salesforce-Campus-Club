@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createVerificationQueue, VerificationJob } from './queue';
-import { createFakeJobQueue } from './jobQueue.fake';
-import { createInMemoryRepo } from './testSupport/fakeRepo';
-import { createFakeRedis } from './testSupport/fakeRedis';
-import { Verdict } from './_contract';
+import { createVerificationQueue, VerificationJob } from './queue.js';
+import { createFakeJobQueue } from './jobQueue.fake.js';
+import { createInMemoryRepo } from './testSupport/fakeRepo.js';
+import { createFakeRedis } from './testSupport/fakeRedis.js';
+import { Verdict } from '@krillion/shared';
 
 function makeJob(overrides: Partial<VerificationJob> = {}): VerificationJob {
   return {
@@ -97,6 +97,7 @@ describe('createVerificationQueue — enqueue is idempotent', () => {
     });
 
     const job = makeJob();
+    repo._seedSubmission({ ...job, submittedAt: 1 });
     await q.enqueue(job);
     await q.enqueue(job); // same submissionId — simulates a retried enqueue
     await q.drain(job.questionId);

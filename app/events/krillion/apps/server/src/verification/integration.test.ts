@@ -6,13 +6,13 @@
  *    lost, and nothing throws.
  */
 import { describe, expect, it } from 'vitest';
-import { createInMemoryRepo } from './testSupport/fakeRepo';
-import { createFakeRedis } from './testSupport/fakeRedis';
-import { createFakeLlmClient } from './testSupport/fakeLlmClient';
-import { createTestVerification } from './testSupport/createTestVerification';
-import { buildFixtureSubmissions, fixtureApprovedAnswers, fixtureQuestion } from './testSupport/fixtures';
-import { VerifyInput } from './llmClient';
-import { AiOutcome } from './decide';
+import { createInMemoryRepo } from './testSupport/fakeRepo.js';
+import { createFakeRedis } from './testSupport/fakeRedis.js';
+import { createFakeLlmClient } from './testSupport/fakeLlmClient.js';
+import { createTestVerification } from './testSupport/createTestVerification.js';
+import { buildFixtureSubmissions, fixtureApprovedAnswers, fixtureQuestion } from './testSupport/fixtures.js';
+import { VerifyInput } from './llmClient.js';
+import { AiOutcome } from './decide.js';
 
 async function seed() {
   const repo = createInMemoryRepo({ questions: [fixtureQuestion] });

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Talks to the AI. Everything outside this file only knows about
  * `LlmClient` (one method: `verify`) and `AiOutcome` (from decide.ts) —
  * swapping providers later means writing a new function with this same
@@ -12,9 +12,9 @@
 import OpenAI from 'openai';
 import { zodResponseFormat } from 'openai/helpers/zod';
 import { z } from 'zod';
-import { AiOutcome } from './decide';
-import { LLM_TIMEOUT_MS, Question } from './_contract';
-import { ApprovedAnswerForPrompt, buildPlayerAnswerMessage, buildSystemPrompt } from './prompt';
+import { AiOutcome } from './decide.js';
+import { LLM_TIMEOUT_MS, Question } from '@krillion/shared';
+import { ApprovedAnswerForPrompt, buildPlayerAnswerMessage, buildSystemPrompt } from './prompt.js';
 
 export const AiResponseSchema = z.object({
   decision: z.enum(['VALID', 'INVALID', 'UNCERTAIN']),

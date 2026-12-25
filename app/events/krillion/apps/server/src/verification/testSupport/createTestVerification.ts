@@ -3,14 +3,14 @@
  * Postgres, no Redis, no API key. Used by the Phase 6 integration test
  * to exercise the full IVerification surface end to end.
  */
-import { IRepo, IVerification } from '../_contract';
-import { createLlmGate } from '../concurrency';
-import { createFakeJobQueue } from '../jobQueue.fake';
-import { LlmClient } from '../llmClient';
-import { createVerifyAnswer } from '../pipeline';
-import { createVerificationQueue, VerificationJob } from '../queue';
-import { createReview } from '../review';
-import { FakeRedis } from './fakeRedis';
+import { IRepo, IVerification } from '@krillion/shared';
+import { createLlmGate } from '../concurrency.js';
+import { createFakeJobQueue } from '../jobQueue.fake.js';
+import { LlmClient } from '../llmClient.js';
+import { createVerifyAnswer } from '../pipeline.js';
+import { createVerificationQueue, VerificationJob } from '../queue.js';
+import { createReview } from '../review.js';
+import { FakeRedis } from './fakeRedis.js';
 
 export function createTestVerification(deps: {
   repo: IRepo;
@@ -29,7 +29,7 @@ export function createTestVerification(deps: {
   const verifyAnswer = createVerifyAnswer({ repo: deps.repo, redis: deps.redis, llm, validatorVersion });
   const jobQueue = createFakeJobQueue<VerificationJob>();
   const queue = createVerificationQueue({ repo: deps.repo, redis: deps.redis, jobQueue, verifyAnswer });
-  const review = createReview({ repo: deps.repo, redis: deps.redis, validatorVersion });
+  const review = createReview({ repo: deps.repo, redis: deps.redis, validatorVersion, onResolved: queue.notifyPendingChange });
 
   return {
     enqueue: queue.enqueue,

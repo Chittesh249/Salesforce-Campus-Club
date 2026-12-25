@@ -1,22 +1,13 @@
 /**
- * The host review methods: getPendingGroups (what to show the host),
- * approve/reject (what happens when the host decides). These are the
- * other half of IVerification — queue.ts puts things into the pending
- * set, this file is how they come back out.
- *
- * Both approve() and reject() check whether the normalized answer is
- * still in the pending set before doing anything, so a host
- * double-clicking the same button twice only does the work once (the
- * second call is a no-op). This guards the common case; it is not a
- * full distributed lock — truly simultaneous double-clicks racing at the
- * database level would need a transaction in the real repo (M6).
+ * The host review methods: what the host sees, and what approve/reject do.
+ * A group that is no longer pending is ignored, so a double click is harmless.
  */
-import { IRepo, Verdict, verdictCacheKey } from './_contract';
-import { PendingGroup } from './_contract';
+import { type Answer, type ApproveTarget, type IRepo, K, normalize, type PendingGroup, PENDING_LIMIT_EXAMPLES, type Verdict } from '@krillion/shared';
+import { cacheKeyFor } from './cacheKey.js';
+import { createKeyedLock, type KeyedLock } from './lock.js';
 
 export interface ReviewRedis {
   smembers(key: string): Promise<string[]>;
-  sismember(key: string, member: string): Promise<boolean>;
   srem(key: string, member: string): Promise<unknown>;
   hset(key: string, field: string, value: string): Promise<unknown>;
   set(key: string, value: string): Promise<unknown>;
@@ -24,112 +15,119 @@ export interface ReviewRedis {
 
 export interface ReviewMethods {
   getPendingGroups(questionId: string): Promise<PendingGroup[]>;
-  approve(questionId: string, normalized: string, target: { answerId: string } | { newCanonical: string }): Promise<void>;
+  approve(questionId: string, normalized: string, target: ApproveTarget): Promise<void>;
   reject(questionId: string, normalized: string): Promise<void>;
 }
 
-export function createReview(deps: { repo: IRepo; redis: ReviewRedis; validatorVersion: string }): ReviewMethods {
+export function createReview(deps: {
+  repo: IRepo;
+  redis: ReviewRedis;
+  validatorVersion: string;
+  withLock?: KeyedLock;
+  /** Tells the game server the review list shrank, so it can leave REVIEW. */
+  onResolved?: (questionId: string) => Promise<void>;
+}): ReviewMethods {
+  const { repo, redis } = deps;
+  const withLock = deps.withLock ?? createKeyedLock();
+
   async function getPendingGroups(questionId: string): Promise<PendingGroup[]> {
-    const normalizedList = await deps.redis.smembers(`q:${questionId}:pending`);
-    const [submissions, verdicts] = await Promise.all([
-      deps.repo.getSubmissions(questionId),
-      deps.repo.getVerdicts(questionId),
+    const [members, submissions, verdicts] = await Promise.all([
+      redis.smembers(K.pending(questionId)),
+      repo.getSubmissions(questionId),
+      repo.getVerdicts(questionId),
     ]);
     const verdictBySubmission = new Map(verdicts.map((v) => [v.submissionId, v.verdict]));
 
-    return normalizedList.map((normalized) => {
+    return members.map((normalized) => {
       const matching = submissions.filter((s) => s.normalized === normalized);
-      const rawExamples = [...new Set(matching.map((s) => s.raw))].slice(0, 3);
-      const playerCount = new Set(matching.map((s) => s.playerId)).size;
-
       let suggestedCanonical: string | null = null;
       let confidence = 0;
       for (const s of matching) {
         const verdict = verdictBySubmission.get(s.submissionId);
-        if (verdict?.status === 'pending') {
-          if (verdict.suggestedCanonical) suggestedCanonical = verdict.suggestedCanonical;
-          confidence = Math.max(confidence, verdict.confidence);
-        }
+        if (verdict?.status !== 'pending') continue;
+        suggestedCanonical = verdict.suggestedCanonical ?? suggestedCanonical;
+        confidence = Math.max(confidence, verdict.confidence);
       }
-
-      return { normalized, rawExamples, playerCount, suggestedCanonical, confidence };
+      return {
+        normalized,
+        rawExamples: [...new Set(matching.map((s) => s.raw))].slice(0, PENDING_LIMIT_EXAMPLES),
+        playerCount: new Set(matching.map((s) => s.playerId)).size,
+        suggestedCanonical,
+        confidence,
+      };
     });
   }
 
-  async function rewriteMatchingVerdicts(questionId: string, normalized: string, verdict: Verdict): Promise<void> {
-    const submissions = await deps.repo.getSubmissions(questionId);
-    for (const s of submissions) {
+  async function isPending(questionId: string, normalized: string): Promise<boolean> {
+    return (await redis.smembers(K.pending(questionId))).includes(normalized);
+  }
+
+  async function finalize(questionId: string, normalized: string, verdict: Verdict): Promise<void> {
+    for (const s of await repo.getSubmissions(questionId)) {
       if (s.normalized !== normalized) continue;
-      await deps.repo.saveVerdict({ submissionId: s.submissionId, verdict });
-      await deps.redis.hset(`q:${questionId}:verdicts`, s.playerId, JSON.stringify(verdict));
+      await repo.saveVerdict({ submissionId: s.submissionId, verdict });
+      await redis.hset(K.verdicts(questionId), s.playerId, JSON.stringify(verdict));
     }
+    const question = await repo.getQuestion(questionId);
+    await redis.set(cacheKeyFor(questionId, question.rubricVersion, deps.validatorVersion, normalized), JSON.stringify(verdict));
+    await redis.srem(K.pending(questionId), normalized);
   }
 
-  async function finalizeReview(questionId: string, normalized: string, verdict: Verdict): Promise<void> {
-    await rewriteMatchingVerdicts(questionId, normalized, verdict);
-    await deps.redis.srem(`q:${questionId}:pending`, normalized);
-
-    // Both approve and reject are completed decisions — cache them, same
-    // rule as the automatic pipeline (A13 #6 / Phase 3).
-    const question = await deps.repo.getQuestion(questionId);
-    const cacheKey = verdictCacheKey({
-      questionId,
-      rubricVersion: question.rubricVersion,
-      validatorVersion: deps.validatorVersion,
-      normalized,
+  /** Runs `decide` if the group is still pending, then notifies the game server. */
+  async function resolve(questionId: string, normalized: string, decide: () => Promise<Verdict>): Promise<void> {
+    const resolved = await withLock(questionId, async () => {
+      if (!(await isPending(questionId, normalized))) return false;
+      await finalize(questionId, normalized, await decide());
+      return true;
     });
-    await deps.redis.set(cacheKey, JSON.stringify(verdict));
+    if (resolved) await deps.onResolved?.(questionId);
   }
 
-  async function approve(
-    questionId: string,
-    normalized: string,
-    target: { answerId: string } | { newCanonical: string },
-  ): Promise<void> {
-    const stillPending = await deps.redis.sismember(`q:${questionId}:pending`, normalized);
-    if (!stillPending) return; // already resolved — double-click safe
-
-    const approvedAnswers = await deps.repo.getAnswers(questionId);
-    const targetAnswerId = 'answerId' in target ? target.answerId : null;
-    const conflict = approvedAnswers.find((a) => a.id !== targetAnswerId && a.aliases.includes(normalized));
-    if (conflict) {
-      throw new Error(`"${normalized}" is already an alias of a different approved answer (${conflict.id}) for this question`);
+  async function approveAnswer(questionId: string, normalized: string, target: ApproveTarget): Promise<Verdict> {
+    const approved = await repo.getAnswers(questionId);
+    let match: Answer | undefined;
+    if ('answerId' in target) {
+      match = approved.find((a) => a.id === target.answerId);
+      if (!match) throw new Error(`"${target.answerId}" is not an approved answer for this question`);
+    } else {
+      const wanted = normalize(target.newCanonical);
+      if (!wanted) throw new Error('The new answer name is empty');
+      match = approved.find((a) => normalize(a.canonical) === wanted); // host typed an existing answer
     }
 
-    let answerId: string;
-    let canonical: string;
-    if ('newCanonical' in target) {
-      const created = await deps.repo.addAnswer({
+    const conflict = approved.find((a) => a.id !== match?.id && a.aliases.includes(normalized));
+    if (conflict) throw new Error(`"${normalized}" already belongs to the answer "${conflict.canonical}"`);
+
+    if (match) {
+      if (!match.aliases.includes(normalized)) await repo.addAlias(match.id, normalized);
+    } else if ('newCanonical' in target) {
+      match = await repo.addAnswer({
         questionId,
-        canonical: target.newCanonical,
+        canonical: target.newCanonical.trim(),
         aliases: [normalized],
         source: 'admin',
         status: 'approved',
       });
-      answerId = created.id;
-      canonical = created.canonical;
-    } else {
-      const match = approvedAnswers.find((a) => a.id === target.answerId);
-      if (!match) throw new Error(`"${target.answerId}" is not an approved answer for question ${questionId}`);
-      answerId = match.id;
-      canonical = match.canonical;
-      if (!match.aliases.includes(normalized)) await deps.repo.addAlias(answerId, normalized);
     }
+    if (!match) throw new Error('No answer to approve');
 
-    await deps.redis.hset(`q:${questionId}:bank`, normalized, answerId);
-    await deps.redis.hset(`q:${questionId}:answerMeta`, answerId, canonical);
-
-    const verdict: Verdict = { status: 'valid', answerId, confidence: 1, source: 'admin', suggestedCanonical: null };
-    await finalizeReview(questionId, normalized, verdict);
+    await redis.hset(K.bank(questionId), normalized, match.id);
+    await redis.hset(K.bank(questionId), normalize(match.canonical), match.id);
+    await redis.hset(K.answerMeta(questionId), match.id, match.canonical);
+    return { status: 'valid', answerId: match.id, confidence: 1, source: 'admin', suggestedCanonical: null };
   }
 
-  async function reject(questionId: string, normalized: string): Promise<void> {
-    const stillPending = await deps.redis.sismember(`q:${questionId}:pending`, normalized);
-    if (!stillPending) return; // already resolved — double-click safe
-
-    const verdict: Verdict = { status: 'invalid', answerId: null, confidence: 1, source: 'admin', suggestedCanonical: null };
-    await finalizeReview(questionId, normalized, verdict);
-  }
-
-  return { getPendingGroups, approve, reject };
+  return {
+    getPendingGroups,
+    approve: (questionId, normalized, target) =>
+      resolve(questionId, normalized, () => approveAnswer(questionId, normalized, target)),
+    reject: (questionId, normalized) =>
+      resolve(questionId, normalized, async () => ({
+        status: 'invalid',
+        answerId: null,
+        confidence: 1,
+        source: 'admin',
+        suggestedCanonical: null,
+      })),
+  };
 }

@@ -1,18 +1,16 @@
 /**
- * A tiny durable-job-queue abstraction, so queue.ts doesn't need to know
- * whether it's talking to real pg-boss (Postgres) or a fake one in tests.
+ * A tiny durable-job-queue abstraction, so queue.ts doesn't care whether it is
+ * talking to pg-boss (Postgres) or the in-memory fake used in tests.
  *
- * `enqueue(jobId, data)` must be idempotent on jobId: calling it twice
- * with the same jobId does one unit of work, not two — that's how "job ID
- * comes from submissionId so retries never create duplicates" is enforced.
+ * `enqueue(jobId, data)` is idempotent on jobId. It resolves to true when the
+ * job is waiting or running, and false when the queue already finished with
+ * that id and will never run it again (the caller must then handle it).
  *
- * `onJob` is the normal worker: called once per job, retried by the queue
- * itself (with backoff) on failure. `onDead` is called exactly once, after
- * retries are exhausted for a job, so the caller can still produce a
- * result (here: a "pending" verdict) instead of losing the job silently.
+ * `onJob` is the worker, retried by the queue on failure. `onDead` runs after
+ * the retries are used up.
  */
 export interface JobQueue<T> {
-  enqueue(jobId: string, data: T): Promise<void>;
+  enqueue(jobId: string, data: T): Promise<boolean>;
   onJob(handler: (data: T) => Promise<void>): void;
   onDead(handler: (data: T) => Promise<void>): void;
   start(): Promise<void>;

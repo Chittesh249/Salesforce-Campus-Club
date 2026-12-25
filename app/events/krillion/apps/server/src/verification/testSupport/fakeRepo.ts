@@ -3,7 +3,7 @@
  * for testing: an in-memory IRepo..."). No Postgres needed. M6's real
  * repo.ts must honor the exact same IRepo signatures (A6).
  */
-import { Answer, IRepo, Question, Verdict } from '../_contract';
+import { Answer, IRepo, Question, Verdict } from '@krillion/shared';
 
 interface SubmissionRow {
   submissionId: string;

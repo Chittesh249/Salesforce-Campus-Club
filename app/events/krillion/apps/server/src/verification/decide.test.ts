@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AiOutcome, decideFromAi, decideFromBank, decideFromCache } from './decide';
-import { normalize, Verdict } from './_contract';
+import { AiOutcome, decideFromAi, decideFromBank, decideFromCache } from './decide.js';
+import { normalize, Verdict } from '@krillion/shared';
 
 describe('decideFromBank', () => {
   const bank = new Map<string, string>([
@@ -205,7 +205,7 @@ describe('decideFromAi', () => {
     expect(decideFromAi(outcome, approved)).toEqual<Verdict>({
       status: 'pending',
       answerId: null,
-      confidence: 0,
+      confidence: 0.7,
       source: 'llm',
       suggestedCanonical: 'Pineapple',
     });

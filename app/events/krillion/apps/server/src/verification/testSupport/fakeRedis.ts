@@ -10,7 +10,7 @@ export interface FakeRedis {
   srem(key: string, member: string): Promise<unknown>;
   scard(key: string): Promise<number>;
   smembers(key: string): Promise<string[]>;
-  sismember(key: string, member: string): Promise<boolean>;
+  hget(key: string, field: string): Promise<string | null>;
   get(key: string): Promise<string | null>;
   set(key: string, value: string): Promise<unknown>;
 }
@@ -33,6 +33,9 @@ export function createFakeRedis(): FakeRedis {
       }
       h.set(field, value);
     },
+    async hget(key, field) {
+      return hashes.get(key)?.get(field) ?? null;
+    },
     async sadd(key, member) {
       let s = sets.get(key);
       if (!s) {
@@ -49,9 +52,6 @@ export function createFakeRedis(): FakeRedis {
     },
     async smembers(key) {
       return [...(sets.get(key) ?? [])];
-    },
-    async sismember(key, member) {
-      return sets.get(key)?.has(member) ?? false;
     },
     async get(key) {
       return strings.get(key) ?? null;

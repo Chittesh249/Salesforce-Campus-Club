@@ -12,8 +12,8 @@
  * *same* work twice while it's already in flight.
  */
 import pLimit from 'p-limit';
-import { AiOutcome } from './decide';
-import { LlmClient, VerifyInput } from './llmClient';
+import { AiOutcome } from './decide.js';
+import { LlmClient, VerifyInput } from './llmClient.js';
 
 export function createLlmGate(deps: {
   client: LlmClient;

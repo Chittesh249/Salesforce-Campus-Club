@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createOpenAiLlmClient, OpenAiChatParser } from './llmClient';
-import { Question } from './_contract';
+import { createOpenAiLlmClient, OpenAiChatParser } from './llmClient.js';
+import { Question } from '@krillion/shared';
 
 const question: Question = {
   id: 'q1',

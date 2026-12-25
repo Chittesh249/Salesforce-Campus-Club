@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createReview } from './review';
-import { createInMemoryRepo } from './testSupport/fakeRepo';
-import { createFakeRedis } from './testSupport/fakeRedis';
-import { Question, Verdict, verdictCacheKey } from './_contract';
+import { createReview } from './review.js';
+import { createInMemoryRepo } from './testSupport/fakeRepo.js';
+import { createFakeRedis } from './testSupport/fakeRedis.js';
+import { Question, Verdict } from '@krillion/shared';
+import { cacheKeyFor } from './cacheKey.js';
 
 const question: Question = {
   id: 'q1',
@@ -108,14 +109,14 @@ describe('approve — creating a brand-new answer', () => {
     });
     expect(repo._getStoredVerdict('sub-2')).toEqual(repo._getStoredVerdict('sub-1'));
 
-    expect(await redis.sismember(`q:${question.id}:pending`, 'pinapple')).toBe(false);
+    expect((await redis.smembers(`q:${question.id}:pending`)).includes('pinapple')).toBe(false);
 
     const bank = await redis.hgetall(`q:${question.id}:bank`);
     expect(bank.pinapple).toBe(pineapple!.id);
     const meta = await redis.hgetall(`q:${question.id}:answerMeta`);
     expect(meta[pineapple!.id]).toBe('Pineapple');
 
-    const cacheKey = verdictCacheKey({ questionId: question.id, rubricVersion: 1, validatorVersion: 'v1', normalized: 'pinapple' });
+    const cacheKey = cacheKeyFor(question.id, 1, 'v1', 'pinapple');
     expect(JSON.parse((await redis.get(cacheKey))!)).toEqual(repo._getStoredVerdict('sub-1'));
   });
 
@@ -176,7 +177,7 @@ describe('reject', () => {
       suggestedCanonical: null,
     });
     expect(repo._getStoredVerdict('sub-2')).toEqual(repo._getStoredVerdict('sub-1'));
-    expect(await redis.sismember(`q:${question.id}:pending`, 'pinapple')).toBe(false);
+    expect((await redis.smembers(`q:${question.id}:pending`)).includes('pinapple')).toBe(false);
   });
 
   it('calling reject twice (double-click) is a safe no-op the second time', async () => {

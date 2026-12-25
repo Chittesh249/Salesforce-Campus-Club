@@ -3,7 +3,7 @@
  * everything here is a plain function of its inputs, so it's easy to test
  * and easy to reason about.
  *
- * The real pipeline (built in queue.ts, Phase 4) calls these in this exact
+ * The real pipeline (built in pipeline.ts) calls these in this exact
  * order, stopping at the first one that returns a verdict:
  *   1. decideFromBank  — exact/fuzzy match against the approved answer bank
  *   2. decideFromCache — a previously cached valid/invalid decision
@@ -13,7 +13,7 @@
  * the next step." decideFromAi is the last resort and always returns a
  * Verdict (defaulting to "pending" whenever it isn't confident).
  */
-import { LLM_AUTO_ACCEPT, LLM_AUTO_REJECT, matchBank, Verdict } from './_contract';
+import { LLM_AUTO_ACCEPT, LLM_AUTO_REJECT, matchBank, Verdict } from '@krillion/shared';
 
 /** What came back from the LLM call (built in Phase 2's llmClient.ts). */
 export type AiOutcome =
@@ -66,7 +66,7 @@ export function decideFromAi(ai: AiOutcome, approvedAnswerIds: ReadonlySet<strin
   const pending = (suggestedCanonical: string | null = null): Verdict => ({
     status: 'pending',
     answerId: null,
-    confidence: 0,
+    confidence: ai.kind === 'response' ? ai.confidence : 0, // shown to the host
     source: 'llm',
     suggestedCanonical,
   });

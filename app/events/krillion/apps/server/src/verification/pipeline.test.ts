@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { createVerifyAnswer } from './pipeline';
-import { createInMemoryRepo } from './testSupport/fakeRepo';
-import { createFakeRedis } from './testSupport/fakeRedis';
-import { createFakeLlmClient } from './testSupport/fakeLlmClient';
-import { Question } from './_contract';
+import { cacheKeyFor } from './cacheKey.js';
+import { createVerifyAnswer } from './pipeline.js';
+import { createInMemoryRepo } from './testSupport/fakeRepo.js';
+import { createFakeRedis } from './testSupport/fakeRedis.js';
+import { createFakeLlmClient } from './testSupport/fakeLlmClient.js';
+import { Question } from '@krillion/shared';
 
 const question: Question = {
   id: 'q1',
@@ -49,8 +50,7 @@ describe('createVerifyAnswer — the full bank -> cache -> AI pipeline', () => {
     const { repo, redis } = setUp();
     const cachedVerdict = { status: 'invalid' as const, answerId: null, confidence: 0.99, source: 'llm' as const, suggestedCanonical: null };
     // vc:{questionId}:{rubricVersion}:{validatorVersion}:{sha256(normalized)} — built the same way pipeline.ts does.
-    const { verdictCacheKey } = await import('./_contract');
-    const key = verdictCacheKey({ questionId: question.id, rubricVersion: 1, validatorVersion: 'v1', normalized: 'notafruit' });
+    const key = cacheKeyFor(question.id, 1, 'v1', 'notafruit');
     await redis.set(key, JSON.stringify(cachedVerdict));
 
     let aiCalls = 0;
@@ -80,12 +80,11 @@ describe('createVerifyAnswer — the full bank -> cache -> AI pipeline', () => {
     });
     const verifyAnswer = createVerifyAnswer({ repo, redis, llm, validatorVersion: 'v1' });
 
-    const verdict = await verifyAnswer({ questionId: question.id, raw: 'Appl', normalized: 'appl' });
+    const verdict = await verifyAnswer({ questionId: question.id, raw: 'Pomme', normalized: 'pomme' });
 
     expect(verdict).toEqual({ status: 'valid', answerId: approved!.id, confidence: 0.9, source: 'llm', suggestedCanonical: null });
 
-    const { verdictCacheKey } = await import('./_contract');
-    const key = verdictCacheKey({ questionId: question.id, rubricVersion: 1, validatorVersion: 'v1', normalized: 'appl' });
+    const key = cacheKeyFor(question.id, 1, 'v1', 'pomme');
     const cached = await redis.get(key);
     expect(cached).not.toBeNull();
     expect(JSON.parse(cached!)).toEqual(verdict);
@@ -99,8 +98,7 @@ describe('createVerifyAnswer — the full bank -> cache -> AI pipeline', () => {
     const verdict = await verifyAnswer({ questionId: question.id, raw: 'mystery', normalized: 'mystery' });
 
     expect(verdict.status).toBe('pending');
-    const { verdictCacheKey } = await import('./_contract');
-    const key = verdictCacheKey({ questionId: question.id, rubricVersion: 1, validatorVersion: 'v1', normalized: 'mystery' });
+    const key = cacheKeyFor(question.id, 1, 'v1', 'mystery');
     expect(await redis.get(key)).toBeNull();
   });
 
