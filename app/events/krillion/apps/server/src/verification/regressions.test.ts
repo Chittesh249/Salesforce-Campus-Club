@@ -76,6 +76,26 @@ describe('regressions', () => {
     expect(verify).toHaveBeenCalledTimes(2);
   });
 
+  it('only notes "queued" once the job is really queued, and ends on "completed"', async () => {
+    const { repo, redis, job } = await setUp();
+    const statuses: string[] = [];
+    const recording = Object.assign(repo, {
+      recordVerificationJob: async (row: { status: string }) => void statuses.push(row.status),
+    });
+    const verifyAnswer = async () => ({ status: 'invalid' as const, answerId: null, confidence: 1, source: 'llm' as const, suggestedCanonical: null });
+
+    const broken = createFakeJobQueue<VerificationJob>();
+    broken.enqueue = async () => Promise.reject(new Error('database down'));
+    const failing = createVerificationQueue({ repo: recording, redis, jobQueue: broken, verifyAnswer });
+    await expect(failing.enqueue(job)).rejects.toThrow('database down');
+    expect(statuses).toEqual([]);
+
+    const q = createVerificationQueue({ repo: recording, redis, jobQueue: createFakeJobQueue<VerificationJob>(), verifyAnswer });
+    await q.enqueue(job);
+    await vi.waitFor(() => expect(statuses.at(-1)).toBe('completed'));
+    expect(statuses.slice(statuses.indexOf('running'))).not.toContain('queued');
+  });
+
   it('drain re-queues a submission that was saved but never enqueued', async () => {
     const { repo, redis, sub } = await setUp();
     const q = createVerificationQueue({

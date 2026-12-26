@@ -12,7 +12,7 @@
  *   missing for a while (server restarted, enqueue failed), it re-queues it.
  */
 import { type IRepo, K, type Verdict, type VerificationJob } from '@krillion/shared';
-import type { KrillionRepo } from '../db/contracts.js';
+import type { KrillionRepo, VerificationJobStatus } from '../db/contracts.js';
 import type { JobQueue } from './jobQueue.js';
 import { createKeyedLock, type KeyedLock } from './lock.js';
 
@@ -55,6 +55,7 @@ export function createVerificationQueue(deps: {
   const log = deps.log ?? ((message: string, err?: unknown) => console.error(message, err));
   const listeners: ((questionId: string, count: number) => void)[] = [];
   const running = new Map<string, number>(); // questionId -> jobs being written right now
+  const started = new Set<string>(); // submission ids a worker here has already picked up
 
   // The durable submission id comes from the database (M6 generates it), so it
   // is looked up by (round, player) instead of trusting the id in the job.
@@ -83,7 +84,7 @@ export function createVerificationQueue(deps: {
     return submissionId ? { ...job, submissionId } : job;
   }
 
-  async function record(job: VerificationJob, status: 'queued' | 'running' | 'failed', lastError?: string) {
+  async function record(job: VerificationJob, status: VerificationJobStatus, lastError?: string) {
     try {
       await repo.recordVerificationJob?.({
         submissionId: job.submissionId,
@@ -136,9 +137,11 @@ export function createVerificationQueue(deps: {
 
   const processJob = (job: VerificationJob) =>
     tracked(job, async () => {
+      started.add(job.submissionId);
       await record(job, 'running');
       try {
         await writeVerdict(job, await deps.verifyAnswer(job));
+        await record(job, 'completed');
       } catch (err) {
         await record(job, 'failed', err instanceof Error ? err.message : String(err));
         throw err; // the queue retries
@@ -147,15 +150,20 @@ export function createVerificationQueue(deps: {
 
   deps.jobQueue.onJob(processJob);
   deps.jobQueue.onDead((job) =>
-    tracked(job, () =>
-      writeVerdict(job, { status: 'pending', answerId: null, confidence: 0, source: 'llm', suggestedCanonical: null }),
-    ),
+    tracked(job, async () => {
+      await writeVerdict(job, { status: 'pending', answerId: null, confidence: 0, source: 'llm', suggestedCanonical: null });
+      await record(job, 'completed');
+    }),
   );
 
   async function enqueue(job: VerificationJob): Promise<void> {
     const durable = await withDurableId(job);
-    await record(durable, 'queued');
-    if (await deps.jobQueue.enqueue(durable.submissionId, durable)) return;
+    // Queue first, note it second: a "queued" row with no job would hide the answer from the recovery sweep.
+    if (await deps.jobQueue.enqueue(durable.submissionId, durable)) {
+      // A fast worker may already be on it. Don't put its status back to "queued".
+      if (!started.has(durable.submissionId)) await record(durable, 'queued');
+      return;
+    }
     // The queue is finished with this id. Run it here only if no verdict was saved.
     if (!(await savedVerdict(durable))) await processJob(durable);
   }

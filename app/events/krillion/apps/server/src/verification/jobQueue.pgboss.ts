@@ -32,7 +32,7 @@ export function createPgBossJobQueue<T extends object>(opts: {
   let deadHandler: ((data: T) => Promise<void>) | null = null;
 
   async function listen(queue: string, handler: (data: T) => Promise<void>) {
-    const options = { batchSize: opts.batchSize ?? 40, pollingIntervalSeconds: 0.5 };
+    const options = { batchSize: opts.batchSize ?? 20, pollingIntervalSeconds: 0.5 };
     await boss.work<T>(queue, options, async (jobs) => {
       await Promise.all(
         jobs.map(async (job) => {
