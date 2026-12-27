@@ -4,8 +4,9 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import ControlPanel from "./ControlPanel";
 import LoginScreen from "./LoginScreen";
 import { createHostClient, type HostClient } from "./hostClient";
+import { createLiveHostSocket } from "./liveHostSocket";
 import { createMockHostSocket, type MockHostSocket } from "./mockHostSocket";
-import { getToken, logOut, subscribeToSession } from "./session";
+import { getToken, isMockMode, logOut, serverUrl, subscribeToSession } from "./session";
 import styles from "./host.module.css";
 
 export default function HostApp() {
@@ -18,6 +19,7 @@ export default function HostApp() {
   return (
     <HostSession
       key={token}
+      token={token}
       onEnd={(reason) => {
         setExpired(reason === "expired");
         logOut();
@@ -26,20 +28,19 @@ export default function HostApp() {
   );
 }
 
-function HostSession({ onEnd }: { onEnd: (reason: "expired" | "logout") => void }) {
-  const [session, setSession] = useState<{ client: HostClient; socket: MockHostSocket } | null>(null);
+function HostSession({ token, onEnd }: { token: string; onEnd: (reason: "expired" | "logout") => void }) {
+  const [session, setSession] = useState<{ client: HostClient; practice?: MockHostSocket } | null>(null);
 
   useEffect(() => {
-    // The live socket replaces this mock once M4's transport can connect. See hostSocket.ts for what it must do.
-    const socket = createMockHostSocket();
-    const client = createHostClient(socket);
-    const start = setTimeout(() => setSession({ client, socket }), 0);
+    const practice = isMockMode ? createMockHostSocket() : undefined;
+    const client = createHostClient(practice ?? createLiveHostSocket(serverUrl ?? "", token));
+    const start = setTimeout(() => setSession({ client, practice }), 0);
     return () => {
       clearTimeout(start);
       client.close();
     };
-  }, []);
+  }, [token]);
 
   if (!session) return <main className={styles.page} />;
-  return <ControlPanel client={session.client} practice={session.socket} onEnd={onEnd} />;
+  return <ControlPanel client={session.client} practice={session.practice} onEnd={onEnd} />;
 }

@@ -2,7 +2,7 @@ import type { Ack, AdminCommands, AdminServerEvents } from "./contracts";
 
 export type Connection = "connecting" | "connected" | "disconnected" | "unauthorized";
 
-/** What the host page needs from a connection. The mock implements it now; the live socket will too. */
+/** What the host page needs from a connection. The live socket and the practice game both implement it. */
 export interface HostSocket {
   on<E extends keyof AdminServerEvents>(event: E, listener: (payload: AdminServerEvents[E]) => void): void;
   onConnection(listener: (connection: Connection) => void): void;

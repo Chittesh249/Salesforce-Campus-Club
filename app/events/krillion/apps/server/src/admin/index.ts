@@ -1,6 +1,7 @@
 import { pino } from 'pino';
 import type { Socket } from 'socket.io';
 import {
+  ADMIN_LEADERBOARD_LIMIT,
   EV,
   K,
   ReviewAnswersSchema,
@@ -20,6 +21,7 @@ import {
   type Question,
   type RoundState,
 } from '@krillion/shared';
+import { createLeaderboard } from '../leaderboard/index.js';
 import type { AdminIO, GameIO, RedisLike, SocketData } from '../realtime/stubs.js';
 
 type AdminSocket = Socket<AdminClientToServerEvents, AdminServerToClientEvents, Record<string, never>, SocketData>;
@@ -77,6 +79,8 @@ export function registerAdmin(deps: AdminDeps): void {
   const gameId = deps.gameId ?? process.env.GAME_ID ?? 'main';
   const logger = deps.logger ?? pino({ name: 'krillion-admin' });
   const admin = deps.io.of('/admin') as unknown as AdminIO;
+
+  const leaderboard = createLeaderboard({ redis, gameId });
 
   // Questions do not change during a game. A failed load is retried on the next call.
   let questions: Promise<Question[]> | null = null;
@@ -235,5 +239,10 @@ export function registerAdmin(deps: AdminDeps): void {
       if (!question || !REVIEWABLE.includes(state)) return;
       socket.emit(EV.ADMIN_PENDING, { questionId: question.id, count: await verification.pendingCount(question.id) });
     })().catch((err: unknown) => logger.error({ err }, 'initial host state failed'));
+    // The game sends scores only after a question, so a host who reloads the page would otherwise see none.
+    leaderboard
+      .top(ADMIN_LEADERBOARD_LIMIT)
+      .then((top) => top.length > 0 && socket.emit(EV.ADMIN_LEADERBOARD, { top }))
+      .catch((err: unknown) => logger.error({ err }, 'initial leaderboard failed'));
   });
 }

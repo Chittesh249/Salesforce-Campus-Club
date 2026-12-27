@@ -117,6 +117,10 @@ it('lets a host run a whole game, review answers, pause and skip', async () => {
   expect((await host.send('round:start')).ok).toBe(true);
   await host.reach({ state: 'FINISHED', question: null });
   expect(await host.send('round:start')).toEqual({ ok: false, error: expect.stringContaining('FINISHED') });
+
+  // A host who reloads the page still sees the final scores.
+  const reloaded = await hostOn(base);
+  await reloaded.wait(() => expect(reloaded.last<AdminLeaderboardPayload>('admin:leaderboard')?.top[0]).toMatchObject({ name: 'Bob', score: 667 }));
 });
 
 it('forceContinue finalizes unreviewed answers as invalid', async () => {

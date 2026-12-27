@@ -56,7 +56,7 @@ export default function StatusBand({ view, game }: { view: HostView; game: Admin
         )}
         <div>
           <dt>Connected</dt>
-          <dd>{view.counts?.connected ?? 0}</dd>
+          <dd>{view.counts?.connected ?? "–"}</dd>
         </div>
       </dl>
     </header>

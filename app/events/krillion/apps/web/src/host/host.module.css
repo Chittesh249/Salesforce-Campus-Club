@@ -295,6 +295,10 @@
   width: 100%;
 }
 
+.page .field select {
+  padding: 0 0.5rem;
+}
+
 .cardButtons {
   display: flex;
   flex: 0 0 auto;
