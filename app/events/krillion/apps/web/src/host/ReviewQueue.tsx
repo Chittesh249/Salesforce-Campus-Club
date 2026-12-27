@@ -118,7 +118,7 @@ function GroupCard({ group, answers, disabled, onApprove, onReject }: CardProps)
           <label htmlFor={`${id}-target`}>Accept as</label>
           <select id={`${id}-target`} value={choice} disabled={busy} onChange={(e) => setPicked(e.target.value)}>
             <option value="" disabled>
-              Choose an answer
+              Choose…
             </option>
             <option value={NEW}>New answer…</option>
             <optgroup label="Existing answers">

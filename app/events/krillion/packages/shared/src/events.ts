@@ -5,11 +5,13 @@ import type {
   AdminPendingPayload,
   AdminStatePayload,
   AnswerAckPayload,
+  AnswerOption,
   AnswerSubmitPayload,
   ErrorFatalPayload,
   GameFinishedPayload,
   LeaderboardUpdatePayload,
   QuestionOpenPayload,
+  ReviewAnswersPayload,
   ReviewApprovePayload,
   ReviewListPayload,
   ReviewRejectPayload,
@@ -42,6 +44,7 @@ export const EV = {
   ROUND_RESUME: 'round:resume',
   ROUND_SKIP: 'round:skip',
   REVIEW_LIST: 'review:list',
+  REVIEW_ANSWERS: 'review:answers',
   REVIEW_APPROVE: 'review:approve',
   REVIEW_REJECT: 'review:reject',
 
@@ -97,6 +100,10 @@ export interface AdminClientToServerEvents {
   'review:list': (
     payload: ReviewListPayload,
     ack: (res: AdminDataAck<PendingGroup[]>) => void
+  ) => void;
+  'review:answers': (
+    payload: ReviewAnswersPayload,
+    ack: (res: AdminDataAck<AnswerOption[]>) => void
   ) => void;
   'review:approve': (
     payload: ReviewApprovePayload,

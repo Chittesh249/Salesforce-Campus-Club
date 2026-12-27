@@ -10,7 +10,8 @@ const TOAST_MS = 7000;
 
 interface Props {
   client: HostClient;
-  practice: MockHostSocket;
+  /** Set only in a practice game. */
+  practice?: MockHostSocket;
   onEnd: (reason: "expired" | "logout") => void;
 }
 
@@ -57,13 +58,17 @@ export default function ControlPanel({ client, practice, onEnd }: Props) {
       )}
 
       <footer className={styles.footer}>
-        <p>Practice game with made-up players. Reloading starts it again.</p>
-        <button type="button" className={styles.link} onClick={practice.dropConnection}>
-          Test a lost connection
-        </button>
-        <button type="button" className={styles.link} onClick={practice.expireSession}>
-          Test an ended session
-        </button>
+        {practice && (
+          <>
+            <p>Practice game with made-up players. Reloading starts it again.</p>
+            <button type="button" className={styles.link} onClick={practice.dropConnection}>
+              Test a lost connection
+            </button>
+            <button type="button" className={styles.link} onClick={practice.expireSession}>
+              Test an ended session
+            </button>
+          </>
+        )}
         <button type="button" className={styles.link} onClick={() => onEnd("logout")}>
           Log out
         </button>
