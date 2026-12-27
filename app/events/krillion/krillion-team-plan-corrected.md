@@ -287,6 +287,7 @@ Client to server (all reply via ack callback `{ ok: boolean, error?: string }`):
 | `round:pause` / `round:resume` | none |
 | `round:skip` | none |
 | `review:list` | `{ questionId }` -> ack data `PendingGroup[]` |
+| `review:answers` | `{ questionId }` -> ack data `{ id: string, canonical: string }[]` (approved answers, for "Accept as...") |
 | `review:approve` | `{ questionId, normalized, answerId? , newCanonical? }` (exactly one of the last two) |
 | `review:reject` | `{ questionId, normalized }` |
 
@@ -294,8 +295,8 @@ Server to client:
 
 | Event | Payload |
 |---|---|
-| `admin:state` | `{ state, questionIndex, totalQuestions, endsAt, paused, question: Question \| null }` (on connect and on every change) |
-| `admin:counts` | `{ questionId, answered: number, connected: number }` (throttled 1/s) |
+| `admin:state` | `{ state, serverNow: number, questionIndex, totalQuestions, endsAt, paused, remainingMs: number \| null, question: Question \| null }` (on connect and on every change) |
+| `admin:counts` | `{ questionId: string \| null, answered: number, connected: number }` (throttled 1/s; `questionId` is null and `answered` is 0 in `LOBBY` and `FINISHED`) |
 | `admin:pending` | `{ questionId, count: number }` |
 | `admin:leaderboard` | `{ top: LeaderboardEntry[] (max 20) }` |
 
@@ -545,6 +546,7 @@ You build the control room: the host must be able to run, fix, and rescue the ga
    - `round:pause` / `round:resume` -> `roundManager.pause()` / `resume()`
    - `round:skip` -> `roundManager.skipQuestion()`
    - `review:list` -> ack data `verification.getPendingGroups(questionId)`
+   - `review:answers` -> ack data `repo.getAnswers(questionId)`, reduced to `id` and `canonical`
    - `review:approve` -> `verification.approve(questionId, normalized, answerId ? {answerId} : {newCanonical})`
    - `review:reject` -> `verification.reject(questionId, normalized)`
 3. **Push updates:** subscribe `roundManager.onStateChange` -> emit `admin:state`; `verification.onPendingChange` -> emit `admin:pending`. Send `admin:state` immediately on connect. (`admin:counts` and `admin:leaderboard` are emitted by M2; you only define the handler side on the client.)

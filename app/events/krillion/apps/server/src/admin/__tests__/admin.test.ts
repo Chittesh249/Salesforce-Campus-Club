@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AdminDataAck, IRoundManager, IVerification, PendingGroup, RoundState } from '@krillion/shared';
+import { K, type AdminDataAck, type IRoundManager, type IVerification, type PendingGroup, type RoundState } from '@krillion/shared';
 import { createInMemoryRepo, type GameIO } from '../../realtime/stubs.js';
 import { createFakeRedis } from '../../realtime/__tests__/fakeRedis.js';
 import { registerAdmin } from '../index.js';
@@ -45,8 +45,9 @@ function setup() {
     }),
   } as unknown as GameIO;
   const repo = createInMemoryRepo();
+  const redis = createFakeRedis();
   const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-  registerAdmin({ io, roundManager, verification, redis: createFakeRedis(), repo, gameId: 'main', logger });
+  registerAdmin({ io, roundManager, verification, redis, repo, gameId: 'main', logger });
 
   function connect(role: 'host' | 'player' = 'host') {
     const handlers = new Map<string, (...args: unknown[]) => void>();
@@ -64,7 +65,7 @@ function setup() {
   }
 
   return {
-    roundManager, verification, repo, logger, connect, broadcast,
+    roundManager, verification, redis, repo, logger, connect, broadcast,
     set: (patch: Partial<typeof current>) => (current = { ...current, ...patch }),
     changeState: (patch: Partial<typeof current>) => {
       current = { ...current, ...patch };
@@ -152,6 +153,15 @@ describe('review', () => {
     expect(await t.connect().send('review:list', { questionId: 'q-1' })).toEqual({ ok: true, data: [group('dragonfruit')] });
   });
 
+  it('lists the approved answers to accept as', async () => {
+    const { send } = t.connect();
+    expect(await send('review:answers', { questionId: 'q-1' })).toEqual({
+      ok: true,
+      data: [{ id: 'a-apple', canonical: 'Apple' }, { id: 'a-strawberry', canonical: 'Strawberry' }, { id: 'a-cherry', canonical: 'Cherry' }],
+    });
+    expect((await send('review:answers', { questionId: 'q-2' })).ok).toBe(false);
+  });
+
   it('approves into an existing answer or a new one, and rejects', async () => {
     const { send } = t.connect();
     expect(await send('review:approve', { ...target, answerId: 'a-apple' })).toEqual({ ok: true });
@@ -225,7 +235,7 @@ describe('updates to the host', () => {
     await vi.waitFor(() => expect(lobby.sent).toHaveLength(1));
     expect(lobby.sent[0]).toEqual({
       event: 'admin:state',
-      payload: { state: 'LOBBY', questionIndex: 0, totalQuestions: 2, endsAt: null, paused: false, question: null },
+      payload: { state: 'LOBBY', serverNow: expect.any(Number), questionIndex: 0, totalQuestions: 2, endsAt: null, paused: false, remainingMs: null, question: null },
     });
 
     t.set({ state: 'REVIEW' });
@@ -241,6 +251,29 @@ describe('updates to the host', () => {
     expect(t.broadcast[0]!.payload).toMatchObject({ state: 'QUESTION_OPEN', endsAt: 123, question: { id: 'q-2' } });
     t.changePending(4);
     expect(t.broadcast[1]).toEqual({ event: 'admin:pending', payload: { questionId: 'q-1', count: 4 } });
+  });
+
+  it('reads the time left only for a paused question', async () => {
+    await t.redis.hset(K.gameState('main'), 'remainingMs', 9000);
+    const hget = vi.spyOn(t.redis, 'hget');
+    t.changeState({ state: 'QUESTION_OPEN', endsAt: Date.now() + 5000 });
+    await vi.waitFor(() => expect(t.broadcast).toHaveLength(1));
+    expect(hget).not.toHaveBeenCalled();
+
+    t.changeState({ paused: true });
+    await vi.waitFor(() => expect(t.broadcast).toHaveLength(2));
+    expect(t.broadcast[1]!.payload).toMatchObject({ paused: true, remainingMs: 9000 });
+  });
+
+  it('never sends an old pause when the host resumes during the read', async () => {
+    vi.spyOn(t.redis, 'hget').mockImplementationOnce(async () => {
+      t.set({ paused: false, endsAt: Date.now() + 5000 });
+      return '9000';
+    });
+    t.changeState({ state: 'QUESTION_OPEN', paused: true, endsAt: 1 });
+    await vi.waitFor(() => expect(t.broadcast).toHaveLength(1));
+    expect(t.broadcast[0]!.payload).toMatchObject({ paused: false, remainingMs: expect.any(Number) });
+    expect((t.broadcast[0]!.payload as { remainingMs: number }).remainingMs).toBeLessThanOrEqual(5000);
   });
 
   it('recovers after the questions fail to load', async () => {
