@@ -8,6 +8,8 @@ import {
   ReviewApproveSchema,
   ReviewListSchema,
   ReviewRejectSchema,
+  RoundStartSchema,
+  StageAdvanceSchema,
   normalize,
   type AdminClientToServerEvents,
   type AdminDataAck,
@@ -99,7 +101,7 @@ export function registerAdmin(deps: AdminDeps): void {
   }
 
   async function sendState(target: Pick<AdminIO, 'emit'> | AdminSocket): Promise<{ state: RoundState; question: Question | null }> {
-    const { state, questionIndex, totalQuestions, endsAt, paused, question } = await readState();
+    const { state, questionIndex, totalQuestions, endsAt, paused, question, stage, stage1Count, qualifiedCount } = await readState();
     let serverNow = Date.now();
     let remainingMs: AdminStatePayload['remainingMs'] = null;
     if (state === 'QUESTION_OPEN') {
@@ -114,7 +116,19 @@ export function registerAdmin(deps: AdminDeps): void {
         serverNow = Date.now();
       }
     }
-    target.emit(EV.ADMIN_STATE, { state, serverNow, questionIndex, totalQuestions, endsAt, paused, remainingMs, question });
+    target.emit(EV.ADMIN_STATE, {
+      state,
+      serverNow,
+      questionIndex,
+      totalQuestions,
+      endsAt,
+      paused,
+      remainingMs,
+      question,
+      ...(stage !== undefined ? { stage } : {}),
+      ...(stage1Count !== undefined ? { stage1Count } : {}),
+      ...(qualifiedCount !== undefined ? { qualifiedCount } : {}),
+    });
     return { state, question };
   }
 
@@ -223,11 +237,63 @@ export function registerAdmin(deps: AdminDeps): void {
     admin.emit(EV.ADMIN_PENDING, { questionId, count });
   });
 
+  async function startRound(payload: unknown) {
+    const parsed = parse(RoundStartSchema, payload);
+    const command = ROUND_COMMANDS[EV.ROUND_START];
+    assertAllowed(command, await roundManager.getState());
+    try {
+      await (parsed?.stage1Count !== undefined
+        ? roundManager.startQuestion({ stage1Count: parsed.stage1Count })
+        : roundManager.startQuestion());
+    } catch (err) {
+      logger.warn({ err, command: command.label }, 'round command did not complete');
+      assertAllowed(command, await roundManager.getState());
+      throw err;
+    }
+  }
+
+  async function advanceStage(payload: unknown) {
+    const { topN } = parse(StageAdvanceSchema, payload);
+    const now = await readState();
+    if (now.state !== 'FINISHED') {
+      throw new HostError(`Cannot advance to Round 2: the round is in ${now.state}, expected FINISHED`);
+    }
+    if ((now.stage ?? 1) !== 1) throw new HostError('Already in Round 2');
+    const stage1Count = now.stage1Count ?? now.totalQuestions;
+    if (stage1Count >= now.totalQuestions) {
+      throw new HostError('There are no questions left for Round 2');
+    }
+    if (!roundManager.advanceToStage2) throw new HostError('Advancing to Round 2 is not supported');
+    try {
+      return await roundManager.advanceToStage2(topN);
+    } catch (err) {
+      if (err instanceof Error && err.message.includes('No players')) {
+        throw new HostError(err.message);
+      }
+      throw err;
+    }
+  }
+
+  async function resetGame() {
+    const now = await roundManager.getState();
+    if (now.state !== 'FINISHED') {
+      throw new HostError(`Cannot start a new game: the round is in ${now.state}, expected FINISHED`);
+    }
+    if (!roundManager.resetGame) throw new HostError('Resetting the game is not supported');
+    await roundManager.resetGame();
+  }
+
   admin.on('connection', (socket) => {
     for (const [event, command] of Object.entries<RoundCommand>(ROUND_COMMANDS)) {
-      const run = () => runRoundCommand(command);
-      handle(socket, event, event === EV.ROUND_FORCE_CONTINUE ? () => inReviewOrder(run) : run);
+      if (event === EV.ROUND_START) {
+        handle(socket, event, startRound);
+      } else {
+        const run = () => runRoundCommand(command);
+        handle(socket, event, event === EV.ROUND_FORCE_CONTINUE ? () => inReviewOrder(run) : run);
+      }
     }
+    handle(socket, EV.STAGE_ADVANCE, advanceStage);
+    handle(socket, EV.GAME_RESET, resetGame);
     handle(socket, EV.REVIEW_LIST, list);
     handle(socket, EV.REVIEW_ANSWERS, listAnswers);
     handle(socket, EV.REVIEW_APPROVE, (payload) => inReviewOrder(() => approve(payload)));

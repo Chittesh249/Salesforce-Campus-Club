@@ -4,25 +4,9437 @@
   "questions": [
     {
       "position": 0,
-      "text": "Name a fruit that is red",
+      "text": "Name an AI chatbot or assistant",
       "maxPoints": 1000,
       "durationS": 30,
       "validationRules": {
-        "instructions": "Accept fruits whose commonly recognized flesh or skin is red; do not accept vegetables.",
+        "instructions": "Accept widely recognized AI chatbots, virtual assistants, and AI agents.",
         "acceptanceCriteria": [
-          "The answer must be a fruit.",
-          "The fruit must commonly be red."
+          "Must be an AI chatbot or assistant."
         ],
-        "rejectedExamples": ["Tomato"],
+        "rejectedExamples": [
+          "Google Search",
+          "Calculator"
+        ],
         "examples": [
-          { "answer": "Apple", "valid": true },
-          { "answer": "Banana", "valid": false }
+          {
+            "answer": "ChatGPT",
+            "valid": true
+          },
+          {
+            "answer": "Google Search",
+            "valid": false
+          }
         ]
       },
       "rubricVersion": 1,
       "answers": [
-        { "canonical": "Apple", "aliases": ["apple", "red apple"] },
-        { "canonical": "Strawberry", "aliases": ["strawberry", "strawberries"] }
+        {
+          "canonical": "ChatGPT",
+          "aliases": [
+            "openai chatgpt"
+          ]
+        },
+        {
+          "canonical": "Gemini",
+          "aliases": [
+            "google gemini"
+          ]
+        },
+        {
+          "canonical": "Claude",
+          "aliases": [
+            "anthropic claude"
+          ]
+        },
+        {
+          "canonical": "Microsoft Copilot",
+          "aliases": [
+            "copilot",
+            "bing chat"
+          ]
+        },
+        {
+          "canonical": "Meta AI",
+          "aliases": [
+            "meta assistant"
+          ]
+        },
+        {
+          "canonical": "Perplexity",
+          "aliases": [
+            "perplexity ai"
+          ]
+        },
+        {
+          "canonical": "Grok",
+          "aliases": [
+            "xai grok"
+          ]
+        },
+        {
+          "canonical": "DeepSeek",
+          "aliases": [
+            "deepseek chat"
+          ]
+        },
+        {
+          "canonical": "Siri",
+          "aliases": [
+            "apple siri"
+          ]
+        },
+        {
+          "canonical": "Amazon Alexa",
+          "aliases": [
+            "alexa"
+          ]
+        },
+        {
+          "canonical": "Google Assistant",
+          "aliases": []
+        },
+        {
+          "canonical": "Character.AI",
+          "aliases": []
+        },
+        {
+          "canonical": "Poe",
+          "aliases": [
+            "quora poe"
+          ]
+        },
+        {
+          "canonical": "Qwen Chat",
+          "aliases": [
+            "tongyi qianwen",
+            "alibaba qwen chat"
+          ]
+        },
+        {
+          "canonical": "Snapchat My AI",
+          "aliases": [
+            "my ai"
+          ]
+        },
+        {
+          "canonical": "Bixby",
+          "aliases": [
+            "samsung bixby"
+          ]
+        },
+        {
+          "canonical": "Kimi",
+          "aliases": [
+            "moonshot kimi"
+          ]
+        },
+        {
+          "canonical": "Mistral Le Chat",
+          "aliases": [
+            "le chat"
+          ]
+        },
+        {
+          "canonical": "Pi",
+          "aliases": [
+            "inflection pi"
+          ]
+        },
+        {
+          "canonical": "YouChat",
+          "aliases": [
+            "you com assistant"
+          ]
+        },
+        {
+          "canonical": "Brave Leo",
+          "aliases": [
+            "leo ai"
+          ]
+        },
+        {
+          "canonical": "Replika",
+          "aliases": [
+            "replika ai"
+          ]
+        },
+        {
+          "canonical": "Muse",
+          "aliases": [
+            "meta muse"
+          ]
+        },
+        {
+          "canonical": "Lumo",
+          "aliases": [
+            "proton lumo"
+          ]
+        },
+        {
+          "canonical": "Amazon Q",
+          "aliases": [
+            "amazon q assistant"
+          ]
+        },
+        {
+          "canonical": "GigaChat",
+          "aliases": [
+            "sber gigachat"
+          ]
+        },
+        {
+          "canonical": "Doubao",
+          "aliases": [
+            "bytedance doubao"
+          ]
+        },
+        {
+          "canonical": "ERNIE Bot",
+          "aliases": [
+            "baidu ernie bot"
+          ]
+        },
+        {
+          "canonical": "HuggingChat",
+          "aliases": [
+            "hugging face chat"
+          ]
+        },
+        {
+          "canonical": "Indus",
+          "aliases": [
+            "indus by sarvam",
+            "sarvam ai assistant"
+          ]
+        },
+        {
+          "canonical": "Alice",
+          "aliases": [
+            "yandex alice"
+          ]
+        },
+        {
+          "canonical": "Manus",
+          "aliases": [
+            "manus ai agent"
+          ]
+        },
+        {
+          "canonical": "ChatGLM",
+          "aliases": [
+            "z ai chatglm"
+          ]
+        },
+        {
+          "canonical": "Tencent Yuanbao",
+          "aliases": [
+            "yuanbao"
+          ]
+        },
+        {
+          "canonical": "Xiaoice",
+          "aliases": [
+            "microsoft xiaoice",
+            "xiao ice"
+          ]
+        },
+        {
+          "canonical": "Monica AI",
+          "aliases": [
+            "monica assistant"
+          ]
+        },
+        {
+          "canonical": "Chai",
+          "aliases": [
+            "chai ai"
+          ]
+        },
+        {
+          "canonical": "Cleverbot",
+          "aliases": [
+            "clever bot"
+          ]
+        },
+        {
+          "canonical": "Kuki",
+          "aliases": [
+            "mitsuku",
+            "kuki ai"
+          ]
+        },
+        {
+          "canonical": "SimSimi",
+          "aliases": [
+            "sim simi"
+          ]
+        },
+        {
+          "canonical": "Kruti",
+          "aliases": [
+            "krutrim assistant"
+          ]
+        },
+        {
+          "canonical": "ELIZA",
+          "aliases": [
+            "eliza chatbot"
+          ]
+        },
+        {
+          "canonical": "PARRY",
+          "aliases": [
+            "parry chatbot"
+          ]
+        },
+        {
+          "canonical": "Jabberwacky",
+          "aliases": [
+            "jabber wacky"
+          ]
+        },
+        {
+          "canonical": "Eugene Goostman",
+          "aliases": [
+            "eugene goostman chatbot"
+          ]
+        },
+        {
+          "canonical": "MegaHAL",
+          "aliases": [
+            "megahal chatbot"
+          ]
+        },
+        {
+          "canonical": "Microsoft Tay",
+          "aliases": [
+            "tay"
+          ]
+        },
+        {
+          "canonical": "Zo",
+          "aliases": [
+            "microsoft zo"
+          ]
+        },
+        {
+          "canonical": "Mycroft",
+          "aliases": [
+            "mycroft ai assistant"
+          ]
+        },
+        {
+          "canonical": "Verbot",
+          "aliases": [
+            "verbots"
+          ]
+        },
+        {
+          "canonical": "Xiaowei",
+          "aliases": [
+            "tencent xiaowei"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 1,
+      "text": "Name an AI model (LLM)",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept large language models and foundation model families.",
+        "acceptanceCriteria": [
+          "Must be a large language model or LLM family."
+        ],
+        "rejectedExamples": [
+          "VS Code",
+          "React"
+        ],
+        "examples": [
+          {
+            "answer": "GPT",
+            "valid": true
+          },
+          {
+            "answer": "VS Code",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "GPT",
+          "aliases": [
+            "gpt 6 3 astra",
+            "gpt 6 2 astra",
+            "gpt 6 2 sol",
+            "gpt 6 1 terra",
+            "gpt 6 luna",
+            "gpt 6",
+            "gpt 5",
+            "gpt 4o",
+            "gpt 4 1",
+            "openai gpt"
+          ]
+        },
+        {
+          "canonical": "Gemini",
+          "aliases": [
+            "gemini 4 carbon",
+            "gemini 4 argon",
+            "gemini 4 neon",
+            "gemini 4 hydrogen",
+            "gemini 4 helium",
+            "gemini 3",
+            "google gemini models"
+          ]
+        },
+        {
+          "canonical": "Claude",
+          "aliases": [
+            "claude opus",
+            "claude sonnet",
+            "claude haiku",
+            "anthropic claude"
+          ]
+        },
+        {
+          "canonical": "Llama",
+          "aliases": [
+            "meta llama",
+            "llama 4"
+          ]
+        },
+        {
+          "canonical": "DeepSeek",
+          "aliases": [
+            "deepseek v3",
+            "deepseek r1",
+            "deepseek v4",
+            "deepseek coder"
+          ]
+        },
+        {
+          "canonical": "Grok",
+          "aliases": [
+            "xai grok"
+          ]
+        },
+        {
+          "canonical": "Qwen",
+          "aliases": [
+            "qwen2",
+            "qwen3",
+            "qwen4",
+            "qwen coder",
+            "alibaba qwen"
+          ]
+        },
+        {
+          "canonical": "Mistral",
+          "aliases": [
+            "mistral large",
+            "mistral small",
+            "mistral medium"
+          ]
+        },
+        {
+          "canonical": "Gemma",
+          "aliases": [
+            "google gemma"
+          ]
+        },
+        {
+          "canonical": "Phi",
+          "aliases": [
+            "microsoft phi",
+            "phi 3",
+            "phi 4"
+          ]
+        },
+        {
+          "canonical": "Kimi",
+          "aliases": [
+            "moonshot kimi",
+            "kimi k2"
+          ]
+        },
+        {
+          "canonical": "GLM",
+          "aliases": [
+            "chatglm",
+            "glm 4",
+            "z ai glm"
+          ]
+        },
+        {
+          "canonical": "ERNIE",
+          "aliases": [
+            "baidu ernie",
+            "ernie 4"
+          ]
+        },
+        {
+          "canonical": "Command",
+          "aliases": [
+            "cohere command",
+            "command r"
+          ]
+        },
+        {
+          "canonical": "Nova",
+          "aliases": [
+            "amazon nova"
+          ]
+        },
+        {
+          "canonical": "Hunyuan",
+          "aliases": [
+            "tencent hunyuan"
+          ]
+        },
+        {
+          "canonical": "MiniMax",
+          "aliases": [
+            "minimax m series"
+          ]
+        },
+        {
+          "canonical": "Mixtral",
+          "aliases": [
+            "mistral mixtral"
+          ]
+        },
+        {
+          "canonical": "BERT",
+          "aliases": [
+            "google bert"
+          ]
+        },
+        {
+          "canonical": "RoBERTa",
+          "aliases": [
+            "robustly optimized bert"
+          ]
+        },
+        {
+          "canonical": "T5",
+          "aliases": [
+            "text to text transfer transformer"
+          ]
+        },
+        {
+          "canonical": "BART",
+          "aliases": [
+            "bidirectional and auto regressive transformers"
+          ]
+        },
+        {
+          "canonical": "PaLM",
+          "aliases": [
+            "palm 2",
+            "pathways language model"
+          ]
+        },
+        {
+          "canonical": "LaMDA",
+          "aliases": [
+            "language model for dialogue applications"
+          ]
+        },
+        {
+          "canonical": "ELECTRA",
+          "aliases": [
+            "google electra"
+          ]
+        },
+        {
+          "canonical": "XLNet",
+          "aliases": [
+            "xlnet language model"
+          ]
+        },
+        {
+          "canonical": "ELMo",
+          "aliases": [
+            "embeddings from language models"
+          ]
+        },
+        {
+          "canonical": "GPT-J",
+          "aliases": [
+            "eleutherai gpt j"
+          ]
+        },
+        {
+          "canonical": "GPT-NeoX",
+          "aliases": [
+            "gpt neox 20b"
+          ]
+        },
+        {
+          "canonical": "OPT",
+          "aliases": [
+            "open pre trained transformer"
+          ]
+        },
+        {
+          "canonical": "BLOOM",
+          "aliases": [
+            "bigscience bloom"
+          ]
+        },
+        {
+          "canonical": "Falcon",
+          "aliases": [
+            "tii falcon"
+          ]
+        },
+        {
+          "canonical": "Nemotron",
+          "aliases": [
+            "nvidia nemotron"
+          ]
+        },
+        {
+          "canonical": "Granite",
+          "aliases": [
+            "ibm granite"
+          ]
+        },
+        {
+          "canonical": "StarCoder",
+          "aliases": [
+            "bigcode starcoder"
+          ]
+        },
+        {
+          "canonical": "Code Llama",
+          "aliases": [
+            "meta code llama"
+          ]
+        },
+        {
+          "canonical": "DBRX",
+          "aliases": [
+            "databricks dbrx"
+          ]
+        },
+        {
+          "canonical": "Jamba",
+          "aliases": [
+            "ai21 jamba"
+          ]
+        },
+        {
+          "canonical": "OLMo",
+          "aliases": [
+            "allen institute olmo"
+          ]
+        },
+        {
+          "canonical": "Pythia",
+          "aliases": [
+            "eleutherai pythia"
+          ]
+        },
+        {
+          "canonical": "MPT",
+          "aliases": [
+            "mosaicml mpt"
+          ]
+        },
+        {
+          "canonical": "RedPajama",
+          "aliases": [
+            "together redpajama"
+          ]
+        },
+        {
+          "canonical": "OpenAssistant",
+          "aliases": [
+            "open assistant models"
+          ]
+        },
+        {
+          "canonical": "Vicuna",
+          "aliases": [
+            "lmsys vicuna"
+          ]
+        },
+        {
+          "canonical": "Alpaca",
+          "aliases": [
+            "stanford alpaca"
+          ]
+        },
+        {
+          "canonical": "WizardLM",
+          "aliases": [
+            "wizard lm"
+          ]
+        },
+        {
+          "canonical": "Orca",
+          "aliases": [
+            "microsoft orca"
+          ]
+        },
+        {
+          "canonical": "InternLM",
+          "aliases": [
+            "shanghai ai lab internlm"
+          ]
+        },
+        {
+          "canonical": "Yi",
+          "aliases": [
+            "01 ai yi"
+          ]
+        },
+        {
+          "canonical": "Baichuan",
+          "aliases": [
+            "baichuan models"
+          ]
+        },
+        {
+          "canonical": "Solar",
+          "aliases": [
+            "upstage solar"
+          ]
+        },
+        {
+          "canonical": "EXAONE",
+          "aliases": [
+            "lg ai research exaone"
+          ]
+        },
+        {
+          "canonical": "Muse",
+          "aliases": [
+            "muse spark",
+            "muse wonder",
+            "meta muse model family"
+          ]
+        },
+        {
+          "canonical": "Megatron",
+          "aliases": [
+            "nvidia megatron"
+          ]
+        },
+        {
+          "canonical": "Chinchilla",
+          "aliases": [
+            "deepmind chinchilla"
+          ]
+        },
+        {
+          "canonical": "StableLM",
+          "aliases": [
+            "stability ai stablelm"
+          ]
+        },
+        {
+          "canonical": "FLAN-T5",
+          "aliases": [
+            "google flan t5"
+          ]
+        },
+        {
+          "canonical": "UL2",
+          "aliases": [
+            "unifying language learning paradigms"
+          ]
+        },
+        {
+          "canonical": "RWKV",
+          "aliases": [
+            "receptance weighted key value"
+          ]
+        },
+        {
+          "canonical": "Mamba",
+          "aliases": [
+            "mamba language model"
+          ]
+        },
+        {
+          "canonical": "Dolly",
+          "aliases": [
+            "databricks dolly"
+          ]
+        },
+        {
+          "canonical": "CodeGen",
+          "aliases": [
+            "salesforce codegen"
+          ]
+        },
+        {
+          "canonical": "BLOOMZ",
+          "aliases": [
+            "bloom multilingual instruction tuned models"
+          ]
+        },
+        {
+          "canonical": "Gopher",
+          "aliases": [
+            "deepmind gopher"
+          ]
+        },
+        {
+          "canonical": "RETRO",
+          "aliases": [
+            "retrieval enhanced transformer"
+          ]
+        },
+        {
+          "canonical": "CTRL",
+          "aliases": [
+            "conditional transformer language model"
+          ]
+        },
+        {
+          "canonical": "Transformer-XL",
+          "aliases": []
+        },
+        {
+          "canonical": "GPT-Neo",
+          "aliases": [
+            "eleutherai gpt neo"
+          ]
+        },
+        {
+          "canonical": "Galactica",
+          "aliases": [
+            "meta galactica"
+          ]
+        },
+        {
+          "canonical": "UL2R",
+          "aliases": [
+            "ul2 variant"
+          ]
+        },
+        {
+          "canonical": "ERNIE-GEN",
+          "aliases": [
+            "baidu ernie gen"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 2,
+      "text": "Name a cybersecurity tool",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept antivirus, network security, SIEM/EDR, penetration testing, and forensics tools.",
+        "acceptanceCriteria": [
+          "Must be a recognized cybersecurity or digital forensics tool."
+        ],
+        "rejectedExamples": [
+          "Photoshop",
+          "Excel"
+        ],
+        "examples": [
+          {
+            "answer": "Microsoft Defender",
+            "valid": true
+          },
+          {
+            "answer": "Photoshop",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "Microsoft Defender",
+          "aliases": [
+            "windows defender",
+            "microsoft windows security"
+          ]
+        },
+        {
+          "canonical": "Norton 360",
+          "aliases": [
+            "norton antivirus"
+          ]
+        },
+        {
+          "canonical": "McAfee",
+          "aliases": [
+            "mcafee antivirus"
+          ]
+        },
+        {
+          "canonical": "Avast",
+          "aliases": [
+            "avast antivirus"
+          ]
+        },
+        {
+          "canonical": "Bitdefender",
+          "aliases": [
+            "bitdefender total security"
+          ]
+        },
+        {
+          "canonical": "Malwarebytes",
+          "aliases": [
+            "malwarebytes anti malware"
+          ]
+        },
+        {
+          "canonical": "Wireshark",
+          "aliases": [
+            "wireshark packet analyser"
+          ]
+        },
+        {
+          "canonical": "Nmap",
+          "aliases": [
+            "network mapper"
+          ]
+        },
+        {
+          "canonical": "Kaspersky",
+          "aliases": [
+            "kaspersky internet security"
+          ]
+        },
+        {
+          "canonical": "ESET",
+          "aliases": [
+            "eset nod32"
+          ]
+        },
+        {
+          "canonical": "Sophos Intercept X",
+          "aliases": [
+            "sophos endpoint"
+          ]
+        },
+        {
+          "canonical": "CrowdStrike Falcon",
+          "aliases": [
+            "falcon platform"
+          ]
+        },
+        {
+          "canonical": "FortiGate",
+          "aliases": [
+            "fortinet fortigate firewall"
+          ]
+        },
+        {
+          "canonical": "Cisco Secure Endpoint",
+          "aliases": [
+            "cisco amp"
+          ]
+        },
+        {
+          "canonical": "Nessus",
+          "aliases": [
+            "tenable nessus"
+          ]
+        },
+        {
+          "canonical": "Splunk Enterprise Security",
+          "aliases": [
+            "splunk es"
+          ]
+        },
+        {
+          "canonical": "Burp Suite",
+          "aliases": [
+            "portswigger burp"
+          ]
+        },
+        {
+          "canonical": "Metasploit",
+          "aliases": [
+            "metasploit framework"
+          ]
+        },
+        {
+          "canonical": "OWASP ZAP",
+          "aliases": [
+            "zed attack proxy",
+            "zap"
+          ]
+        },
+        {
+          "canonical": "Snort",
+          "aliases": [
+            "snort ids ips"
+          ]
+        },
+        {
+          "canonical": "Suricata",
+          "aliases": [
+            "suricata ids ips"
+          ]
+        },
+        {
+          "canonical": "Wazuh",
+          "aliases": [
+            "wazuh siem xdr"
+          ]
+        },
+        {
+          "canonical": "OpenVAS",
+          "aliases": [
+            "greenbone openvas"
+          ]
+        },
+        {
+          "canonical": "Zeek",
+          "aliases": [
+            "bro",
+            "zeek network security monitor"
+          ]
+        },
+        {
+          "canonical": "tcpdump",
+          "aliases": [
+            "tcp dump"
+          ]
+        },
+        {
+          "canonical": "pfSense",
+          "aliases": [
+            "pfsense firewall"
+          ]
+        },
+        {
+          "canonical": "SentinelOne Singularity",
+          "aliases": [
+            "sentinelone edr"
+          ]
+        },
+        {
+          "canonical": "Palo Alto Cortex XDR",
+          "aliases": [
+            "cortex xdr"
+          ]
+        },
+        {
+          "canonical": "Elastic Security",
+          "aliases": [
+            "elastic siem"
+          ]
+        },
+        {
+          "canonical": "Microsoft Sentinel",
+          "aliases": [
+            "azure sentinel"
+          ]
+        },
+        {
+          "canonical": "YARA",
+          "aliases": [
+            "yara rules engine"
+          ]
+        },
+        {
+          "canonical": "Ghidra",
+          "aliases": [
+            "nsa ghidra"
+          ]
+        },
+        {
+          "canonical": "Volatility",
+          "aliases": [
+            "volatility framework"
+          ]
+        },
+        {
+          "canonical": "Autopsy",
+          "aliases": [
+            "autopsy digital forensics"
+          ]
+        },
+        {
+          "canonical": "TheHive",
+          "aliases": [
+            "thehive project"
+          ]
+        },
+        {
+          "canonical": "MISP",
+          "aliases": [
+            "malware information sharing platform"
+          ]
+        },
+        {
+          "canonical": "Velociraptor",
+          "aliases": [
+            "velociraptor dfir"
+          ]
+        },
+        {
+          "canonical": "OSSEC",
+          "aliases": [
+            "open source hids"
+          ]
+        },
+        {
+          "canonical": "Fail2ban",
+          "aliases": []
+        },
+        {
+          "canonical": "ClamAV",
+          "aliases": [
+            "clam antivirus"
+          ]
+        },
+        {
+          "canonical": "sqlmap",
+          "aliases": [
+            "sql injection tool"
+          ]
+        },
+        {
+          "canonical": "Nikto",
+          "aliases": [
+            "nikto web server scanner"
+          ]
+        },
+        {
+          "canonical": "Gobuster",
+          "aliases": [
+            "gobuster directory scanner"
+          ]
+        },
+        {
+          "canonical": "osquery",
+          "aliases": [
+            "os query"
+          ]
+        },
+        {
+          "canonical": "Sysmon",
+          "aliases": [
+            "microsoft sysinternals sysmon"
+          ]
+        },
+        {
+          "canonical": "KAPE",
+          "aliases": [
+            "kroll artifact parser and extractor"
+          ]
+        },
+        {
+          "canonical": "Plaso",
+          "aliases": [
+            "log2timeline"
+          ]
+        },
+        {
+          "canonical": "AIDE",
+          "aliases": [
+            "advanced intrusion detection environment"
+          ]
+        },
+        {
+          "canonical": "Lynis",
+          "aliases": [
+            "lynis security auditing"
+          ]
+        },
+        {
+          "canonical": "rkhunter",
+          "aliases": [
+            "rootkit hunter"
+          ]
+        },
+        {
+          "canonical": "chkrootkit",
+          "aliases": [
+            "check rootkit"
+          ]
+        },
+        {
+          "canonical": "Arkime",
+          "aliases": [
+            "moloch"
+          ]
+        },
+        {
+          "canonical": "OpenCTI",
+          "aliases": [
+            "open cyber threat intelligence"
+          ]
+        },
+        {
+          "canonical": "Xplico",
+          "aliases": [
+            "xplico network forensic analysis tool"
+          ]
+        },
+        {
+          "canonical": "Maltrail",
+          "aliases": [
+            "maltrail network traffic monitor"
+          ]
+        },
+        {
+          "canonical": "Dradis",
+          "aliases": [
+            "dradis framework"
+          ]
+        },
+        {
+          "canonical": "Faraday",
+          "aliases": [
+            "faraday security"
+          ]
+        },
+        {
+          "canonical": "Prelude SIEM",
+          "aliases": [
+            "prelude oss"
+          ]
+        },
+        {
+          "canonical": "Security Onion",
+          "aliases": [
+            "security onion platform"
+          ]
+        },
+        {
+          "canonical": "SELKS",
+          "aliases": [
+            "suricata elasticsearch logstash kibana scirius"
+          ]
+        },
+        {
+          "canonical": "Chainsaw",
+          "aliases": [
+            "windows event log analysis tool"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 3,
+      "text": "Name an AI image generator",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept AI image generation tools and diffusion/GAN image models.",
+        "acceptanceCriteria": [
+          "Must be an AI image generator or image generation model."
+        ],
+        "rejectedExamples": [
+          "Photoshop",
+          "Canva"
+        ],
+        "examples": [
+          {
+            "answer": "Midjourney",
+            "valid": true
+          },
+          {
+            "answer": "Photoshop",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "Midjourney",
+          "aliases": [
+            "midjourney ai"
+          ]
+        },
+        {
+          "canonical": "DALL-E",
+          "aliases": [
+            "openai dall e",
+            "dall e 3"
+          ]
+        },
+        {
+          "canonical": "ChatGPT Images",
+          "aliases": [
+            "gpt image",
+            "gpt image 2 6 sunburst",
+            "gpt image 2 6 flare"
+          ]
+        },
+        {
+          "canonical": "Stable Diffusion",
+          "aliases": [
+            "sd",
+            "sdxl",
+            "stable diffusion 3 5"
+          ]
+        },
+        {
+          "canonical": "Adobe Firefly",
+          "aliases": [
+            "firefly"
+          ]
+        },
+        {
+          "canonical": "Google Nano Banana",
+          "aliases": [
+            "nano banana 2",
+            "nano banana 3",
+            "nano banana pro"
+          ]
+        },
+        {
+          "canonical": "Microsoft Image Creator",
+          "aliases": [
+            "bing image creator",
+            "designer image creator"
+          ]
+        },
+        {
+          "canonical": "Meta Muse Image",
+          "aliases": [
+            "muse image 2"
+          ]
+        },
+        {
+          "canonical": "Leonardo AI",
+          "aliases": [
+            "leonardo"
+          ]
+        },
+        {
+          "canonical": "Ideogram",
+          "aliases": [
+            "ideogram ai"
+          ]
+        },
+        {
+          "canonical": "FLUX",
+          "aliases": [
+            "black forest labs flux",
+            "flux 1",
+            "flux 2"
+          ]
+        },
+        {
+          "canonical": "Canva Magic Media",
+          "aliases": [
+            "canva ai image generator"
+          ]
+        },
+        {
+          "canonical": "Recraft",
+          "aliases": [
+            "recraft v3",
+            "recraft v4"
+          ]
+        },
+        {
+          "canonical": "Google Imagen",
+          "aliases": [
+            "imagen 3",
+            "imagen 4"
+          ]
+        },
+        {
+          "canonical": "Seedream",
+          "aliases": [
+            "bytedance seedream"
+          ]
+        },
+        {
+          "canonical": "Qwen Image",
+          "aliases": [
+            "alibaba qwen image"
+          ]
+        },
+        {
+          "canonical": "Playground AI",
+          "aliases": [
+            "playground"
+          ]
+        },
+        {
+          "canonical": "NightCafe",
+          "aliases": [
+            "nightcafe creator"
+          ]
+        },
+        {
+          "canonical": "DreamStudio",
+          "aliases": [
+            "stability ai dreamstudio"
+          ]
+        },
+        {
+          "canonical": "Lexica",
+          "aliases": [
+            "lexica aperture"
+          ]
+        },
+        {
+          "canonical": "Runway",
+          "aliases": [
+            "runway ml"
+          ]
+        },
+        {
+          "canonical": "Wombo Dream",
+          "aliases": [
+            "dream by wombo"
+          ]
+        },
+        {
+          "canonical": "Artbreeder",
+          "aliases": [
+            "art breeder"
+          ]
+        },
+        {
+          "canonical": "DeepAI",
+          "aliases": [
+            "deep ai image generator"
+          ]
+        },
+        {
+          "canonical": "Fotor AI",
+          "aliases": [
+            "fotor image generator"
+          ]
+        },
+        {
+          "canonical": "Krea AI",
+          "aliases": [
+            "krea"
+          ]
+        },
+        {
+          "canonical": "Freepik AI",
+          "aliases": [
+            "freepik ai image generator"
+          ]
+        },
+        {
+          "canonical": "Clipdrop",
+          "aliases": [
+            "stability ai clipdrop"
+          ]
+        },
+        {
+          "canonical": "OpenArt",
+          "aliases": [
+            "openart ai"
+          ]
+        },
+        {
+          "canonical": "Tensor.Art",
+          "aliases": []
+        },
+        {
+          "canonical": "SeaArt AI",
+          "aliases": [
+            "seaart"
+          ]
+        },
+        {
+          "canonical": "PixAI",
+          "aliases": [
+            "pixai art"
+          ]
+        },
+        {
+          "canonical": "ImagineArt",
+          "aliases": [
+            "imagine ai"
+          ]
+        },
+        {
+          "canonical": "Getimg.ai",
+          "aliases": [
+            "getimg"
+          ]
+        },
+        {
+          "canonical": "Mage.space",
+          "aliases": []
+        },
+        {
+          "canonical": "Kandinsky",
+          "aliases": [
+            "sber kandinsky"
+          ]
+        },
+        {
+          "canonical": "StarryAI",
+          "aliases": [
+            "starry ai"
+          ]
+        },
+        {
+          "canonical": "BlueWillow",
+          "aliases": [
+            "blue willow"
+          ]
+        },
+        {
+          "canonical": "Hotpot AI",
+          "aliases": [
+            "hotpot"
+          ]
+        },
+        {
+          "canonical": "Craiyon",
+          "aliases": [
+            "dall e mini"
+          ]
+        },
+        {
+          "canonical": "Dezgo",
+          "aliases": [
+            "dezgo ai"
+          ]
+        },
+        {
+          "canonical": "Pixlr AI",
+          "aliases": [
+            "pixlr image generator"
+          ]
+        },
+        {
+          "canonical": "Picsart AI",
+          "aliases": [
+            "picsart image generator"
+          ]
+        },
+        {
+          "canonical": "Genmo",
+          "aliases": [
+            "genmo ai"
+          ]
+        },
+        {
+          "canonical": "AuraFlow",
+          "aliases": [
+            "aura flow"
+          ]
+        },
+        {
+          "canonical": "Kolors",
+          "aliases": [
+            "kuaishou kolors"
+          ]
+        },
+        {
+          "canonical": "PixArt",
+          "aliases": [
+            "pixart alpha"
+          ]
+        },
+        {
+          "canonical": "Hunyuan Image",
+          "aliases": [
+            "tencent hunyuan image model"
+          ]
+        },
+        {
+          "canonical": "DeepFloyd IF",
+          "aliases": [
+            "deepfloyd image"
+          ]
+        },
+        {
+          "canonical": "Mai Image",
+          "aliases": [
+            "microsoft mai image 2 7"
+          ]
+        },
+        {
+          "canonical": "VQGAN+CLIP",
+          "aliases": []
+        },
+        {
+          "canonical": "Disco Diffusion",
+          "aliases": [
+            "discodiffusion"
+          ]
+        },
+        {
+          "canonical": "StyleGAN",
+          "aliases": [
+            "nvidia stylegan"
+          ]
+        },
+        {
+          "canonical": "BigGAN",
+          "aliases": [
+            "big generative adversarial network"
+          ]
+        },
+        {
+          "canonical": "GauGAN",
+          "aliases": [
+            "nvidia gaugan"
+          ]
+        },
+        {
+          "canonical": "Parti",
+          "aliases": [
+            "google parti"
+          ]
+        },
+        {
+          "canonical": "GLIDE",
+          "aliases": [
+            "guided language to image diffusion"
+          ]
+        },
+        {
+          "canonical": "CogView",
+          "aliases": [
+            "cogview image model"
+          ]
+        },
+        {
+          "canonical": "AttnGAN",
+          "aliases": [
+            "attention generative adversarial network"
+          ]
+        },
+        {
+          "canonical": "StackGAN",
+          "aliases": [
+            "stack generative adversarial network"
+          ]
+        },
+        {
+          "canonical": "DeepDream",
+          "aliases": [
+            "google deepdream"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 4,
+      "text": "Name an AI coding assistant",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept AI-powered coding assistants, IDE agents, and code-generation tools.",
+        "acceptanceCriteria": [
+          "Must be an AI coding assistant or developer agent."
+        ],
+        "rejectedExamples": [
+          "Notepad",
+          "GCC"
+        ],
+        "examples": [
+          {
+            "answer": "GitHub Copilot",
+            "valid": true
+          },
+          {
+            "answer": "Notepad",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "GitHub Copilot",
+          "aliases": [
+            "copilot"
+          ]
+        },
+        {
+          "canonical": "Cursor",
+          "aliases": [
+            "cursor ai"
+          ]
+        },
+        {
+          "canonical": "Claude Code",
+          "aliases": [
+            "anthropic claude code"
+          ]
+        },
+        {
+          "canonical": "OpenAI Codex",
+          "aliases": [
+            "codex",
+            "codex cli"
+          ]
+        },
+        {
+          "canonical": "Google Antigravity",
+          "aliases": [
+            "antigravity",
+            "antigravity cli"
+          ]
+        },
+        {
+          "canonical": "Gemini Code Assist",
+          "aliases": [
+            "google gemini code assist"
+          ]
+        },
+        {
+          "canonical": "Windsurf",
+          "aliases": [
+            "codeium windsurf"
+          ]
+        },
+        {
+          "canonical": "Amazon Q Developer",
+          "aliases": [
+            "amazon q",
+            "codewhisperer"
+          ]
+        },
+        {
+          "canonical": "Kiro",
+          "aliases": [
+            "aws kiro"
+          ]
+        },
+        {
+          "canonical": "Devin",
+          "aliases": [
+            "cognition devin",
+            "devin desktop"
+          ]
+        },
+        {
+          "canonical": "Replit Agent",
+          "aliases": [
+            "replit ai",
+            "replit assistant"
+          ]
+        },
+        {
+          "canonical": "Bolt.new",
+          "aliases": [
+            "bolt"
+          ]
+        },
+        {
+          "canonical": "Lovable",
+          "aliases": [
+            "lovable dev"
+          ]
+        },
+        {
+          "canonical": "Tabnine",
+          "aliases": [
+            "tabnine ai"
+          ]
+        },
+        {
+          "canonical": "JetBrains AI Assistant",
+          "aliases": [
+            "jetbrains ai"
+          ]
+        },
+        {
+          "canonical": "v0",
+          "aliases": [
+            "vercel v0",
+            "v0 dev"
+          ]
+        },
+        {
+          "canonical": "Cline",
+          "aliases": [
+            "cline vs code extension"
+          ]
+        },
+        {
+          "canonical": "Sourcegraph Cody",
+          "aliases": [
+            "cody"
+          ]
+        },
+        {
+          "canonical": "Qodo",
+          "aliases": [
+            "codiumai",
+            "codium"
+          ]
+        },
+        {
+          "canonical": "Aider",
+          "aliases": [
+            "aider chat"
+          ]
+        },
+        {
+          "canonical": "Continue",
+          "aliases": [
+            "continue dev"
+          ]
+        },
+        {
+          "canonical": "Roo Code",
+          "aliases": [
+            "roo cline"
+          ]
+        },
+        {
+          "canonical": "OpenCode",
+          "aliases": [
+            "opencode ai coding agent"
+          ]
+        },
+        {
+          "canonical": "Goose",
+          "aliases": [
+            "block goose"
+          ]
+        },
+        {
+          "canonical": "Amp",
+          "aliases": [
+            "sourcegraph amp"
+          ]
+        },
+        {
+          "canonical": "Factory Droid",
+          "aliases": [
+            "droid by factory"
+          ]
+        },
+        {
+          "canonical": "OpenHands",
+          "aliases": [
+            "opendevin"
+          ]
+        },
+        {
+          "canonical": "Qwen Code",
+          "aliases": [
+            "qwen cli"
+          ]
+        },
+        {
+          "canonical": "Kilo Code",
+          "aliases": [
+            "kilo"
+          ]
+        },
+        {
+          "canonical": "Trae",
+          "aliases": [
+            "bytedance trae"
+          ]
+        },
+        {
+          "canonical": "Blackbox AI",
+          "aliases": [
+            "blackbox"
+          ]
+        },
+        {
+          "canonical": "Warp AI",
+          "aliases": [
+            "warp terminal ai"
+          ]
+        },
+        {
+          "canonical": "Zed AI",
+          "aliases": [
+            "zed assistant"
+          ]
+        },
+        {
+          "canonical": "Junie",
+          "aliases": [
+            "jetbrains junie"
+          ]
+        },
+        {
+          "canonical": "Google Jules",
+          "aliases": [
+            "jules"
+          ]
+        },
+        {
+          "canonical": "Pieces for Developers",
+          "aliases": [
+            "pieces"
+          ]
+        },
+        {
+          "canonical": "Bito",
+          "aliases": [
+            "bito ai"
+          ]
+        },
+        {
+          "canonical": "Sourcery",
+          "aliases": [
+            "sourcery ai"
+          ]
+        },
+        {
+          "canonical": "CodeGeeX",
+          "aliases": [
+            "code geex"
+          ]
+        },
+        {
+          "canonical": "Tabby",
+          "aliases": [
+            "tabbyml"
+          ]
+        },
+        {
+          "canonical": "Refact.ai",
+          "aliases": [
+            "refact"
+          ]
+        },
+        {
+          "canonical": "Pythagora",
+          "aliases": [
+            "pythagora ai"
+          ]
+        },
+        {
+          "canonical": "SWE-agent",
+          "aliases": [
+            "princeton swe agent"
+          ]
+        },
+        {
+          "canonical": "Sweep AI",
+          "aliases": [
+            "sweep"
+          ]
+        },
+        {
+          "canonical": "Mentat",
+          "aliases": [
+            "mentat ai"
+          ]
+        },
+        {
+          "canonical": "Plandex",
+          "aliases": [
+            "plandex ai"
+          ]
+        },
+        {
+          "canonical": "GPT Pilot",
+          "aliases": []
+        },
+        {
+          "canonical": "MetaGPT",
+          "aliases": [
+            "meta gpt"
+          ]
+        },
+        {
+          "canonical": "GPT Engineer",
+          "aliases": []
+        },
+        {
+          "canonical": "Smol Developer",
+          "aliases": [
+            "smol developer ai"
+          ]
+        },
+        {
+          "canonical": "CodeRabbit",
+          "aliases": [
+            "coderabbit ai"
+          ]
+        },
+        {
+          "canonical": "Augment Code",
+          "aliases": [
+            "augment"
+          ]
+        },
+        {
+          "canonical": "Kite",
+          "aliases": [
+            "kite autocomplete"
+          ]
+        },
+        {
+          "canonical": "Visual Studio IntelliCode",
+          "aliases": [
+            "intellicode"
+          ]
+        },
+        {
+          "canonical": "Replit Ghostwriter",
+          "aliases": [
+            "ghostwriter"
+          ]
+        },
+        {
+          "canonical": "Blackbox Code Chat",
+          "aliases": [
+            "blackbox code assistant"
+          ]
+        },
+        {
+          "canonical": "AskCodi",
+          "aliases": [
+            "ask codi"
+          ]
+        },
+        {
+          "canonical": "MutableAI",
+          "aliases": [
+            "mutable ai"
+          ]
+        },
+        {
+          "canonical": "Mintlify Writer",
+          "aliases": [
+            "mintlify ai"
+          ]
+        },
+        {
+          "canonical": "Phind",
+          "aliases": [
+            "phind ai coding search"
+          ]
+        },
+        {
+          "canonical": "CodeGPT",
+          "aliases": [
+            "code gpt vs code extension"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 5,
+      "text": "Name a messaging app",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept instant messaging apps and chat platforms (current or legacy).",
+        "acceptanceCriteria": [
+          "Must be a messaging or chat application."
+        ],
+        "rejectedExamples": [
+          "Gmail",
+          "Spotify"
+        ],
+        "examples": [
+          {
+            "answer": "WhatsApp",
+            "valid": true
+          },
+          {
+            "answer": "Gmail",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "WhatsApp",
+          "aliases": [
+            "whatsapp messenger"
+          ]
+        },
+        {
+          "canonical": "Instagram Direct",
+          "aliases": [
+            "instagram dms",
+            "direct messages"
+          ]
+        },
+        {
+          "canonical": "Telegram",
+          "aliases": [
+            "telegram messenger"
+          ]
+        },
+        {
+          "canonical": "Facebook Messenger",
+          "aliases": [
+            "messenger"
+          ]
+        },
+        {
+          "canonical": "iMessage",
+          "aliases": [
+            "apple messages"
+          ]
+        },
+        {
+          "canonical": "Google Messages",
+          "aliases": [
+            "messages by google"
+          ]
+        },
+        {
+          "canonical": "Snapchat",
+          "aliases": [
+            "snap"
+          ]
+        },
+        {
+          "canonical": "Signal",
+          "aliases": [
+            "signal messenger"
+          ]
+        },
+        {
+          "canonical": "Discord",
+          "aliases": [
+            "discord chat"
+          ]
+        },
+        {
+          "canonical": "Microsoft Teams",
+          "aliases": [
+            "teams"
+          ]
+        },
+        {
+          "canonical": "Slack",
+          "aliases": [
+            "slack messaging"
+          ]
+        },
+        {
+          "canonical": "WeChat",
+          "aliases": [
+            "weixin"
+          ]
+        },
+        {
+          "canonical": "Viber",
+          "aliases": [
+            "rakuten viber"
+          ]
+        },
+        {
+          "canonical": "LINE",
+          "aliases": [
+            "line messenger"
+          ]
+        },
+        {
+          "canonical": "KakaoTalk",
+          "aliases": [
+            "kakao talk"
+          ]
+        },
+        {
+          "canonical": "Google Chat",
+          "aliases": [
+            "hangouts"
+          ]
+        },
+        {
+          "canonical": "QQ",
+          "aliases": [
+            "tencent qq"
+          ]
+        },
+        {
+          "canonical": "Zalo",
+          "aliases": [
+            "zalo messenger"
+          ]
+        },
+        {
+          "canonical": "Element",
+          "aliases": [
+            "element messenger",
+            "matrix client"
+          ]
+        },
+        {
+          "canonical": "Threema",
+          "aliases": [
+            "threema messenger"
+          ]
+        },
+        {
+          "canonical": "Wire",
+          "aliases": [
+            "wire messenger"
+          ]
+        },
+        {
+          "canonical": "Session",
+          "aliases": [
+            "session private messenger"
+          ]
+        },
+        {
+          "canonical": "SimpleX Chat",
+          "aliases": [
+            "simplex"
+          ]
+        },
+        {
+          "canonical": "Briar",
+          "aliases": [
+            "briar messenger"
+          ]
+        },
+        {
+          "canonical": "Jami",
+          "aliases": [
+            "gnu jami"
+          ]
+        },
+        {
+          "canonical": "Olvid",
+          "aliases": [
+            "olvid messenger"
+          ]
+        },
+        {
+          "canonical": "Molly",
+          "aliases": [
+            "molly for signal"
+          ]
+        },
+        {
+          "canonical": "imo",
+          "aliases": [
+            "imo messenger"
+          ]
+        },
+        {
+          "canonical": "BOTIM",
+          "aliases": []
+        },
+        {
+          "canonical": "GroupMe",
+          "aliases": [
+            "microsoft groupme"
+          ]
+        },
+        {
+          "canonical": "Kik",
+          "aliases": [
+            "kik messenger"
+          ]
+        },
+        {
+          "canonical": "Arattai",
+          "aliases": [
+            "zoho arattai"
+          ]
+        },
+        {
+          "canonical": "Delta Chat",
+          "aliases": [
+            "deltachat"
+          ]
+        },
+        {
+          "canonical": "Conversations",
+          "aliases": [
+            "conversations xmpp client"
+          ]
+        },
+        {
+          "canonical": "FluffyChat",
+          "aliases": [
+            "fluffychat matrix client"
+          ]
+        },
+        {
+          "canonical": "Rocket.Chat",
+          "aliases": []
+        },
+        {
+          "canonical": "Mattermost",
+          "aliases": [
+            "mattermost chat"
+          ]
+        },
+        {
+          "canonical": "Zulip",
+          "aliases": [
+            "zulip chat"
+          ]
+        },
+        {
+          "canonical": "Revolt",
+          "aliases": [
+            "revolt chat"
+          ]
+        },
+        {
+          "canonical": "Status",
+          "aliases": [
+            "status messenger"
+          ]
+        },
+        {
+          "canonical": "Keybase",
+          "aliases": [
+            "keybase chat"
+          ]
+        },
+        {
+          "canonical": "Wickr",
+          "aliases": [
+            "amazon wickr"
+          ]
+        },
+        {
+          "canonical": "Nimbuzz",
+          "aliases": [
+            "nimbuzz messenger"
+          ]
+        },
+        {
+          "canonical": "JioChat",
+          "aliases": [
+            "jio chat"
+          ]
+        },
+        {
+          "canonical": "Tencent TIM",
+          "aliases": [
+            "tim"
+          ]
+        },
+        {
+          "canonical": "Flock",
+          "aliases": [
+            "flock messaging"
+          ]
+        },
+        {
+          "canonical": "Yahoo Messenger",
+          "aliases": []
+        },
+        {
+          "canonical": "MSN Messenger",
+          "aliases": [
+            "windows live messenger"
+          ]
+        },
+        {
+          "canonical": "AIM",
+          "aliases": [
+            "aol instant messenger"
+          ]
+        },
+        {
+          "canonical": "ICQ",
+          "aliases": [
+            "icq messenger"
+          ]
+        },
+        {
+          "canonical": "BlackBerry Messenger",
+          "aliases": [
+            "bbm"
+          ]
+        },
+        {
+          "canonical": "Google Talk",
+          "aliases": [
+            "gtalk"
+          ]
+        },
+        {
+          "canonical": "Google Hangouts",
+          "aliases": []
+        },
+        {
+          "canonical": "Skype",
+          "aliases": [
+            "skype messenger"
+          ]
+        },
+        {
+          "canonical": "ChatON",
+          "aliases": [
+            "samsung chaton"
+          ]
+        },
+        {
+          "canonical": "ooVoo",
+          "aliases": []
+        },
+        {
+          "canonical": "Paltalk",
+          "aliases": [
+            "paltalk messenger"
+          ]
+        },
+        {
+          "canonical": "Tango",
+          "aliases": [
+            "tango messenger"
+          ]
+        },
+        {
+          "canonical": "Fring",
+          "aliases": [
+            "fring messenger"
+          ]
+        },
+        {
+          "canonical": "FireChat",
+          "aliases": []
+        },
+        {
+          "canonical": "Fleep",
+          "aliases": [
+            "fleep messaging"
+          ]
+        },
+        {
+          "canonical": "Trillian",
+          "aliases": [
+            "trillian messenger"
+          ]
+        },
+        {
+          "canonical": "Pidgin",
+          "aliases": [
+            "pidgin instant messenger"
+          ]
+        },
+        {
+          "canonical": "Ricochet Refresh",
+          "aliases": [
+            "ricochet"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 6,
+      "text": "Name a social media platform",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept social networks, microblogging, video-sharing, and community platforms.",
+        "acceptanceCriteria": [
+          "Must be a social media or community platform."
+        ],
+        "rejectedExamples": [
+          "Netflix",
+          "Wikipedia"
+        ],
+        "examples": [
+          {
+            "answer": "Instagram",
+            "valid": true
+          },
+          {
+            "answer": "Netflix",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "Instagram",
+          "aliases": [
+            "insta"
+          ]
+        },
+        {
+          "canonical": "Facebook",
+          "aliases": [
+            "fb"
+          ]
+        },
+        {
+          "canonical": "YouTube",
+          "aliases": [
+            "youtube community"
+          ]
+        },
+        {
+          "canonical": "TikTok",
+          "aliases": [
+            "tik tok"
+          ]
+        },
+        {
+          "canonical": "X",
+          "aliases": [
+            "twitter"
+          ]
+        },
+        {
+          "canonical": "Snapchat",
+          "aliases": [
+            "snap"
+          ]
+        },
+        {
+          "canonical": "LinkedIn",
+          "aliases": [
+            "linked in"
+          ]
+        },
+        {
+          "canonical": "Reddit",
+          "aliases": [
+            "reddit com"
+          ]
+        },
+        {
+          "canonical": "Pinterest",
+          "aliases": [
+            "pin boards"
+          ]
+        },
+        {
+          "canonical": "Threads",
+          "aliases": [
+            "instagram threads"
+          ]
+        },
+        {
+          "canonical": "WhatsApp Channels",
+          "aliases": []
+        },
+        {
+          "canonical": "Discord",
+          "aliases": [
+            "discord communities"
+          ]
+        },
+        {
+          "canonical": "Twitch",
+          "aliases": [
+            "twitch tv"
+          ]
+        },
+        {
+          "canonical": "Quora",
+          "aliases": [
+            "quora com"
+          ]
+        },
+        {
+          "canonical": "WeChat",
+          "aliases": [
+            "weixin"
+          ]
+        },
+        {
+          "canonical": "Weibo",
+          "aliases": [
+            "sina weibo"
+          ]
+        },
+        {
+          "canonical": "Douyin",
+          "aliases": [
+            "chinese tiktok"
+          ]
+        },
+        {
+          "canonical": "RedNote",
+          "aliases": [
+            "xiaohongshu",
+            "little red book"
+          ]
+        },
+        {
+          "canonical": "Telegram",
+          "aliases": [
+            "telegram channels"
+          ]
+        },
+        {
+          "canonical": "Bluesky",
+          "aliases": [
+            "bluesky social"
+          ]
+        },
+        {
+          "canonical": "Mastodon",
+          "aliases": [
+            "mastodon social"
+          ]
+        },
+        {
+          "canonical": "ShareChat",
+          "aliases": [
+            "share chat"
+          ]
+        },
+        {
+          "canonical": "Moj",
+          "aliases": [
+            "moj app"
+          ]
+        },
+        {
+          "canonical": "Josh",
+          "aliases": [
+            "josh app"
+          ]
+        },
+        {
+          "canonical": "Lemon8",
+          "aliases": [
+            "lemon eight"
+          ]
+        },
+        {
+          "canonical": "BeReal",
+          "aliases": [
+            "be real"
+          ]
+        },
+        {
+          "canonical": "Medium",
+          "aliases": [
+            "medium com"
+          ]
+        },
+        {
+          "canonical": "Tumblr",
+          "aliases": [
+            "tumblr blog network"
+          ]
+        },
+        {
+          "canonical": "Nextdoor",
+          "aliases": [
+            "next door"
+          ]
+        },
+        {
+          "canonical": "Rumble",
+          "aliases": [
+            "rumble video platform"
+          ]
+        },
+        {
+          "canonical": "Flickr",
+          "aliases": [
+            "flickr photos"
+          ]
+        },
+        {
+          "canonical": "VK",
+          "aliases": [
+            "vkontakte"
+          ]
+        },
+        {
+          "canonical": "Kuaishou",
+          "aliases": [
+            "kwai"
+          ]
+        },
+        {
+          "canonical": "Bilibili",
+          "aliases": []
+        },
+        {
+          "canonical": "Zhihu",
+          "aliases": [
+            "zhihu com"
+          ]
+        },
+        {
+          "canonical": "QQ",
+          "aliases": [
+            "tencent qq"
+          ]
+        },
+        {
+          "canonical": "KakaoStory",
+          "aliases": [
+            "kakao story"
+          ]
+        },
+        {
+          "canonical": "Naver Cafe",
+          "aliases": []
+        },
+        {
+          "canonical": "LINE VOOM",
+          "aliases": [
+            "line timeline"
+          ]
+        },
+        {
+          "canonical": "Yubo",
+          "aliases": [
+            "yubo app"
+          ]
+        },
+        {
+          "canonical": "Amino",
+          "aliases": [
+            "amino communities"
+          ]
+        },
+        {
+          "canonical": "Strava",
+          "aliases": [
+            "strava social fitness"
+          ]
+        },
+        {
+          "canonical": "Wattpad",
+          "aliases": [
+            "wattpad stories"
+          ]
+        },
+        {
+          "canonical": "Goodreads",
+          "aliases": [
+            "goodreads com"
+          ]
+        },
+        {
+          "canonical": "Letterboxd",
+          "aliases": [
+            "letterboxd film social network"
+          ]
+        },
+        {
+          "canonical": "ResearchGate",
+          "aliases": [
+            "research gate"
+          ]
+        },
+        {
+          "canonical": "Product Hunt",
+          "aliases": [
+            "producthunt"
+          ]
+        },
+        {
+          "canonical": "Clubhouse",
+          "aliases": [
+            "clubhouse audio social"
+          ]
+        },
+        {
+          "canonical": "Truth Social",
+          "aliases": [
+            "truthsocial"
+          ]
+        },
+        {
+          "canonical": "MeWe",
+          "aliases": [
+            "mewe social"
+          ]
+        },
+        {
+          "canonical": "Gab",
+          "aliases": [
+            "gab com"
+          ]
+        },
+        {
+          "canonical": "GETTR",
+          "aliases": []
+        },
+        {
+          "canonical": "Minds",
+          "aliases": [
+            "minds com"
+          ]
+        },
+        {
+          "canonical": "Diaspora",
+          "aliases": []
+        },
+        {
+          "canonical": "Friendica",
+          "aliases": [
+            "friendica fediverse"
+          ]
+        },
+        {
+          "canonical": "Pixelfed",
+          "aliases": [
+            "pixelfed photo network"
+          ]
+        },
+        {
+          "canonical": "PeerTube",
+          "aliases": [
+            "peertube video network"
+          ]
+        },
+        {
+          "canonical": "Misskey",
+          "aliases": [
+            "misskey social platform"
+          ]
+        },
+        {
+          "canonical": "Pleroma",
+          "aliases": [
+            "pleroma fediverse"
+          ]
+        },
+        {
+          "canonical": "Vero",
+          "aliases": [
+            "vero true social"
+          ]
+        },
+        {
+          "canonical": "Hive Social",
+          "aliases": [
+            "hive"
+          ]
+        },
+        {
+          "canonical": "Fandom",
+          "aliases": [
+            "wikia",
+            "fandom communities"
+          ]
+        },
+        {
+          "canonical": "MySpace",
+          "aliases": []
+        },
+        {
+          "canonical": "Orkut",
+          "aliases": []
+        },
+        {
+          "canonical": "Google+",
+          "aliases": [
+            "google plus"
+          ]
+        },
+        {
+          "canonical": "Vine",
+          "aliases": []
+        },
+        {
+          "canonical": "Friendster",
+          "aliases": []
+        },
+        {
+          "canonical": "Hi5",
+          "aliases": []
+        },
+        {
+          "canonical": "Bebo",
+          "aliases": []
+        },
+        {
+          "canonical": "Path",
+          "aliases": []
+        },
+        {
+          "canonical": "Periscope",
+          "aliases": []
+        },
+        {
+          "canonical": "Yik Yak",
+          "aliases": [
+            "yikyak"
+          ]
+        },
+        {
+          "canonical": "Tsu",
+          "aliases": [
+            "tsu social network"
+          ]
+        },
+        {
+          "canonical": "Plurk",
+          "aliases": [
+            "plurk com"
+          ]
+        },
+        {
+          "canonical": "LiveJournal",
+          "aliases": [
+            "live journal"
+          ]
+        },
+        {
+          "canonical": "Xanga",
+          "aliases": [
+            "xanga com"
+          ]
+        },
+        {
+          "canonical": "Mixi",
+          "aliases": [
+            "mixi japan"
+          ]
+        },
+        {
+          "canonical": "Cyworld",
+          "aliases": [
+            "cyworld korea"
+          ]
+        },
+        {
+          "canonical": "Koo",
+          "aliases": [
+            "koo social network"
+          ]
+        },
+        {
+          "canonical": "SixDegrees",
+          "aliases": [
+            "six degrees",
+            "sixdegrees com"
+          ]
+        },
+        {
+          "canonical": "Peach",
+          "aliases": [
+            "peach social app"
+          ]
+        },
+        {
+          "canonical": "Ello",
+          "aliases": [
+            "ello co"
+          ]
+        },
+        {
+          "canonical": "Odnoklassniki",
+          "aliases": [
+            "ok ru"
+          ]
+        },
+        {
+          "canonical": "Renren",
+          "aliases": [
+            "renren network"
+          ]
+        },
+        {
+          "canonical": "Cloob",
+          "aliases": [
+            "cloob social network"
+          ]
+        },
+        {
+          "canonical": "MocoSpace",
+          "aliases": [
+            "moco space"
+          ]
+        },
+        {
+          "canonical": "Tagged",
+          "aliases": [
+            "tagged com"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 7,
+      "text": "Name a video conferencing tool",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept video call, online meeting, and web conferencing platforms.",
+        "acceptanceCriteria": [
+          "Must be a video conferencing or online meeting tool."
+        ],
+        "rejectedExamples": [
+          "YouTube",
+          "Spotify"
+        ],
+        "examples": [
+          {
+            "answer": "Zoom",
+            "valid": true
+          },
+          {
+            "answer": "YouTube",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "Zoom",
+          "aliases": [
+            "zoom meetings",
+            "zoom workplace"
+          ]
+        },
+        {
+          "canonical": "Google Meet",
+          "aliases": [
+            "meet"
+          ]
+        },
+        {
+          "canonical": "Microsoft Teams",
+          "aliases": [
+            "teams"
+          ]
+        },
+        {
+          "canonical": "FaceTime",
+          "aliases": [
+            "apple facetime"
+          ]
+        },
+        {
+          "canonical": "Cisco Webex",
+          "aliases": [
+            "webex"
+          ]
+        },
+        {
+          "canonical": "WhatsApp Video",
+          "aliases": [
+            "whatsapp video call"
+          ]
+        },
+        {
+          "canonical": "Discord",
+          "aliases": [
+            "discord voice video"
+          ]
+        },
+        {
+          "canonical": "Slack Huddles",
+          "aliases": [
+            "huddles"
+          ]
+        },
+        {
+          "canonical": "Skype",
+          "aliases": []
+        },
+        {
+          "canonical": "GoTo Meeting",
+          "aliases": [
+            "gotomeeting",
+            "goto"
+          ]
+        },
+        {
+          "canonical": "Jitsi Meet",
+          "aliases": [
+            "jitsi"
+          ]
+        },
+        {
+          "canonical": "Zoho Meeting",
+          "aliases": [
+            "zoho meetings"
+          ]
+        },
+        {
+          "canonical": "Whereby",
+          "aliases": [
+            "whereby meetings"
+          ]
+        },
+        {
+          "canonical": "JioMeet",
+          "aliases": [
+            "jio meet"
+          ]
+        },
+        {
+          "canonical": "Tencent Meeting",
+          "aliases": [
+            "voov meeting"
+          ]
+        },
+        {
+          "canonical": "Lark Meetings",
+          "aliases": [
+            "lark",
+            "feishu"
+          ]
+        },
+        {
+          "canonical": "DingTalk",
+          "aliases": [
+            "ding talk"
+          ]
+        },
+        {
+          "canonical": "RingCentral Video",
+          "aliases": [
+            "ringcentral meetings"
+          ]
+        },
+        {
+          "canonical": "Dialpad Meetings",
+          "aliases": [
+            "dialpad"
+          ]
+        },
+        {
+          "canonical": "Amazon Chime",
+          "aliases": [
+            "chime"
+          ]
+        },
+        {
+          "canonical": "BlueJeans",
+          "aliases": []
+        },
+        {
+          "canonical": "BigBlueButton",
+          "aliases": [
+            "bbb"
+          ]
+        },
+        {
+          "canonical": "Adobe Connect",
+          "aliases": [
+            "adobe connect meetings"
+          ]
+        },
+        {
+          "canonical": "Livestorm",
+          "aliases": [
+            "livestorm meetings"
+          ]
+        },
+        {
+          "canonical": "Pexip",
+          "aliases": [
+            "pexip infinity"
+          ]
+        },
+        {
+          "canonical": "ClickMeeting",
+          "aliases": [
+            "click meeting"
+          ]
+        },
+        {
+          "canonical": "TrueConf",
+          "aliases": [
+            "trueconf online"
+          ]
+        },
+        {
+          "canonical": "8x8 Work",
+          "aliases": [
+            "8x8 video meetings"
+          ]
+        },
+        {
+          "canonical": "TeamViewer Meeting",
+          "aliases": [
+            "blizz"
+          ]
+        },
+        {
+          "canonical": "Nextcloud Talk",
+          "aliases": []
+        },
+        {
+          "canonical": "Element Call",
+          "aliases": [
+            "element video calls"
+          ]
+        },
+        {
+          "canonical": "Rocket.Chat Calls",
+          "aliases": [
+            "rocket chat video"
+          ]
+        },
+        {
+          "canonical": "Mattermost Calls",
+          "aliases": []
+        },
+        {
+          "canonical": "Highfive",
+          "aliases": [
+            "highfive video conferencing"
+          ]
+        },
+        {
+          "canonical": "Butter",
+          "aliases": [
+            "butter meetings"
+          ]
+        },
+        {
+          "canonical": "Demodesk",
+          "aliases": [
+            "demodesk meetings"
+          ]
+        },
+        {
+          "canonical": "U Meeting",
+          "aliases": [
+            "cyberlink u meeting"
+          ]
+        },
+        {
+          "canonical": "Gather",
+          "aliases": [
+            "gather town"
+          ]
+        },
+        {
+          "canonical": "Paltalk",
+          "aliases": [
+            "paltalk video chat"
+          ]
+        },
+        {
+          "canonical": "Tinychat",
+          "aliases": [
+            "tinychat video chat"
+          ]
+        },
+        {
+          "canonical": "Camfrog",
+          "aliases": [
+            "camfrog video chat"
+          ]
+        },
+        {
+          "canonical": "ooVoo",
+          "aliases": []
+        },
+        {
+          "canonical": "Vidyo",
+          "aliases": [
+            "vidyoconnect"
+          ]
+        },
+        {
+          "canonical": "Lifesize",
+          "aliases": [
+            "lifesize meetings"
+          ]
+        },
+        {
+          "canonical": "ClickShare Conference",
+          "aliases": [
+            "barco clickshare conference"
+          ]
+        },
+        {
+          "canonical": "VSee",
+          "aliases": [
+            "vsee clinic"
+          ]
+        },
+        {
+          "canonical": "Whereby Embedded",
+          "aliases": [
+            "whereby embedded video"
+          ]
+        },
+        {
+          "canonical": "Eyeson",
+          "aliases": [
+            "eyeson meetings"
+          ]
+        },
+        {
+          "canonical": "FreeConferenceCall.com",
+          "aliases": [
+            "freeconferencecall"
+          ]
+        },
+        {
+          "canonical": "Jami",
+          "aliases": [
+            "jami video calls"
+          ]
+        },
+        {
+          "canonical": "Linphone",
+          "aliases": [
+            "linphone video conferencing"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 8,
+      "text": "Name a Microsoft 365 app",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept Microsoft 365 / Office 365 apps and services (current or retired).",
+        "acceptanceCriteria": [
+          "Must be a Microsoft 365 app or service."
+        ],
+        "rejectedExamples": [
+          "Google Docs",
+          "Slack"
+        ],
+        "examples": [
+          {
+            "answer": "Word",
+            "valid": true
+          },
+          {
+            "answer": "Google Docs",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "Word",
+          "aliases": [
+            "microsoft word"
+          ]
+        },
+        {
+          "canonical": "Excel",
+          "aliases": [
+            "microsoft excel"
+          ]
+        },
+        {
+          "canonical": "PowerPoint",
+          "aliases": [
+            "microsoft powerpoint"
+          ]
+        },
+        {
+          "canonical": "Outlook",
+          "aliases": [
+            "microsoft outlook"
+          ]
+        },
+        {
+          "canonical": "Microsoft Teams",
+          "aliases": [
+            "teams"
+          ]
+        },
+        {
+          "canonical": "OneDrive",
+          "aliases": [
+            "microsoft onedrive"
+          ]
+        },
+        {
+          "canonical": "OneNote",
+          "aliases": [
+            "microsoft onenote"
+          ]
+        },
+        {
+          "canonical": "SharePoint",
+          "aliases": [
+            "microsoft sharepoint"
+          ]
+        },
+        {
+          "canonical": "Microsoft Copilot",
+          "aliases": [
+            "copilot for microsoft 365"
+          ]
+        },
+        {
+          "canonical": "Microsoft Forms",
+          "aliases": [
+            "forms"
+          ]
+        },
+        {
+          "canonical": "Microsoft Planner",
+          "aliases": [
+            "planner"
+          ]
+        },
+        {
+          "canonical": "Microsoft To Do",
+          "aliases": [
+            "to do"
+          ]
+        },
+        {
+          "canonical": "Power BI",
+          "aliases": [
+            "microsoft power bi"
+          ]
+        },
+        {
+          "canonical": "Power Automate",
+          "aliases": [
+            "microsoft power automate"
+          ]
+        },
+        {
+          "canonical": "Power Apps",
+          "aliases": [
+            "microsoft power apps"
+          ]
+        },
+        {
+          "canonical": "Visio",
+          "aliases": [
+            "microsoft visio"
+          ]
+        },
+        {
+          "canonical": "Project",
+          "aliases": [
+            "microsoft project"
+          ]
+        },
+        {
+          "canonical": "Clipchamp",
+          "aliases": [
+            "microsoft clipchamp"
+          ]
+        },
+        {
+          "canonical": "Microsoft Loop",
+          "aliases": [
+            "loop"
+          ]
+        },
+        {
+          "canonical": "Whiteboard",
+          "aliases": [
+            "microsoft whiteboard"
+          ]
+        },
+        {
+          "canonical": "Microsoft Stream",
+          "aliases": [
+            "stream"
+          ]
+        },
+        {
+          "canonical": "Microsoft Lists",
+          "aliases": [
+            "lists"
+          ]
+        },
+        {
+          "canonical": "Microsoft Bookings",
+          "aliases": [
+            "bookings"
+          ]
+        },
+        {
+          "canonical": "Viva Engage",
+          "aliases": [
+            "yammer"
+          ]
+        },
+        {
+          "canonical": "Viva Connections",
+          "aliases": [
+            "microsoft viva connections"
+          ]
+        },
+        {
+          "canonical": "Viva Learning",
+          "aliases": [
+            "microsoft viva learning"
+          ]
+        },
+        {
+          "canonical": "Viva Insights",
+          "aliases": [
+            "microsoft viva insights"
+          ]
+        },
+        {
+          "canonical": "Microsoft Access",
+          "aliases": [
+            "access"
+          ]
+        },
+        {
+          "canonical": "Microsoft Designer",
+          "aliases": [
+            "designer"
+          ]
+        },
+        {
+          "canonical": "Microsoft Defender",
+          "aliases": [
+            "defender"
+          ]
+        },
+        {
+          "canonical": "Microsoft Purview",
+          "aliases": [
+            "purview"
+          ]
+        },
+        {
+          "canonical": "Microsoft Intune",
+          "aliases": [
+            "intune"
+          ]
+        },
+        {
+          "canonical": "Microsoft Entra",
+          "aliases": [
+            "entra id",
+            "azure active directory"
+          ]
+        },
+        {
+          "canonical": "Exchange Online",
+          "aliases": [
+            "microsoft exchange"
+          ]
+        },
+        {
+          "canonical": "Microsoft 365 Admin Center",
+          "aliases": [
+            "microsoft admin center"
+          ]
+        },
+        {
+          "canonical": "Microsoft Planner Premium",
+          "aliases": [
+            "project for the web"
+          ]
+        },
+        {
+          "canonical": "Sway",
+          "aliases": [
+            "microsoft sway"
+          ]
+        },
+        {
+          "canonical": "Microsoft Publisher",
+          "aliases": [
+            "publisher"
+          ]
+        },
+        {
+          "canonical": "Microsoft Delve",
+          "aliases": [
+            "delve"
+          ]
+        },
+        {
+          "canonical": "SharePoint Syntex",
+          "aliases": [
+            "syntex"
+          ]
+        },
+        {
+          "canonical": "Microsoft StaffHub",
+          "aliases": [
+            "staffhub"
+          ]
+        },
+        {
+          "canonical": "Microsoft Kaizala",
+          "aliases": [
+            "kaizala"
+          ]
+        },
+        {
+          "canonical": "Viva Goals",
+          "aliases": [
+            "microsoft viva goals"
+          ]
+        },
+        {
+          "canonical": "Stream Classic",
+          "aliases": [
+            "classic stream"
+          ]
+        },
+        {
+          "canonical": "Microsoft Whiteboard for Teams",
+          "aliases": [
+            "whiteboard teams app"
+          ]
+        },
+        {
+          "canonical": "Microsoft Mesh",
+          "aliases": [
+            "mesh"
+          ]
+        },
+        {
+          "canonical": "Microsoft Places",
+          "aliases": [
+            "places"
+          ]
+        },
+        {
+          "canonical": "Microsoft Clipchamp for Work",
+          "aliases": [
+            "clipchamp work version"
+          ]
+        },
+        {
+          "canonical": "Microsoft 365 Copilot Chat",
+          "aliases": [
+            "copilot chat"
+          ]
+        },
+        {
+          "canonical": "Microsoft Loop components",
+          "aliases": [
+            "loop components"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 9,
+      "text": "Name a Google Workspace app",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept Google Workspace apps, admin/migration tools, and retired Workspace services.",
+        "acceptanceCriteria": [
+          "Must be a Google Workspace product or app."
+        ],
+        "rejectedExamples": [
+          "Microsoft Word",
+          "Notion"
+        ],
+        "examples": [
+          {
+            "answer": "Gmail",
+            "valid": true
+          },
+          {
+            "answer": "Microsoft Word",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "Gmail",
+          "aliases": [
+            "google mail"
+          ]
+        },
+        {
+          "canonical": "Google Drive",
+          "aliases": [
+            "drive"
+          ]
+        },
+        {
+          "canonical": "Google Docs",
+          "aliases": [
+            "docs"
+          ]
+        },
+        {
+          "canonical": "Google Sheets",
+          "aliases": [
+            "sheets"
+          ]
+        },
+        {
+          "canonical": "Google Slides",
+          "aliases": [
+            "slides"
+          ]
+        },
+        {
+          "canonical": "Google Calendar",
+          "aliases": [
+            "calendar"
+          ]
+        },
+        {
+          "canonical": "Google Meet",
+          "aliases": [
+            "meet"
+          ]
+        },
+        {
+          "canonical": "Google Forms",
+          "aliases": [
+            "forms"
+          ]
+        },
+        {
+          "canonical": "Google Chat",
+          "aliases": [
+            "chat"
+          ]
+        },
+        {
+          "canonical": "Google Gemini",
+          "aliases": [
+            "gemini for workspace"
+          ]
+        },
+        {
+          "canonical": "Google Keep",
+          "aliases": [
+            "keep"
+          ]
+        },
+        {
+          "canonical": "Google Sites",
+          "aliases": [
+            "sites"
+          ]
+        },
+        {
+          "canonical": "Google Tasks",
+          "aliases": [
+            "tasks"
+          ]
+        },
+        {
+          "canonical": "Google Contacts",
+          "aliases": [
+            "contacts"
+          ]
+        },
+        {
+          "canonical": "Google Vids",
+          "aliases": [
+            "vids"
+          ]
+        },
+        {
+          "canonical": "Google Groups",
+          "aliases": [
+            "groups"
+          ]
+        },
+        {
+          "canonical": "Google Voice",
+          "aliases": [
+            "voice"
+          ]
+        },
+        {
+          "canonical": "Google Apps Script",
+          "aliases": [
+            "apps script"
+          ]
+        },
+        {
+          "canonical": "Google AppSheet",
+          "aliases": [
+            "appsheet"
+          ]
+        },
+        {
+          "canonical": "Google Classroom",
+          "aliases": [
+            "classroom"
+          ]
+        },
+        {
+          "canonical": "Google Workspace Studio",
+          "aliases": [
+            "workspace studio",
+            "studio"
+          ]
+        },
+        {
+          "canonical": "Gemini Notebook",
+          "aliases": [
+            "google notebooklm",
+            "notebooklm"
+          ]
+        },
+        {
+          "canonical": "Google Pics",
+          "aliases": [
+            "pics",
+            "google ai image editor"
+          ]
+        },
+        {
+          "canonical": "Google Admin Console",
+          "aliases": [
+            "admin console",
+            "google admin"
+          ]
+        },
+        {
+          "canonical": "Google Vault",
+          "aliases": [
+            "vault"
+          ]
+        },
+        {
+          "canonical": "Google Cloud Search",
+          "aliases": [
+            "cloud search"
+          ]
+        },
+        {
+          "canonical": "Looker Studio",
+          "aliases": [
+            "google data studio",
+            "data studio"
+          ]
+        },
+        {
+          "canonical": "Google Endpoint Management",
+          "aliases": [
+            "endpoint"
+          ]
+        },
+        {
+          "canonical": "Google Workspace Migrate",
+          "aliases": [
+            "workspace migrate"
+          ]
+        },
+        {
+          "canonical": "Google Cloud Directory Sync",
+          "aliases": [
+            "gcds"
+          ]
+        },
+        {
+          "canonical": "Google Meet hardware",
+          "aliases": [
+            "meet hardware"
+          ]
+        },
+        {
+          "canonical": "Google Jamboard",
+          "aliases": [
+            "jamboard"
+          ]
+        },
+        {
+          "canonical": "Google Currents",
+          "aliases": [
+            "currents"
+          ]
+        },
+        {
+          "canonical": "Google Hangouts",
+          "aliases": [
+            "hangouts"
+          ]
+        },
+        {
+          "canonical": "Google+",
+          "aliases": [
+            "google plus"
+          ]
+        },
+        {
+          "canonical": "Google App Maker",
+          "aliases": [
+            "app maker"
+          ]
+        },
+        {
+          "canonical": "Google Cloud Print",
+          "aliases": [
+            "cloud print"
+          ]
+        },
+        {
+          "canonical": "Google Fusion Tables",
+          "aliases": [
+            "fusion tables"
+          ]
+        },
+        {
+          "canonical": "Google Moderator",
+          "aliases": [
+            "moderator"
+          ]
+        },
+        {
+          "canonical": "Google Wave",
+          "aliases": [
+            "wave"
+          ]
+        },
+        {
+          "canonical": "Google Spaces",
+          "aliases": [
+            "spaces"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 10,
+      "text": "Name a design tool",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept UI/UX, graphic design, illustration, vector, 3D, and prototyping tools.",
+        "acceptanceCriteria": [
+          "Must be a graphic, UI/UX, or creative design tool."
+        ],
+        "rejectedExamples": [
+          "Excel",
+          "Postman"
+        ],
+        "examples": [
+          {
+            "answer": "Canva",
+            "valid": true
+          },
+          {
+            "answer": "Excel",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "Canva",
+          "aliases": [
+            "canva design"
+          ]
+        },
+        {
+          "canonical": "Adobe Photoshop",
+          "aliases": [
+            "photoshop"
+          ]
+        },
+        {
+          "canonical": "Figma",
+          "aliases": [
+            "figma design"
+          ]
+        },
+        {
+          "canonical": "Adobe Illustrator",
+          "aliases": [
+            "illustrator"
+          ]
+        },
+        {
+          "canonical": "CorelDRAW",
+          "aliases": [
+            "corel draw"
+          ]
+        },
+        {
+          "canonical": "Adobe InDesign",
+          "aliases": [
+            "indesign"
+          ]
+        },
+        {
+          "canonical": "Sketch",
+          "aliases": [
+            "sketch app"
+          ]
+        },
+        {
+          "canonical": "Procreate",
+          "aliases": [
+            "procreate for ipad"
+          ]
+        },
+        {
+          "canonical": "GIMP",
+          "aliases": [
+            "gnu image manipulation program"
+          ]
+        },
+        {
+          "canonical": "Inkscape",
+          "aliases": [
+            "inkscape vector editor"
+          ]
+        },
+        {
+          "canonical": "Krita",
+          "aliases": [
+            "krita painting app"
+          ]
+        },
+        {
+          "canonical": "Affinity Designer",
+          "aliases": [
+            "affinity"
+          ]
+        },
+        {
+          "canonical": "Adobe Express",
+          "aliases": []
+        },
+        {
+          "canonical": "Adobe Lightroom",
+          "aliases": [
+            "lightroom"
+          ]
+        },
+        {
+          "canonical": "Photopea",
+          "aliases": [
+            "photopea com"
+          ]
+        },
+        {
+          "canonical": "Microsoft Paint",
+          "aliases": [
+            "paint",
+            "ms paint"
+          ]
+        },
+        {
+          "canonical": "Pixlr",
+          "aliases": [
+            "pixlr editor"
+          ]
+        },
+        {
+          "canonical": "Picsart",
+          "aliases": []
+        },
+        {
+          "canonical": "Penpot",
+          "aliases": [
+            "penpot design platform"
+          ]
+        },
+        {
+          "canonical": "Framer",
+          "aliases": [
+            "framer sites"
+          ]
+        },
+        {
+          "canonical": "Webflow",
+          "aliases": [
+            "webflow designer"
+          ]
+        },
+        {
+          "canonical": "Affinity Photo",
+          "aliases": [
+            "affinity photo 2"
+          ]
+        },
+        {
+          "canonical": "Affinity Publisher",
+          "aliases": [
+            "affinity publisher 2"
+          ]
+        },
+        {
+          "canonical": "Axure RP",
+          "aliases": [
+            "axure"
+          ]
+        },
+        {
+          "canonical": "Balsamiq",
+          "aliases": [
+            "balsamiq wireframes"
+          ]
+        },
+        {
+          "canonical": "ProtoPie",
+          "aliases": [
+            "protopie studio"
+          ]
+        },
+        {
+          "canonical": "UXPin",
+          "aliases": [
+            "uxpin merge"
+          ]
+        },
+        {
+          "canonical": "Rive",
+          "aliases": [
+            "rive animation"
+          ]
+        },
+        {
+          "canonical": "Blender",
+          "aliases": [
+            "blender 3d"
+          ]
+        },
+        {
+          "canonical": "Clip Studio Paint",
+          "aliases": [
+            "clip studio"
+          ]
+        },
+        {
+          "canonical": "Visme",
+          "aliases": [
+            "visme design"
+          ]
+        },
+        {
+          "canonical": "Miro",
+          "aliases": [
+            "miro board"
+          ]
+        },
+        {
+          "canonical": "Recraft",
+          "aliases": [
+            "recraft ai"
+          ]
+        },
+        {
+          "canonical": "Krea AI",
+          "aliases": [
+            "krea"
+          ]
+        },
+        {
+          "canonical": "Uizard",
+          "aliases": [
+            "uizard ai"
+          ]
+        },
+        {
+          "canonical": "Visily",
+          "aliases": [
+            "visily ai"
+          ]
+        },
+        {
+          "canonical": "Mural",
+          "aliases": [
+            "mural collaboration canvas"
+          ]
+        },
+        {
+          "canonical": "Lunacy",
+          "aliases": [
+            "icons8 lunacy"
+          ]
+        },
+        {
+          "canonical": "Spline",
+          "aliases": [
+            "spline 3d"
+          ]
+        },
+        {
+          "canonical": "Relume",
+          "aliases": [
+            "relume library"
+          ]
+        },
+        {
+          "canonical": "Zeplin",
+          "aliases": [
+            "zeplin handoff"
+          ]
+        },
+        {
+          "canonical": "Marvel",
+          "aliases": [
+            "marvel app"
+          ]
+        },
+        {
+          "canonical": "Justinmind",
+          "aliases": [
+            "justinmind prototyper"
+          ]
+        },
+        {
+          "canonical": "Gamma",
+          "aliases": [
+            "gamma presentations"
+          ]
+        },
+        {
+          "canonical": "Beautiful.ai",
+          "aliases": []
+        },
+        {
+          "canonical": "Napkin AI",
+          "aliases": [
+            "napkin"
+          ]
+        },
+        {
+          "canonical": "Piktochart",
+          "aliases": [
+            "piktochart visual"
+          ]
+        },
+        {
+          "canonical": "Genially",
+          "aliases": [
+            "genially interactive content"
+          ]
+        },
+        {
+          "canonical": "LottieFiles",
+          "aliases": [
+            "lottiefiles creator"
+          ]
+        },
+        {
+          "canonical": "Cavalry",
+          "aliases": [
+            "cavalry 2d animation"
+          ]
+        },
+        {
+          "canonical": "Adobe Fresco",
+          "aliases": [
+            "fresco"
+          ]
+        },
+        {
+          "canonical": "Autodesk Sketchbook",
+          "aliases": [
+            "sketchbook"
+          ]
+        },
+        {
+          "canonical": "Aseprite",
+          "aliases": [
+            "aseprite pixel art"
+          ]
+        },
+        {
+          "canonical": "Pixelmator Pro",
+          "aliases": [
+            "pixelmator"
+          ]
+        },
+        {
+          "canonical": "Corel Painter",
+          "aliases": [
+            "painter"
+          ]
+        },
+        {
+          "canonical": "PaintShop Pro",
+          "aliases": [
+            "corel paintshop pro"
+          ]
+        },
+        {
+          "canonical": "Macromedia Fireworks",
+          "aliases": [
+            "fireworks"
+          ]
+        },
+        {
+          "canonical": "Macromedia FreeHand",
+          "aliases": [
+            "freehand"
+          ]
+        },
+        {
+          "canonical": "Synfig Studio",
+          "aliases": [
+            "synfig"
+          ]
+        },
+        {
+          "canonical": "Pencil2D",
+          "aliases": [
+            "pencil 2d"
+          ]
+        },
+        {
+          "canonical": "OpenToonz",
+          "aliases": [
+            "toonz"
+          ]
+        },
+        {
+          "canonical": "Gravit Designer",
+          "aliases": [
+            "gravit"
+          ]
+        },
+        {
+          "canonical": "Vectr",
+          "aliases": [
+            "vectr editor"
+          ]
+        },
+        {
+          "canonical": "Boxy SVG",
+          "aliases": [
+            "boxy svg editor"
+          ]
+        },
+        {
+          "canonical": "Adobe XD",
+          "aliases": [
+            "xd"
+          ]
+        },
+        {
+          "canonical": "InVision",
+          "aliases": []
+        },
+        {
+          "canonical": "Krita Animation",
+          "aliases": [
+            "krita animation workspace"
+          ]
+        },
+        {
+          "canonical": "Tayasui Sketches",
+          "aliases": [
+            "tayasui sketches app"
+          ]
+        },
+        {
+          "canonical": "Concepts",
+          "aliases": [
+            "concepts vector sketching"
+          ]
+        },
+        {
+          "canonical": "Easel.ly",
+          "aliases": [
+            "easelly"
+          ]
+        },
+        {
+          "canonical": "Snappa",
+          "aliases": [
+            "snappa graphics"
+          ]
+        },
+        {
+          "canonical": "VistaCreate",
+          "aliases": [
+            "crello"
+          ]
+        },
+        {
+          "canonical": "Desygner",
+          "aliases": [
+            "desygner app"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 11,
+      "text": "Name a web browser",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept desktop, mobile, privacy, AI, and text-based web browsers.",
+        "acceptanceCriteria": [
+          "Must be a web browser."
+        ],
+        "rejectedExamples": [
+          "Google",
+          "Bing"
+        ],
+        "examples": [
+          {
+            "answer": "Google Chrome",
+            "valid": true
+          },
+          {
+            "answer": "Google",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "Google Chrome",
+          "aliases": [
+            "chrome"
+          ]
+        },
+        {
+          "canonical": "Microsoft Edge",
+          "aliases": [
+            "edge"
+          ]
+        },
+        {
+          "canonical": "Mozilla Firefox",
+          "aliases": [
+            "firefox"
+          ]
+        },
+        {
+          "canonical": "Safari",
+          "aliases": [
+            "apple safari"
+          ]
+        },
+        {
+          "canonical": "Opera",
+          "aliases": [
+            "opera browser"
+          ]
+        },
+        {
+          "canonical": "Brave",
+          "aliases": [
+            "brave browser"
+          ]
+        },
+        {
+          "canonical": "Samsung Internet",
+          "aliases": [
+            "samsung browser"
+          ]
+        },
+        {
+          "canonical": "DuckDuckGo Browser",
+          "aliases": [
+            "duckduckgo"
+          ]
+        },
+        {
+          "canonical": "Tor Browser",
+          "aliases": [
+            "tor"
+          ]
+        },
+        {
+          "canonical": "Vivaldi",
+          "aliases": [
+            "vivaldi browser"
+          ]
+        },
+        {
+          "canonical": "Opera GX",
+          "aliases": [
+            "opera gaming browser"
+          ]
+        },
+        {
+          "canonical": "Opera Mini",
+          "aliases": [
+            "opera mini browser"
+          ]
+        },
+        {
+          "canonical": "Comet",
+          "aliases": [
+            "perplexity comet"
+          ]
+        },
+        {
+          "canonical": "Dia",
+          "aliases": [
+            "dia browser"
+          ]
+        },
+        {
+          "canonical": "ChatGPT Atlas",
+          "aliases": [
+            "atlas",
+            "openai atlas"
+          ]
+        },
+        {
+          "canonical": "Zen Browser",
+          "aliases": [
+            "zen"
+          ]
+        },
+        {
+          "canonical": "Floorp",
+          "aliases": [
+            "floorp browser"
+          ]
+        },
+        {
+          "canonical": "Orion",
+          "aliases": [
+            "orion browser"
+          ]
+        },
+        {
+          "canonical": "LibreWolf",
+          "aliases": [
+            "librewolf browser"
+          ]
+        },
+        {
+          "canonical": "Mullvad Browser",
+          "aliases": [
+            "mullvad"
+          ]
+        },
+        {
+          "canonical": "Waterfox",
+          "aliases": [
+            "waterfox browser"
+          ]
+        },
+        {
+          "canonical": "Yandex Browser",
+          "aliases": [
+            "yandex"
+          ]
+        },
+        {
+          "canonical": "UC Browser",
+          "aliases": [
+            "uc"
+          ]
+        },
+        {
+          "canonical": "Mi Browser",
+          "aliases": [
+            "xiaomi browser"
+          ]
+        },
+        {
+          "canonical": "Kiwi Browser",
+          "aliases": [
+            "kiwi"
+          ]
+        },
+        {
+          "canonical": "Aloha Browser",
+          "aliases": [
+            "aloha"
+          ]
+        },
+        {
+          "canonical": "Firefox Focus",
+          "aliases": [
+            "focus by firefox"
+          ]
+        },
+        {
+          "canonical": "Thorium",
+          "aliases": [
+            "thorium browser"
+          ]
+        },
+        {
+          "canonical": "Ladybird",
+          "aliases": [
+            "ladybird browser",
+            "alpha browser"
+          ]
+        },
+        {
+          "canonical": "Pale Moon",
+          "aliases": [
+            "palemoon"
+          ]
+        },
+        {
+          "canonical": "SeaMonkey",
+          "aliases": [
+            "seamonkey suite browser"
+          ]
+        },
+        {
+          "canonical": "Falkon",
+          "aliases": [
+            "qupzilla"
+          ]
+        },
+        {
+          "canonical": "Midori",
+          "aliases": [
+            "midori browser"
+          ]
+        },
+        {
+          "canonical": "Konqueror",
+          "aliases": [
+            "konqueror web browser"
+          ]
+        },
+        {
+          "canonical": "Naver Whale",
+          "aliases": [
+            "whale browser"
+          ]
+        },
+        {
+          "canonical": "Ecosia Browser",
+          "aliases": [
+            "ecosia"
+          ]
+        },
+        {
+          "canonical": "Quetta Browser",
+          "aliases": [
+            "quetta"
+          ]
+        },
+        {
+          "canonical": "Cromite",
+          "aliases": [
+            "cromite browser"
+          ]
+        },
+        {
+          "canonical": "Helium Browser",
+          "aliases": [
+            "helium"
+          ]
+        },
+        {
+          "canonical": "Norton Neo",
+          "aliases": [
+            "norton neo browser"
+          ]
+        },
+        {
+          "canonical": "Strawberry Browser",
+          "aliases": [
+            "strawberry ai browser"
+          ]
+        },
+        {
+          "canonical": "Arc",
+          "aliases": [
+            "arc browser"
+          ]
+        },
+        {
+          "canonical": "Chromium",
+          "aliases": [
+            "chromium open source browser"
+          ]
+        },
+        {
+          "canonical": "Netscape Navigator",
+          "aliases": [
+            "netscape"
+          ]
+        },
+        {
+          "canonical": "Maxthon",
+          "aliases": [
+            "maxthon browser"
+          ]
+        },
+        {
+          "canonical": "Puffin",
+          "aliases": [
+            "puffin browser"
+          ]
+        },
+        {
+          "canonical": "NCSA Mosaic",
+          "aliases": [
+            "mosaic"
+          ]
+        },
+        {
+          "canonical": "Avant Browser",
+          "aliases": [
+            "avant"
+          ]
+        },
+        {
+          "canonical": "K-Meleon",
+          "aliases": [
+            "kmeleon"
+          ]
+        },
+        {
+          "canonical": "Lynx",
+          "aliases": [
+            "lynx text browser"
+          ]
+        },
+        {
+          "canonical": "Browsh",
+          "aliases": [
+            "browsh text browser"
+          ]
+        },
+        {
+          "canonical": "Ungoogled Chromium",
+          "aliases": []
+        },
+        {
+          "canonical": "Supermium",
+          "aliases": [
+            "supermium browser"
+          ]
+        },
+        {
+          "canonical": "Camino",
+          "aliases": [
+            "camino browser"
+          ]
+        },
+        {
+          "canonical": "Flock",
+          "aliases": [
+            "flock browser"
+          ]
+        },
+        {
+          "canonical": "Netsurf",
+          "aliases": []
+        },
+        {
+          "canonical": "Dillo",
+          "aliases": [
+            "dillo browser"
+          ]
+        },
+        {
+          "canonical": "Links",
+          "aliases": [
+            "links text browser"
+          ]
+        },
+        {
+          "canonical": "w3m",
+          "aliases": [
+            "w3m text browser"
+          ]
+        },
+        {
+          "canonical": "Basilisk",
+          "aliases": [
+            "basilisk browser"
+          ]
+        },
+        {
+          "canonical": "Bromite",
+          "aliases": []
+        }
+      ]
+    },
+    {
+      "position": 12,
+      "text": "Name a UPI or payment app",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept UPI apps, digital wallets, and mobile payment apps.",
+        "acceptanceCriteria": [
+          "Must be a UPI or digital payment application."
+        ],
+        "rejectedExamples": [
+          "Zerodha",
+          "Spotify"
+        ],
+        "examples": [
+          {
+            "answer": "Google Pay",
+            "valid": true
+          },
+          {
+            "answer": "Zerodha",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "Google Pay",
+          "aliases": [
+            "gpay",
+            "google pay india"
+          ]
+        },
+        {
+          "canonical": "PhonePe",
+          "aliases": [
+            "phone pe"
+          ]
+        },
+        {
+          "canonical": "Paytm",
+          "aliases": [
+            "pay through mobile"
+          ]
+        },
+        {
+          "canonical": "BHIM",
+          "aliases": [
+            "bhim upi"
+          ]
+        },
+        {
+          "canonical": "Amazon Pay",
+          "aliases": [
+            "amazon payments"
+          ]
+        },
+        {
+          "canonical": "WhatsApp Pay",
+          "aliases": [
+            "whatsapp payments"
+          ]
+        },
+        {
+          "canonical": "CRED",
+          "aliases": [
+            "cred pay"
+          ]
+        },
+        {
+          "canonical": "PayPal",
+          "aliases": [
+            "paypal app"
+          ]
+        },
+        {
+          "canonical": "Apple Pay",
+          "aliases": [
+            "apple wallet payments"
+          ]
+        },
+        {
+          "canonical": "Samsung Wallet",
+          "aliases": [
+            "samsung pay"
+          ]
+        },
+        {
+          "canonical": "Google Wallet",
+          "aliases": [
+            "wallet by google"
+          ]
+        },
+        {
+          "canonical": "Navi",
+          "aliases": [
+            "navi upi"
+          ]
+        },
+        {
+          "canonical": "MobiKwik",
+          "aliases": [
+            "mobikwik upi"
+          ]
+        },
+        {
+          "canonical": "Freecharge",
+          "aliases": [
+            "freecharge upi"
+          ]
+        },
+        {
+          "canonical": "Airtel Thanks",
+          "aliases": [
+            "airtel payments bank",
+            "airtel pay"
+          ]
+        },
+        {
+          "canonical": "Tata Neu",
+          "aliases": [
+            "tata neu upi"
+          ]
+        },
+        {
+          "canonical": "JioFinance",
+          "aliases": [
+            "jio finance",
+            "jiopay"
+          ]
+        },
+        {
+          "canonical": "super.money",
+          "aliases": []
+        },
+        {
+          "canonical": "Slice",
+          "aliases": [
+            "slice upi"
+          ]
+        },
+        {
+          "canonical": "YONO SBI",
+          "aliases": [
+            "sbi yono"
+          ]
+        },
+        {
+          "canonical": "iMobile Pay",
+          "aliases": [
+            "icici imobile"
+          ]
+        },
+        {
+          "canonical": "PayZapp",
+          "aliases": [
+            "hdfc payzapp"
+          ]
+        },
+        {
+          "canonical": "Bajaj Finserv",
+          "aliases": [
+            "bajaj pay"
+          ]
+        },
+        {
+          "canonical": "Flipkart UPI",
+          "aliases": [
+            "flipkart pay"
+          ]
+        },
+        {
+          "canonical": "Jupiter",
+          "aliases": [
+            "jupiter money"
+          ]
+        },
+        {
+          "canonical": "Fi Money",
+          "aliases": [
+            "fi"
+          ]
+        },
+        {
+          "canonical": "Groww",
+          "aliases": [
+            "groww upi"
+          ]
+        },
+        {
+          "canonical": "Kotak 811",
+          "aliases": [
+            "kotak app"
+          ]
+        },
+        {
+          "canonical": "Kiwi",
+          "aliases": [
+            "kiwi upi"
+          ]
+        },
+        {
+          "canonical": "FamApp",
+          "aliases": [
+            "fampay",
+            "famapp by trio"
+          ]
+        },
+        {
+          "canonical": "BharatPe",
+          "aliases": [
+            "bharatpe app"
+          ]
+        },
+        {
+          "canonical": "PNB One",
+          "aliases": [
+            "punjab national bank pnb one"
+          ]
+        },
+        {
+          "canonical": "Axis Pay",
+          "aliases": [
+            "axis mobile"
+          ]
+        },
+        {
+          "canonical": "bob World",
+          "aliases": [
+            "bank of baroda app"
+          ]
+        },
+        {
+          "canonical": "Truecaller Pay",
+          "aliases": [
+            "truecaller upi"
+          ]
+        },
+        {
+          "canonical": "Mi Pay",
+          "aliases": [
+            "xiaomi pay"
+          ]
+        },
+        {
+          "canonical": "Ola Money",
+          "aliases": [
+            "olamoney"
+          ]
+        },
+        {
+          "canonical": "KreditBee",
+          "aliases": [
+            "kreditbee upi"
+          ]
+        },
+        {
+          "canonical": "Fibe",
+          "aliases": [
+            "earlysalary",
+            "fibe app"
+          ]
+        },
+        {
+          "canonical": "BharatPe for Merchants",
+          "aliases": [
+            "bharatpe merchant app"
+          ]
+        },
+        {
+          "canonical": "Razorpay",
+          "aliases": [
+            "razorpay app"
+          ]
+        },
+        {
+          "canonical": "Stripe",
+          "aliases": [
+            "stripe dashboard"
+          ]
+        },
+        {
+          "canonical": "Cash App",
+          "aliases": [
+            "cash app by block"
+          ]
+        },
+        {
+          "canonical": "Venmo",
+          "aliases": [
+            "venmo app"
+          ]
+        },
+        {
+          "canonical": "Zelle",
+          "aliases": [
+            "zelle app"
+          ]
+        },
+        {
+          "canonical": "Alipay",
+          "aliases": []
+        },
+        {
+          "canonical": "WeChat Pay",
+          "aliases": [
+            "weixin pay"
+          ]
+        },
+        {
+          "canonical": "PayU",
+          "aliases": [
+            "payu app"
+          ]
+        },
+        {
+          "canonical": "Simpl",
+          "aliases": [
+            "simpl pay later"
+          ]
+        },
+        {
+          "canonical": "CCAvenue",
+          "aliases": [
+            "ccavenue app"
+          ]
+        },
+        {
+          "canonical": "Cashfree",
+          "aliases": [
+            "cashfree payments"
+          ]
+        },
+        {
+          "canonical": "LazyPay",
+          "aliases": [
+            "lazypay upi"
+          ]
+        },
+        {
+          "canonical": "Mobikwik ZIP",
+          "aliases": []
+        },
+        {
+          "canonical": "PhonePe Business",
+          "aliases": [
+            "phonepe business app"
+          ]
+        },
+        {
+          "canonical": "Paytm for Business",
+          "aliases": [
+            "paytm business"
+          ]
+        },
+        {
+          "canonical": "OlaMoney Postpaid",
+          "aliases": [
+            "ola postpaid"
+          ]
+        },
+        {
+          "canonical": "Pockets by ICICI",
+          "aliases": [
+            "icici pockets"
+          ]
+        },
+        {
+          "canonical": "YONO Lite",
+          "aliases": [
+            "sbi yono lite"
+          ]
+        },
+        {
+          "canonical": "Airtel Money",
+          "aliases": [
+            "airtel money wallet"
+          ]
+        },
+        {
+          "canonical": "Oxigen Wallet",
+          "aliases": []
+        },
+        {
+          "canonical": "Mswipe",
+          "aliases": [
+            "mswipe payments app"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 13,
+      "text": "Name an AI voice assistant",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept voice assistants, smart speakers, and fictional/open-source voice assistants.",
+        "acceptanceCriteria": [
+          "Must be a voice assistant or speech/voice-AI system."
+        ],
+        "rejectedExamples": [
+          "Photoshop",
+          "Notepad"
+        ],
+        "examples": [
+          {
+            "answer": "Siri",
+            "valid": true
+          },
+          {
+            "answer": "Photoshop",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "Siri",
+          "aliases": [
+            "siri"
+          ]
+        },
+        {
+          "canonical": "Alexa",
+          "aliases": [
+            "alexa"
+          ]
+        },
+        {
+          "canonical": "Assistant",
+          "aliases": [
+            "assistant"
+          ]
+        },
+        {
+          "canonical": "Cortana",
+          "aliases": [
+            "cortana"
+          ]
+        },
+        {
+          "canonical": "Bixby",
+          "aliases": [
+            "bixby"
+          ]
+        },
+        {
+          "canonical": "Google",
+          "aliases": [
+            "google"
+          ]
+        },
+        {
+          "canonical": "Gemini",
+          "aliases": [
+            "gemini"
+          ]
+        },
+        {
+          "canonical": "Echo",
+          "aliases": [
+            "echo"
+          ]
+        },
+        {
+          "canonical": "ChatGPT",
+          "aliases": [
+            "chatgpt"
+          ]
+        },
+        {
+          "canonical": "Hey",
+          "aliases": [
+            "hey"
+          ]
+        },
+        {
+          "canonical": "Jarvis",
+          "aliases": [
+            "jarvis"
+          ]
+        },
+        {
+          "canonical": "Friday",
+          "aliases": [
+            "friday"
+          ]
+        },
+        {
+          "canonical": "Edith",
+          "aliases": [
+            "edith"
+          ]
+        },
+        {
+          "canonical": "HAL",
+          "aliases": [
+            "hal"
+          ]
+        },
+        {
+          "canonical": "Samantha",
+          "aliases": [
+            "samantha"
+          ]
+        },
+        {
+          "canonical": "Karen",
+          "aliases": [
+            "karen"
+          ]
+        },
+        {
+          "canonical": "Computer",
+          "aliases": [
+            "computer"
+          ]
+        },
+        {
+          "canonical": "Mother",
+          "aliases": [
+            "mother"
+          ]
+        },
+        {
+          "canonical": "Kitt",
+          "aliases": [
+            "kitt"
+          ]
+        },
+        {
+          "canonical": "Marvin",
+          "aliases": [
+            "marvin"
+          ]
+        },
+        {
+          "canonical": "Eve",
+          "aliases": [
+            "eve"
+          ]
+        },
+        {
+          "canonical": "Ziggy",
+          "aliases": [
+            "ziggy"
+          ]
+        },
+        {
+          "canonical": "Jeeves",
+          "aliases": [
+            "jeeves"
+          ]
+        },
+        {
+          "canonical": "Orac",
+          "aliases": [
+            "orac"
+          ]
+        },
+        {
+          "canonical": "Copilot",
+          "aliases": [
+            "copilot"
+          ]
+        },
+        {
+          "canonical": "Claude",
+          "aliases": [
+            "claude"
+          ]
+        },
+        {
+          "canonical": "Grok",
+          "aliases": [
+            "grok"
+          ]
+        },
+        {
+          "canonical": "Alice",
+          "aliases": [
+            "alice"
+          ]
+        },
+        {
+          "canonical": "Celia",
+          "aliases": [
+            "celia"
+          ]
+        },
+        {
+          "canonical": "Jovi",
+          "aliases": [
+            "jovi"
+          ]
+        },
+        {
+          "canonical": "Dragon",
+          "aliases": [
+            "dragon"
+          ]
+        },
+        {
+          "canonical": "Hound",
+          "aliases": [
+            "hound"
+          ]
+        },
+        {
+          "canonical": "Nest",
+          "aliases": [
+            "nest"
+          ]
+        },
+        {
+          "canonical": "HomePod",
+          "aliases": [
+            "homepod"
+          ]
+        },
+        {
+          "canonical": "Mycroft",
+          "aliases": [
+            "mycroft"
+          ]
+        },
+        {
+          "canonical": "Clova",
+          "aliases": [
+            "clova"
+          ]
+        },
+        {
+          "canonical": "Jibo",
+          "aliases": [
+            "jibo"
+          ]
+        },
+        {
+          "canonical": "Braina",
+          "aliases": [
+            "braina"
+          ]
+        },
+        {
+          "canonical": "Perplexity",
+          "aliases": [
+            "perplexity"
+          ]
+        },
+        {
+          "canonical": "Xiaoai",
+          "aliases": [
+            "xiaoai"
+          ]
+        },
+        {
+          "canonical": "Xiaodu",
+          "aliases": [
+            "xiaodu"
+          ]
+        },
+        {
+          "canonical": "Duer",
+          "aliases": [
+            "duer"
+          ]
+        },
+        {
+          "canonical": "Alisa",
+          "aliases": [
+            "alisa"
+          ]
+        },
+        {
+          "canonical": "Marusya",
+          "aliases": [
+            "marusya"
+          ]
+        },
+        {
+          "canonical": "Maluuba",
+          "aliases": [
+            "maluuba"
+          ]
+        },
+        {
+          "canonical": "Vlingo",
+          "aliases": [
+            "vlingo"
+          ]
+        },
+        {
+          "canonical": "Speaktoit",
+          "aliases": [
+            "speaktoit"
+          ]
+        },
+        {
+          "canonical": "Viv",
+          "aliases": [
+            "viv"
+          ]
+        },
+        {
+          "canonical": "Evi",
+          "aliases": [
+            "evi"
+          ]
+        },
+        {
+          "canonical": "Sherpa",
+          "aliases": [
+            "sherpa"
+          ]
+        },
+        {
+          "canonical": "Lyra",
+          "aliases": [
+            "lyra"
+          ]
+        },
+        {
+          "canonical": "Aria",
+          "aliases": [
+            "aria"
+          ]
+        },
+        {
+          "canonical": "Genie",
+          "aliases": [
+            "genie"
+          ]
+        },
+        {
+          "canonical": "Lucida",
+          "aliases": [
+            "lucida"
+          ]
+        },
+        {
+          "canonical": "Leon",
+          "aliases": [
+            "leon"
+          ]
+        },
+        {
+          "canonical": "Rhasspy",
+          "aliases": [
+            "rhasspy"
+          ]
+        },
+        {
+          "canonical": "Snips",
+          "aliases": [
+            "snips"
+          ]
+        },
+        {
+          "canonical": "Kalliope",
+          "aliases": [
+            "kalliope"
+          ]
+        },
+        {
+          "canonical": "Almond",
+          "aliases": [
+            "almond"
+          ]
+        },
+        {
+          "canonical": "Naomi",
+          "aliases": [
+            "naomi"
+          ]
+        },
+        {
+          "canonical": "Willow",
+          "aliases": [
+            "willow"
+          ]
+        },
+        {
+          "canonical": "Jasper",
+          "aliases": [
+            "jasper"
+          ]
+        },
+        {
+          "canonical": "Picovoice",
+          "aliases": [
+            "picovoice"
+          ]
+        },
+        {
+          "canonical": "Sensory",
+          "aliases": [
+            "sensory"
+          ]
+        },
+        {
+          "canonical": "Cerence",
+          "aliases": [
+            "cerence"
+          ]
+        },
+        {
+          "canonical": "Nuance",
+          "aliases": [
+            "nuance"
+          ]
+        },
+        {
+          "canonical": "Houndify",
+          "aliases": [
+            "houndify"
+          ]
+        },
+        {
+          "canonical": "Soundhound",
+          "aliases": [
+            "soundhound"
+          ]
+        },
+        {
+          "canonical": "Dicio",
+          "aliases": [
+            "dicio"
+          ]
+        },
+        {
+          "canonical": "Ovos",
+          "aliases": [
+            "ovos"
+          ]
+        },
+        {
+          "canonical": "Neon",
+          "aliases": [
+            "neon"
+          ]
+        },
+        {
+          "canonical": "Aiva",
+          "aliases": [
+            "aiva"
+          ]
+        },
+        {
+          "canonical": "Wit",
+          "aliases": [
+            "wit"
+          ]
+        },
+        {
+          "canonical": "Lex",
+          "aliases": [
+            "lex"
+          ]
+        },
+        {
+          "canonical": "Rasa",
+          "aliases": [
+            "rasa"
+          ]
+        },
+        {
+          "canonical": "Kaldi",
+          "aliases": [
+            "kaldi"
+          ]
+        },
+        {
+          "canonical": "Deepspeech",
+          "aliases": [
+            "deepspeech"
+          ]
+        },
+        {
+          "canonical": "Coqui",
+          "aliases": [
+            "coqui"
+          ]
+        },
+        {
+          "canonical": "Voiceflow",
+          "aliases": [
+            "voiceflow"
+          ]
+        },
+        {
+          "canonical": "Dialogflow",
+          "aliases": [
+            "dialogflow"
+          ]
+        },
+        {
+          "canonical": "Botpress",
+          "aliases": [
+            "botpress"
+          ]
+        },
+        {
+          "canonical": "Pocketsphinx",
+          "aliases": [
+            "pocketsphinx"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 14,
+      "text": "Name a programming language used for AI",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept programming languages, query languages, or domain languages used for AI.",
+        "acceptanceCriteria": [
+          "Must be a language used in AI or computing."
+        ],
+        "rejectedExamples": [
+          "Windows",
+          "Docker"
+        ],
+        "examples": [
+          {
+            "answer": "Python",
+            "valid": true
+          },
+          {
+            "answer": "Windows",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "Python",
+          "aliases": [
+            "python"
+          ]
+        },
+        {
+          "canonical": "Java",
+          "aliases": [
+            "java"
+          ]
+        },
+        {
+          "canonical": "R",
+          "aliases": [
+            "r"
+          ]
+        },
+        {
+          "canonical": "C",
+          "aliases": [
+            "c"
+          ]
+        },
+        {
+          "canonical": "JavaScript",
+          "aliases": [
+            "javascript"
+          ]
+        },
+        {
+          "canonical": "English",
+          "aliases": [
+            "english"
+          ]
+        },
+        {
+          "canonical": "Binary",
+          "aliases": [
+            "binary"
+          ]
+        },
+        {
+          "canonical": "Human",
+          "aliases": [
+            "human"
+          ]
+        },
+        {
+          "canonical": "Prompt",
+          "aliases": [
+            "prompt"
+          ]
+        },
+        {
+          "canonical": "Math",
+          "aliases": [
+            "math"
+          ]
+        },
+        {
+          "canonical": "Latin",
+          "aliases": [
+            "latin"
+          ]
+        },
+        {
+          "canonical": "Klingon",
+          "aliases": [
+            "klingon"
+          ]
+        },
+        {
+          "canonical": "Morse",
+          "aliases": [
+            "morse"
+          ]
+        },
+        {
+          "canonical": "Scratch",
+          "aliases": [
+            "scratch"
+          ]
+        },
+        {
+          "canonical": "Assembly",
+          "aliases": [
+            "assembly"
+          ]
+        },
+        {
+          "canonical": "SQL",
+          "aliases": [
+            "sql"
+          ]
+        },
+        {
+          "canonical": "Julia",
+          "aliases": [
+            "julia"
+          ]
+        },
+        {
+          "canonical": "Rust",
+          "aliases": [
+            "rust"
+          ]
+        },
+        {
+          "canonical": "Go",
+          "aliases": [
+            "go"
+          ]
+        },
+        {
+          "canonical": "Scala",
+          "aliases": [
+            "scala"
+          ]
+        },
+        {
+          "canonical": "Lisp",
+          "aliases": [
+            "lisp"
+          ]
+        },
+        {
+          "canonical": "Prolog",
+          "aliases": [
+            "prolog"
+          ]
+        },
+        {
+          "canonical": "Matlab",
+          "aliases": [
+            "matlab"
+          ]
+        },
+        {
+          "canonical": "Haskell",
+          "aliases": [
+            "haskell"
+          ]
+        },
+        {
+          "canonical": "Swift",
+          "aliases": [
+            "swift"
+          ]
+        },
+        {
+          "canonical": "Kotlin",
+          "aliases": [
+            "kotlin"
+          ]
+        },
+        {
+          "canonical": "TypeScript",
+          "aliases": [
+            "typescript"
+          ]
+        },
+        {
+          "canonical": "Cpp",
+          "aliases": [
+            "cpp"
+          ]
+        },
+        {
+          "canonical": "Lua",
+          "aliases": [
+            "lua"
+          ]
+        },
+        {
+          "canonical": "Perl",
+          "aliases": [
+            "perl"
+          ]
+        },
+        {
+          "canonical": "Octave",
+          "aliases": [
+            "octave"
+          ]
+        },
+        {
+          "canonical": "Mojo",
+          "aliases": [
+            "mojo"
+          ]
+        },
+        {
+          "canonical": "Clojure",
+          "aliases": [
+            "clojure"
+          ]
+        },
+        {
+          "canonical": "Erlang",
+          "aliases": [
+            "erlang"
+          ]
+        },
+        {
+          "canonical": "Smalltalk",
+          "aliases": [
+            "smalltalk"
+          ]
+        },
+        {
+          "canonical": "Dart",
+          "aliases": [
+            "dart"
+          ]
+        },
+        {
+          "canonical": "Fortran",
+          "aliases": [
+            "fortran"
+          ]
+        },
+        {
+          "canonical": "Ruby",
+          "aliases": [
+            "ruby"
+          ]
+        },
+        {
+          "canonical": "Wolfram",
+          "aliases": [
+            "wolfram"
+          ]
+        },
+        {
+          "canonical": "Mathematica",
+          "aliases": [
+            "mathematica"
+          ]
+        },
+        {
+          "canonical": "Cuda",
+          "aliases": [
+            "cuda"
+          ]
+        },
+        {
+          "canonical": "Triton",
+          "aliases": [
+            "triton"
+          ]
+        },
+        {
+          "canonical": "Csharp",
+          "aliases": [
+            "csharp"
+          ]
+        },
+        {
+          "canonical": "Ocaml",
+          "aliases": [
+            "ocaml"
+          ]
+        },
+        {
+          "canonical": "Datalog",
+          "aliases": [
+            "datalog"
+          ]
+        },
+        {
+          "canonical": "Scheme",
+          "aliases": [
+            "scheme"
+          ]
+        },
+        {
+          "canonical": "Racket",
+          "aliases": [
+            "racket"
+          ]
+        },
+        {
+          "canonical": "Fsharp",
+          "aliases": [
+            "fsharp"
+          ]
+        },
+        {
+          "canonical": "Elixir",
+          "aliases": [
+            "elixir"
+          ]
+        },
+        {
+          "canonical": "Nim",
+          "aliases": [
+            "nim"
+          ]
+        },
+        {
+          "canonical": "Zig",
+          "aliases": [
+            "zig"
+          ]
+        },
+        {
+          "canonical": "Stan",
+          "aliases": [
+            "stan"
+          ]
+        },
+        {
+          "canonical": "Bend",
+          "aliases": [
+            "bend"
+          ]
+        },
+        {
+          "canonical": "Chapel",
+          "aliases": [
+            "chapel"
+          ]
+        },
+        {
+          "canonical": "Pyro",
+          "aliases": [
+            "pyro"
+          ]
+        },
+        {
+          "canonical": "Cython",
+          "aliases": [
+            "cython"
+          ]
+        },
+        {
+          "canonical": "Numba",
+          "aliases": [
+            "numba"
+          ]
+        },
+        {
+          "canonical": "Jax",
+          "aliases": [
+            "jax"
+          ]
+        },
+        {
+          "canonical": "Wolframlanguage",
+          "aliases": [
+            "wolframlanguage"
+          ]
+        },
+        {
+          "canonical": "Hy",
+          "aliases": [
+            "hy"
+          ]
+        },
+        {
+          "canonical": "Aiml",
+          "aliases": [
+            "aiml"
+          ]
+        },
+        {
+          "canonical": "Planner",
+          "aliases": [
+            "planner"
+          ]
+        },
+        {
+          "canonical": "Poplog",
+          "aliases": [
+            "poplog"
+          ]
+        },
+        {
+          "canonical": "Pop11",
+          "aliases": [
+            "pop11"
+          ]
+        },
+        {
+          "canonical": "Ipl",
+          "aliases": [
+            "ipl"
+          ]
+        },
+        {
+          "canonical": "Futhark",
+          "aliases": [
+            "futhark"
+          ]
+        },
+        {
+          "canonical": "Halide",
+          "aliases": [
+            "halide"
+          ]
+        },
+        {
+          "canonical": "Taichi",
+          "aliases": [
+            "taichi"
+          ]
+        },
+        {
+          "canonical": "Dex",
+          "aliases": [
+            "dex"
+          ]
+        },
+        {
+          "canonical": "Agda",
+          "aliases": [
+            "agda"
+          ]
+        },
+        {
+          "canonical": "Idris",
+          "aliases": [
+            "idris"
+          ]
+        },
+        {
+          "canonical": "Coq",
+          "aliases": [
+            "coq"
+          ]
+        },
+        {
+          "canonical": "Lean",
+          "aliases": [
+            "lean"
+          ]
+        },
+        {
+          "canonical": "Mercury",
+          "aliases": [
+            "mercury"
+          ]
+        },
+        {
+          "canonical": "Sparql",
+          "aliases": [
+            "sparql"
+          ]
+        },
+        {
+          "canonical": "Eliza",
+          "aliases": [
+            "eliza"
+          ]
+        },
+        {
+          "canonical": "Soar",
+          "aliases": [
+            "soar"
+          ]
+        },
+        {
+          "canonical": "Qlisp",
+          "aliases": [
+            "qlisp"
+          ]
+        },
+        {
+          "canonical": "Racketml",
+          "aliases": [
+            "racketml"
+          ]
+        },
+        {
+          "canonical": "Acl2",
+          "aliases": [
+            "acl2"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 15,
+      "text": "Name an everyday app that uses AI",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept consumer apps and everyday digital tools that use AI.",
+        "acceptanceCriteria": [
+          "Must be an everyday app that uses AI."
+        ],
+        "rejectedExamples": [
+          "Hammer",
+          "Brick"
+        ],
+        "examples": [
+          {
+            "answer": "Siri",
+            "valid": true
+          },
+          {
+            "answer": "Hammer",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "Siri",
+          "aliases": [
+            "siri"
+          ]
+        },
+        {
+          "canonical": "Alexa",
+          "aliases": [
+            "alexa"
+          ]
+        },
+        {
+          "canonical": "Google",
+          "aliases": [
+            "google"
+          ]
+        },
+        {
+          "canonical": "Maps",
+          "aliases": [
+            "maps"
+          ]
+        },
+        {
+          "canonical": "YouTube",
+          "aliases": [
+            "youtube"
+          ]
+        },
+        {
+          "canonical": "Netflix",
+          "aliases": [
+            "netflix"
+          ]
+        },
+        {
+          "canonical": "Spotify",
+          "aliases": [
+            "spotify"
+          ]
+        },
+        {
+          "canonical": "Instagram",
+          "aliases": [
+            "instagram"
+          ]
+        },
+        {
+          "canonical": "Facebook",
+          "aliases": [
+            "facebook"
+          ]
+        },
+        {
+          "canonical": "TikTok",
+          "aliases": [
+            "tiktok"
+          ]
+        },
+        {
+          "canonical": "Gmail",
+          "aliases": [
+            "gmail"
+          ]
+        },
+        {
+          "canonical": "Snapchat",
+          "aliases": [
+            "snapchat"
+          ]
+        },
+        {
+          "canonical": "Amazon",
+          "aliases": [
+            "amazon"
+          ]
+        },
+        {
+          "canonical": "ChatGPT",
+          "aliases": [
+            "chatgpt"
+          ]
+        },
+        {
+          "canonical": "Photos",
+          "aliases": [
+            "photos"
+          ]
+        },
+        {
+          "canonical": "Calculator",
+          "aliases": [
+            "calculator"
+          ]
+        },
+        {
+          "canonical": "Flashlight",
+          "aliases": [
+            "flashlight"
+          ]
+        },
+        {
+          "canonical": "Alarm",
+          "aliases": [
+            "alarm"
+          ]
+        },
+        {
+          "canonical": "Compass",
+          "aliases": [
+            "compass"
+          ]
+        },
+        {
+          "canonical": "Clock",
+          "aliases": [
+            "clock"
+          ]
+        },
+        {
+          "canonical": "Torch",
+          "aliases": [
+            "torch"
+          ]
+        },
+        {
+          "canonical": "Notepad",
+          "aliases": [
+            "notepad"
+          ]
+        },
+        {
+          "canonical": "Stopwatch",
+          "aliases": [
+            "stopwatch"
+          ]
+        },
+        {
+          "canonical": "Wallet",
+          "aliases": [
+            "wallet"
+          ]
+        },
+        {
+          "canonical": "Settings",
+          "aliases": [
+            "settings"
+          ]
+        },
+        {
+          "canonical": "Uber",
+          "aliases": [
+            "uber"
+          ]
+        },
+        {
+          "canonical": "Zoom",
+          "aliases": [
+            "zoom"
+          ]
+        },
+        {
+          "canonical": "Tinder",
+          "aliases": [
+            "tinder"
+          ]
+        },
+        {
+          "canonical": "Pinterest",
+          "aliases": [
+            "pinterest"
+          ]
+        },
+        {
+          "canonical": "Twitter",
+          "aliases": [
+            "twitter"
+          ]
+        },
+        {
+          "canonical": "LinkedIn",
+          "aliases": [
+            "linkedin"
+          ]
+        },
+        {
+          "canonical": "WhatsApp",
+          "aliases": [
+            "whatsapp"
+          ]
+        },
+        {
+          "canonical": "Duolingo",
+          "aliases": [
+            "duolingo"
+          ]
+        },
+        {
+          "canonical": "Translate",
+          "aliases": [
+            "translate"
+          ]
+        },
+        {
+          "canonical": "Waze",
+          "aliases": [
+            "waze"
+          ]
+        },
+        {
+          "canonical": "Shazam",
+          "aliases": [
+            "shazam"
+          ]
+        },
+        {
+          "canonical": "Grammarly",
+          "aliases": [
+            "grammarly"
+          ]
+        },
+        {
+          "canonical": "Lens",
+          "aliases": [
+            "lens"
+          ]
+        },
+        {
+          "canonical": "Reddit",
+          "aliases": [
+            "reddit"
+          ]
+        },
+        {
+          "canonical": "Discord",
+          "aliases": [
+            "discord"
+          ]
+        },
+        {
+          "canonical": "Ola",
+          "aliases": [
+            "ola"
+          ]
+        },
+        {
+          "canonical": "Swiggy",
+          "aliases": [
+            "swiggy"
+          ]
+        },
+        {
+          "canonical": "Zomato",
+          "aliases": [
+            "zomato"
+          ]
+        },
+        {
+          "canonical": "Paytm",
+          "aliases": [
+            "paytm"
+          ]
+        },
+        {
+          "canonical": "Airbnb",
+          "aliases": [
+            "airbnb"
+          ]
+        },
+        {
+          "canonical": "Fitbit",
+          "aliases": [
+            "fitbit"
+          ]
+        },
+        {
+          "canonical": "Strava",
+          "aliases": [
+            "strava"
+          ]
+        },
+        {
+          "canonical": "Robinhood",
+          "aliases": [
+            "robinhood"
+          ]
+        },
+        {
+          "canonical": "Cashapp",
+          "aliases": [
+            "cashapp"
+          ]
+        },
+        {
+          "canonical": "Venmo",
+          "aliases": [
+            "venmo"
+          ]
+        },
+        {
+          "canonical": "Lyft",
+          "aliases": [
+            "lyft"
+          ]
+        },
+        {
+          "canonical": "Doordash",
+          "aliases": [
+            "doordash"
+          ]
+        },
+        {
+          "canonical": "Grab",
+          "aliases": [
+            "grab"
+          ]
+        },
+        {
+          "canonical": "Gojek",
+          "aliases": [
+            "gojek"
+          ]
+        },
+        {
+          "canonical": "Meesho",
+          "aliases": [
+            "meesho"
+          ]
+        },
+        {
+          "canonical": "Flipkart",
+          "aliases": [
+            "flipkart"
+          ]
+        },
+        {
+          "canonical": "Myntra",
+          "aliases": [
+            "myntra"
+          ]
+        },
+        {
+          "canonical": "Phonepe",
+          "aliases": [
+            "phonepe"
+          ]
+        },
+        {
+          "canonical": "Gpay",
+          "aliases": [
+            "gpay"
+          ]
+        },
+        {
+          "canonical": "Bumble",
+          "aliases": [
+            "bumble"
+          ]
+        },
+        {
+          "canonical": "Hinge",
+          "aliases": [
+            "hinge"
+          ]
+        },
+        {
+          "canonical": "Canva",
+          "aliases": [
+            "canva"
+          ]
+        },
+        {
+          "canonical": "Notion",
+          "aliases": [
+            "notion"
+          ]
+        },
+        {
+          "canonical": "Evernote",
+          "aliases": [
+            "evernote"
+          ]
+        },
+        {
+          "canonical": "Todoist",
+          "aliases": [
+            "todoist"
+          ]
+        },
+        {
+          "canonical": "Headspace",
+          "aliases": [
+            "headspace"
+          ]
+        },
+        {
+          "canonical": "Calm",
+          "aliases": [
+            "calm"
+          ]
+        },
+        {
+          "canonical": "Lensa",
+          "aliases": [
+            "lensa"
+          ]
+        },
+        {
+          "canonical": "Prisma",
+          "aliases": [
+            "prisma"
+          ]
+        },
+        {
+          "canonical": "Remini",
+          "aliases": [
+            "remini"
+          ]
+        },
+        {
+          "canonical": "Faceapp",
+          "aliases": [
+            "faceapp"
+          ]
+        },
+        {
+          "canonical": "Capcut",
+          "aliases": [
+            "capcut"
+          ]
+        },
+        {
+          "canonical": "Picsart",
+          "aliases": [
+            "picsart"
+          ]
+        },
+        {
+          "canonical": "Snapseed",
+          "aliases": [
+            "snapseed"
+          ]
+        },
+        {
+          "canonical": "Lightroom",
+          "aliases": [
+            "lightroom"
+          ]
+        },
+        {
+          "canonical": "Photomath",
+          "aliases": [
+            "photomath"
+          ]
+        },
+        {
+          "canonical": "Socratic",
+          "aliases": [
+            "socratic"
+          ]
+        },
+        {
+          "canonical": "Quizlet",
+          "aliases": [
+            "quizlet"
+          ]
+        },
+        {
+          "canonical": "Kahoot",
+          "aliases": [
+            "kahoot"
+          ]
+        },
+        {
+          "canonical": "Otter",
+          "aliases": [
+            "otter"
+          ]
+        },
+        {
+          "canonical": "Fireflies",
+          "aliases": [
+            "fireflies"
+          ]
+        },
+        {
+          "canonical": "Replika",
+          "aliases": [
+            "replika"
+          ]
+        },
+        {
+          "canonical": "Pi",
+          "aliases": [
+            "pi"
+          ]
+        },
+        {
+          "canonical": "Character",
+          "aliases": [
+            "character"
+          ]
+        },
+        {
+          "canonical": "Youper",
+          "aliases": [
+            "youper"
+          ]
+        },
+        {
+          "canonical": "Woebot",
+          "aliases": [
+            "woebot"
+          ]
+        },
+        {
+          "canonical": "Babylon",
+          "aliases": [
+            "babylon"
+          ]
+        },
+        {
+          "canonical": "Cleo",
+          "aliases": [
+            "cleo"
+          ]
+        },
+        {
+          "canonical": "Albert",
+          "aliases": [
+            "albert"
+          ]
+        },
+        {
+          "canonical": "Mint",
+          "aliases": [
+            "mint"
+          ]
+        },
+        {
+          "canonical": "Plaid",
+          "aliases": [
+            "plaid"
+          ]
+        },
+        {
+          "canonical": "Elsa",
+          "aliases": [
+            "elsa"
+          ]
+        },
+        {
+          "canonical": "Speak",
+          "aliases": [
+            "speak"
+          ]
+        },
+        {
+          "canonical": "Busuu",
+          "aliases": [
+            "busuu"
+          ]
+        },
+        {
+          "canonical": "Memrise",
+          "aliases": [
+            "memrise"
+          ]
+        },
+        {
+          "canonical": "Anki",
+          "aliases": [
+            "anki"
+          ]
+        },
+        {
+          "canonical": "Fabulous",
+          "aliases": [
+            "fabulous"
+          ]
+        },
+        {
+          "canonical": "Wysa",
+          "aliases": [
+            "wysa"
+          ]
+        },
+        {
+          "canonical": "Seekr",
+          "aliases": [
+            "seekr"
+          ]
+        },
+        {
+          "canonical": "Vivino",
+          "aliases": [
+            "vivino"
+          ]
+        },
+        {
+          "canonical": "Picturethis",
+          "aliases": [
+            "picturethis"
+          ]
+        },
+        {
+          "canonical": "Merlin",
+          "aliases": [
+            "merlin"
+          ]
+        },
+        {
+          "canonical": "Inaturalist",
+          "aliases": [
+            "inaturalist"
+          ]
+        },
+        {
+          "canonical": "Seek",
+          "aliases": [
+            "seek"
+          ]
+        },
+        {
+          "canonical": "Cronometer",
+          "aliases": [
+            "cronometer"
+          ]
+        },
+        {
+          "canonical": "Noom",
+          "aliases": [
+            "noom"
+          ]
+        },
+        {
+          "canonical": "Yazio",
+          "aliases": [
+            "yazio"
+          ]
+        },
+        {
+          "canonical": "Fastic",
+          "aliases": [
+            "fastic"
+          ]
+        },
+        {
+          "canonical": "Sleepcycle",
+          "aliases": [
+            "sleepcycle"
+          ]
+        },
+        {
+          "canonical": "Pillow",
+          "aliases": [
+            "pillow"
+          ]
+        },
+        {
+          "canonical": "Lumosity",
+          "aliases": [
+            "lumosity"
+          ]
+        },
+        {
+          "canonical": "Brainly",
+          "aliases": [
+            "brainly"
+          ]
+        },
+        {
+          "canonical": "Gauth",
+          "aliases": [
+            "gauth"
+          ]
+        },
+        {
+          "canonical": "Mathway",
+          "aliases": [
+            "mathway"
+          ]
+        },
+        {
+          "canonical": "Symbolab",
+          "aliases": [
+            "symbolab"
+          ]
+        },
+        {
+          "canonical": "Yuka",
+          "aliases": [
+            "yuka"
+          ]
+        },
+        {
+          "canonical": "Soundhound",
+          "aliases": [
+            "soundhound"
+          ]
+        },
+        {
+          "canonical": "Endel",
+          "aliases": [
+            "endel"
+          ]
+        },
+        {
+          "canonical": "Moises",
+          "aliases": [
+            "moises"
+          ]
+        },
+        {
+          "canonical": "Bandlab",
+          "aliases": [
+            "bandlab"
+          ]
+        },
+        {
+          "canonical": "Fooducate",
+          "aliases": [
+            "fooducate"
+          ]
+        },
+        {
+          "canonical": "Musixmatch",
+          "aliases": [
+            "musixmatch"
+          ]
+        },
+        {
+          "canonical": "Desmos",
+          "aliases": [
+            "desmos"
+          ]
+        },
+        {
+          "canonical": "Geogebra",
+          "aliases": [
+            "geogebra"
+          ]
+        },
+        {
+          "canonical": "Wolframalpha",
+          "aliases": [
+            "wolframalpha"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 16,
+      "text": "Name a smart home device",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept smart home appliances, IoT sensors, hubs, and home devices.",
+        "acceptanceCriteria": [
+          "Must be a smart home or connected home device."
+        ],
+        "rejectedExamples": [
+          "Photoshop",
+          "Python"
+        ],
+        "examples": [
+          {
+            "answer": "Alexa",
+            "valid": true
+          },
+          {
+            "answer": "Photoshop",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "Alexa",
+          "aliases": [
+            "alexa"
+          ]
+        },
+        {
+          "canonical": "Echo",
+          "aliases": [
+            "echo"
+          ]
+        },
+        {
+          "canonical": "Nest",
+          "aliases": [
+            "nest"
+          ]
+        },
+        {
+          "canonical": "Thermostat",
+          "aliases": [
+            "thermostat"
+          ]
+        },
+        {
+          "canonical": "Speaker",
+          "aliases": [
+            "speaker"
+          ]
+        },
+        {
+          "canonical": "Doorbell",
+          "aliases": [
+            "doorbell"
+          ]
+        },
+        {
+          "canonical": "Bulb",
+          "aliases": [
+            "bulb"
+          ]
+        },
+        {
+          "canonical": "Lights",
+          "aliases": [
+            "lights"
+          ]
+        },
+        {
+          "canonical": "Camera",
+          "aliases": [
+            "camera"
+          ]
+        },
+        {
+          "canonical": "Lock",
+          "aliases": [
+            "lock"
+          ]
+        },
+        {
+          "canonical": "Plug",
+          "aliases": [
+            "plug"
+          ]
+        },
+        {
+          "canonical": "Hub",
+          "aliases": [
+            "hub"
+          ]
+        },
+        {
+          "canonical": "Google",
+          "aliases": [
+            "google"
+          ]
+        },
+        {
+          "canonical": "HomePod",
+          "aliases": [
+            "homepod"
+          ]
+        },
+        {
+          "canonical": "Ring",
+          "aliases": [
+            "ring"
+          ]
+        },
+        {
+          "canonical": "Toaster",
+          "aliases": [
+            "toaster"
+          ]
+        },
+        {
+          "canonical": "Mirror",
+          "aliases": [
+            "mirror"
+          ]
+        },
+        {
+          "canonical": "Doormat",
+          "aliases": [
+            "doormat"
+          ]
+        },
+        {
+          "canonical": "Broom",
+          "aliases": [
+            "broom"
+          ]
+        },
+        {
+          "canonical": "Wall",
+          "aliases": [
+            "wall"
+          ]
+        },
+        {
+          "canonical": "Stairs",
+          "aliases": [
+            "stairs"
+          ]
+        },
+        {
+          "canonical": "Pillow",
+          "aliases": [
+            "pillow"
+          ]
+        },
+        {
+          "canonical": "Rug",
+          "aliases": [
+            "rug"
+          ]
+        },
+        {
+          "canonical": "Hanger",
+          "aliases": [
+            "hanger"
+          ]
+        },
+        {
+          "canonical": "Mailbox",
+          "aliases": [
+            "mailbox"
+          ]
+        },
+        {
+          "canonical": "Roomba",
+          "aliases": [
+            "roomba"
+          ]
+        },
+        {
+          "canonical": "Fridge",
+          "aliases": [
+            "fridge"
+          ]
+        },
+        {
+          "canonical": "TV",
+          "aliases": [
+            "tv"
+          ]
+        },
+        {
+          "canonical": "Sensor",
+          "aliases": [
+            "sensor"
+          ]
+        },
+        {
+          "canonical": "Doorlock",
+          "aliases": [
+            "doorlock"
+          ]
+        },
+        {
+          "canonical": "Switch",
+          "aliases": [
+            "switch"
+          ]
+        },
+        {
+          "canonical": "Blinds",
+          "aliases": [
+            "blinds"
+          ]
+        },
+        {
+          "canonical": "Curtains",
+          "aliases": [
+            "curtains"
+          ]
+        },
+        {
+          "canonical": "Vacuum",
+          "aliases": [
+            "vacuum"
+          ]
+        },
+        {
+          "canonical": "Oven",
+          "aliases": [
+            "oven"
+          ]
+        },
+        {
+          "canonical": "Washer",
+          "aliases": [
+            "washer"
+          ]
+        },
+        {
+          "canonical": "Dryer",
+          "aliases": [
+            "dryer"
+          ]
+        },
+        {
+          "canonical": "Fan",
+          "aliases": [
+            "fan"
+          ]
+        },
+        {
+          "canonical": "AC",
+          "aliases": [
+            "ac"
+          ]
+        },
+        {
+          "canonical": "Heater",
+          "aliases": [
+            "heater"
+          ]
+        },
+        {
+          "canonical": "Alarm",
+          "aliases": [
+            "alarm"
+          ]
+        },
+        {
+          "canonical": "Detector",
+          "aliases": [
+            "detector"
+          ]
+        },
+        {
+          "canonical": "Sprinkler",
+          "aliases": [
+            "sprinkler"
+          ]
+        },
+        {
+          "canonical": "Monitor",
+          "aliases": [
+            "monitor"
+          ]
+        },
+        {
+          "canonical": "Display",
+          "aliases": [
+            "display"
+          ]
+        },
+        {
+          "canonical": "Soundbar",
+          "aliases": [
+            "soundbar"
+          ]
+        },
+        {
+          "canonical": "Dishwasher",
+          "aliases": [
+            "dishwasher"
+          ]
+        },
+        {
+          "canonical": "Microwave",
+          "aliases": [
+            "microwave"
+          ]
+        },
+        {
+          "canonical": "Purifier",
+          "aliases": [
+            "purifier"
+          ]
+        },
+        {
+          "canonical": "Humidifier",
+          "aliases": [
+            "humidifier"
+          ]
+        },
+        {
+          "canonical": "Dehumidifier",
+          "aliases": [
+            "dehumidifier"
+          ]
+        },
+        {
+          "canonical": "Kettle",
+          "aliases": [
+            "kettle"
+          ]
+        },
+        {
+          "canonical": "Coffeemaker",
+          "aliases": [
+            "coffeemaker"
+          ]
+        },
+        {
+          "canonical": "Cooker",
+          "aliases": [
+            "cooker"
+          ]
+        },
+        {
+          "canonical": "Opener",
+          "aliases": [
+            "opener"
+          ]
+        },
+        {
+          "canonical": "Outlet",
+          "aliases": [
+            "outlet"
+          ]
+        },
+        {
+          "canonical": "Strip",
+          "aliases": [
+            "strip"
+          ]
+        },
+        {
+          "canonical": "Remote",
+          "aliases": [
+            "remote"
+          ]
+        },
+        {
+          "canonical": "Router",
+          "aliases": [
+            "router"
+          ]
+        },
+        {
+          "canonical": "Mesh",
+          "aliases": [
+            "mesh"
+          ]
+        },
+        {
+          "canonical": "Intercom",
+          "aliases": [
+            "intercom"
+          ]
+        },
+        {
+          "canonical": "Tracker",
+          "aliases": [
+            "tracker"
+          ]
+        },
+        {
+          "canonical": "Feeder",
+          "aliases": [
+            "feeder"
+          ]
+        },
+        {
+          "canonical": "Litterbox",
+          "aliases": [
+            "litterbox"
+          ]
+        },
+        {
+          "canonical": "Mop",
+          "aliases": [
+            "mop"
+          ]
+        },
+        {
+          "canonical": "Lawnmower",
+          "aliases": [
+            "lawnmower"
+          ]
+        },
+        {
+          "canonical": "Lamp",
+          "aliases": [
+            "lamp"
+          ]
+        },
+        {
+          "canonical": "Dimmer",
+          "aliases": [
+            "dimmer"
+          ]
+        },
+        {
+          "canonical": "Shades",
+          "aliases": [
+            "shades"
+          ]
+        },
+        {
+          "canonical": "Vent",
+          "aliases": [
+            "vent"
+          ]
+        },
+        {
+          "canonical": "Radiator",
+          "aliases": [
+            "radiator"
+          ]
+        },
+        {
+          "canonical": "Valve",
+          "aliases": [
+            "valve"
+          ]
+        },
+        {
+          "canonical": "Meter",
+          "aliases": [
+            "meter"
+          ]
+        },
+        {
+          "canonical": "Scale",
+          "aliases": [
+            "scale"
+          ]
+        },
+        {
+          "canonical": "Toothbrush",
+          "aliases": [
+            "toothbrush"
+          ]
+        },
+        {
+          "canonical": "Showerhead",
+          "aliases": [
+            "showerhead"
+          ]
+        },
+        {
+          "canonical": "Faucet",
+          "aliases": [
+            "faucet"
+          ]
+        },
+        {
+          "canonical": "Toilet",
+          "aliases": [
+            "toilet"
+          ]
+        },
+        {
+          "canonical": "Hue",
+          "aliases": [
+            "hue"
+          ]
+        },
+        {
+          "canonical": "Wyze",
+          "aliases": [
+            "wyze"
+          ]
+        },
+        {
+          "canonical": "Eufy",
+          "aliases": [
+            "eufy"
+          ]
+        },
+        {
+          "canonical": "Arlo",
+          "aliases": [
+            "arlo"
+          ]
+        },
+        {
+          "canonical": "Tado",
+          "aliases": [
+            "tado"
+          ]
+        },
+        {
+          "canonical": "Ecobee",
+          "aliases": [
+            "ecobee"
+          ]
+        },
+        {
+          "canonical": "Honeywell",
+          "aliases": [
+            "honeywell"
+          ]
+        },
+        {
+          "canonical": "Lifx",
+          "aliases": [
+            "lifx"
+          ]
+        },
+        {
+          "canonical": "Sonos",
+          "aliases": [
+            "sonos"
+          ]
+        },
+        {
+          "canonical": "Roborock",
+          "aliases": [
+            "roborock"
+          ]
+        },
+        {
+          "canonical": "Dyson",
+          "aliases": [
+            "dyson"
+          ]
+        },
+        {
+          "canonical": "Ecovacs",
+          "aliases": [
+            "ecovacs"
+          ]
+        },
+        {
+          "canonical": "Shark",
+          "aliases": [
+            "shark"
+          ]
+        },
+        {
+          "canonical": "Braava",
+          "aliases": [
+            "braava"
+          ]
+        },
+        {
+          "canonical": "Levoit",
+          "aliases": [
+            "levoit"
+          ]
+        },
+        {
+          "canonical": "Switchbot",
+          "aliases": [
+            "switchbot"
+          ]
+        },
+        {
+          "canonical": "Aqara",
+          "aliases": [
+            "aqara"
+          ]
+        },
+        {
+          "canonical": "Tuya",
+          "aliases": [
+            "tuya"
+          ]
+        },
+        {
+          "canonical": "Nanoleaf",
+          "aliases": [
+            "nanoleaf"
+          ]
+        },
+        {
+          "canonical": "Kasa",
+          "aliases": [
+            "kasa"
+          ]
+        },
+        {
+          "canonical": "Meross",
+          "aliases": [
+            "meross"
+          ]
+        },
+        {
+          "canonical": "Zigbee",
+          "aliases": [
+            "zigbee"
+          ]
+        },
+        {
+          "canonical": "Zwave",
+          "aliases": [
+            "zwave"
+          ]
+        },
+        {
+          "canonical": "Matter",
+          "aliases": [
+            "matter"
+          ]
+        },
+        {
+          "canonical": "Thread",
+          "aliases": [
+            "thread"
+          ]
+        },
+        {
+          "canonical": "Hygrometer",
+          "aliases": [
+            "hygrometer"
+          ]
+        },
+        {
+          "canonical": "Anemometer",
+          "aliases": [
+            "anemometer"
+          ]
+        },
+        {
+          "canonical": "Bidet",
+          "aliases": [
+            "bidet"
+          ]
+        },
+        {
+          "canonical": "Sauna",
+          "aliases": [
+            "sauna"
+          ]
+        },
+        {
+          "canonical": "Jacuzzi",
+          "aliases": [
+            "jacuzzi"
+          ]
+        },
+        {
+          "canonical": "Aquarium",
+          "aliases": [
+            "aquarium"
+          ]
+        },
+        {
+          "canonical": "Birdfeeder",
+          "aliases": [
+            "birdfeeder"
+          ]
+        },
+        {
+          "canonical": "Mattress",
+          "aliases": [
+            "mattress"
+          ]
+        },
+        {
+          "canonical": "Treadmill",
+          "aliases": [
+            "treadmill"
+          ]
+        },
+        {
+          "canonical": "Composter",
+          "aliases": [
+            "composter"
+          ]
+        },
+        {
+          "canonical": "Fireplace",
+          "aliases": [
+            "fireplace"
+          ]
+        },
+        {
+          "canonical": "Chimney",
+          "aliases": [
+            "chimney"
+          ]
+        },
+        {
+          "canonical": "Greenhouse",
+          "aliases": [
+            "greenhouse"
+          ]
+        },
+        {
+          "canonical": "Radon",
+          "aliases": [
+            "radon"
+          ]
+        },
+        {
+          "canonical": "Barometer",
+          "aliases": [
+            "barometer"
+          ]
+        },
+        {
+          "canonical": "Thermometer",
+          "aliases": [
+            "thermometer"
+          ]
+        },
+        {
+          "canonical": "Terrarium",
+          "aliases": [
+            "terrarium"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 17,
+      "text": "Name a job AI could replace",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept professions, roles, or occupations that AI could automate or replace.",
+        "acceptanceCriteria": [
+          "Must be a job title, profession, or role."
+        ],
+        "rejectedExamples": [
+          "Banana",
+          "Router"
+        ],
+        "examples": [
+          {
+            "answer": "Cashier",
+            "valid": true
+          },
+          {
+            "answer": "Banana",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "Cashier",
+          "aliases": [
+            "cashier"
+          ]
+        },
+        {
+          "canonical": "Driver",
+          "aliases": [
+            "driver"
+          ]
+        },
+        {
+          "canonical": "Receptionist",
+          "aliases": [
+            "receptionist"
+          ]
+        },
+        {
+          "canonical": "Clerk",
+          "aliases": [
+            "clerk"
+          ]
+        },
+        {
+          "canonical": "Translator",
+          "aliases": [
+            "translator"
+          ]
+        },
+        {
+          "canonical": "Accountant",
+          "aliases": [
+            "accountant"
+          ]
+        },
+        {
+          "canonical": "Telemarketer",
+          "aliases": [
+            "telemarketer"
+          ]
+        },
+        {
+          "canonical": "Writer",
+          "aliases": [
+            "writer"
+          ]
+        },
+        {
+          "canonical": "Programmer",
+          "aliases": [
+            "programmer"
+          ]
+        },
+        {
+          "canonical": "Teacher",
+          "aliases": [
+            "teacher"
+          ]
+        },
+        {
+          "canonical": "Everyone",
+          "aliases": [
+            "everyone"
+          ]
+        },
+        {
+          "canonical": "Humans",
+          "aliases": [
+            "humans"
+          ]
+        },
+        {
+          "canonical": "Robot",
+          "aliases": [
+            "robot"
+          ]
+        },
+        {
+          "canonical": "Politician",
+          "aliases": [
+            "politician"
+          ]
+        },
+        {
+          "canonical": "Mime",
+          "aliases": [
+            "mime"
+          ]
+        },
+        {
+          "canonical": "Santa",
+          "aliases": [
+            "santa"
+          ]
+        },
+        {
+          "canonical": "Magician",
+          "aliases": [
+            "magician"
+          ]
+        },
+        {
+          "canonical": "President",
+          "aliases": [
+            "president"
+          ]
+        },
+        {
+          "canonical": "CEO",
+          "aliases": [
+            "ceo"
+          ]
+        },
+        {
+          "canonical": "Wizard",
+          "aliases": [
+            "wizard"
+          ]
+        },
+        {
+          "canonical": "Secretary",
+          "aliases": [
+            "secretary"
+          ]
+        },
+        {
+          "canonical": "Bookkeeper",
+          "aliases": [
+            "bookkeeper"
+          ]
+        },
+        {
+          "canonical": "Typist",
+          "aliases": [
+            "typist"
+          ]
+        },
+        {
+          "canonical": "Teller",
+          "aliases": [
+            "teller"
+          ]
+        },
+        {
+          "canonical": "Operator",
+          "aliases": [
+            "operator"
+          ]
+        },
+        {
+          "canonical": "Assistant",
+          "aliases": [
+            "assistant"
+          ]
+        },
+        {
+          "canonical": "Analyst",
+          "aliases": [
+            "analyst"
+          ]
+        },
+        {
+          "canonical": "Paralegal",
+          "aliases": [
+            "paralegal"
+          ]
+        },
+        {
+          "canonical": "Proofreader",
+          "aliases": [
+            "proofreader"
+          ]
+        },
+        {
+          "canonical": "Copywriter",
+          "aliases": [
+            "copywriter"
+          ]
+        },
+        {
+          "canonical": "Designer",
+          "aliases": [
+            "designer"
+          ]
+        },
+        {
+          "canonical": "Cook",
+          "aliases": [
+            "cook"
+          ]
+        },
+        {
+          "canonical": "Barista",
+          "aliases": [
+            "barista"
+          ]
+        },
+        {
+          "canonical": "Waiter",
+          "aliases": [
+            "waiter"
+          ]
+        },
+        {
+          "canonical": "Courier",
+          "aliases": [
+            "courier"
+          ]
+        },
+        {
+          "canonical": "Trucker",
+          "aliases": [
+            "trucker"
+          ]
+        },
+        {
+          "canonical": "Pilot",
+          "aliases": [
+            "pilot"
+          ]
+        },
+        {
+          "canonical": "Dispatcher",
+          "aliases": [
+            "dispatcher"
+          ]
+        },
+        {
+          "canonical": "Recruiter",
+          "aliases": [
+            "recruiter"
+          ]
+        },
+        {
+          "canonical": "Tutor",
+          "aliases": [
+            "tutor"
+          ]
+        },
+        {
+          "canonical": "Journalist",
+          "aliases": [
+            "journalist"
+          ]
+        },
+        {
+          "canonical": "Editor",
+          "aliases": [
+            "editor"
+          ]
+        },
+        {
+          "canonical": "Banker",
+          "aliases": [
+            "banker"
+          ]
+        },
+        {
+          "canonical": "Trader",
+          "aliases": [
+            "trader"
+          ]
+        },
+        {
+          "canonical": "Tailor",
+          "aliases": [
+            "tailor"
+          ]
+        },
+        {
+          "canonical": "Radiologist",
+          "aliases": [
+            "radiologist"
+          ]
+        },
+        {
+          "canonical": "Pharmacist",
+          "aliases": [
+            "pharmacist"
+          ]
+        },
+        {
+          "canonical": "Lawyer",
+          "aliases": [
+            "lawyer"
+          ]
+        },
+        {
+          "canonical": "Underwriter",
+          "aliases": [
+            "underwriter"
+          ]
+        },
+        {
+          "canonical": "Auditor",
+          "aliases": [
+            "auditor"
+          ]
+        },
+        {
+          "canonical": "Actuary",
+          "aliases": [
+            "actuary"
+          ]
+        },
+        {
+          "canonical": "Surveyor",
+          "aliases": [
+            "surveyor"
+          ]
+        },
+        {
+          "canonical": "Cartographer",
+          "aliases": [
+            "cartographer"
+          ]
+        },
+        {
+          "canonical": "Interpreter",
+          "aliases": [
+            "interpreter"
+          ]
+        },
+        {
+          "canonical": "Transcriber",
+          "aliases": [
+            "transcriber"
+          ]
+        },
+        {
+          "canonical": "Archivist",
+          "aliases": [
+            "archivist"
+          ]
+        },
+        {
+          "canonical": "Librarian",
+          "aliases": [
+            "librarian"
+          ]
+        },
+        {
+          "canonical": "Cataloguer",
+          "aliases": [
+            "cataloguer"
+          ]
+        },
+        {
+          "canonical": "Inspector",
+          "aliases": [
+            "inspector"
+          ]
+        },
+        {
+          "canonical": "Scheduler",
+          "aliases": [
+            "scheduler"
+          ]
+        },
+        {
+          "canonical": "Planner",
+          "aliases": [
+            "planner"
+          ]
+        },
+        {
+          "canonical": "Buyer",
+          "aliases": [
+            "buyer"
+          ]
+        },
+        {
+          "canonical": "Broker",
+          "aliases": [
+            "broker"
+          ]
+        },
+        {
+          "canonical": "Appraiser",
+          "aliases": [
+            "appraiser"
+          ]
+        },
+        {
+          "canonical": "Adjuster",
+          "aliases": [
+            "adjuster"
+          ]
+        },
+        {
+          "canonical": "Examiner",
+          "aliases": [
+            "examiner"
+          ]
+        },
+        {
+          "canonical": "Moderator",
+          "aliases": [
+            "moderator"
+          ]
+        },
+        {
+          "canonical": "Sommelier",
+          "aliases": [
+            "sommelier"
+          ]
+        },
+        {
+          "canonical": "Illustrator",
+          "aliases": [
+            "illustrator"
+          ]
+        },
+        {
+          "canonical": "Animator",
+          "aliases": [
+            "animator"
+          ]
+        },
+        {
+          "canonical": "Voiceover",
+          "aliases": [
+            "voiceover"
+          ]
+        },
+        {
+          "canonical": "Dubber",
+          "aliases": [
+            "dubber"
+          ]
+        },
+        {
+          "canonical": "Stenographer",
+          "aliases": [
+            "stenographer"
+          ]
+        },
+        {
+          "canonical": "Notary",
+          "aliases": [
+            "notary"
+          ]
+        },
+        {
+          "canonical": "Auctioneer",
+          "aliases": [
+            "auctioneer"
+          ]
+        },
+        {
+          "canonical": "Weigher",
+          "aliases": [
+            "weigher"
+          ]
+        },
+        {
+          "canonical": "Gauger",
+          "aliases": [
+            "gauger"
+          ]
+        },
+        {
+          "canonical": "Checker",
+          "aliases": [
+            "checker"
+          ]
+        },
+        {
+          "canonical": "Grader",
+          "aliases": [
+            "grader"
+          ]
+        },
+        {
+          "canonical": "Sorter",
+          "aliases": [
+            "sorter"
+          ]
+        },
+        {
+          "canonical": "Packer",
+          "aliases": [
+            "packer"
+          ]
+        },
+        {
+          "canonical": "Picker",
+          "aliases": [
+            "picker"
+          ]
+        },
+        {
+          "canonical": "Welder",
+          "aliases": [
+            "welder"
+          ]
+        },
+        {
+          "canonical": "Painter",
+          "aliases": [
+            "painter"
+          ]
+        },
+        {
+          "canonical": "Bricklayer",
+          "aliases": [
+            "bricklayer"
+          ]
+        },
+        {
+          "canonical": "Tester",
+          "aliases": [
+            "tester"
+          ]
+        },
+        {
+          "canonical": "Tagger",
+          "aliases": [
+            "tagger"
+          ]
+        },
+        {
+          "canonical": "Labeler",
+          "aliases": [
+            "labeler"
+          ]
+        },
+        {
+          "canonical": "Annotator",
+          "aliases": [
+            "annotator"
+          ]
+        },
+        {
+          "canonical": "Rater",
+          "aliases": [
+            "rater"
+          ]
+        },
+        {
+          "canonical": "Switchboard",
+          "aliases": [
+            "switchboard"
+          ]
+        },
+        {
+          "canonical": "Linotypist",
+          "aliases": [
+            "linotypist"
+          ]
+        },
+        {
+          "canonical": "Cryptographer",
+          "aliases": [
+            "cryptographer"
+          ]
+        },
+        {
+          "canonical": "Codebreaker",
+          "aliases": [
+            "codebreaker"
+          ]
+        },
+        {
+          "canonical": "Bellhop",
+          "aliases": [
+            "bellhop"
+          ]
+        },
+        {
+          "canonical": "Doorman",
+          "aliases": [
+            "doorman"
+          ]
+        },
+        {
+          "canonical": "Tollkeeper",
+          "aliases": [
+            "tollkeeper"
+          ]
+        },
+        {
+          "canonical": "Navigator",
+          "aliases": [
+            "navigator"
+          ]
+        },
+        {
+          "canonical": "Lookout",
+          "aliases": [
+            "lookout"
+          ]
+        },
+        {
+          "canonical": "Spotter",
+          "aliases": [
+            "spotter"
+          ]
+        },
+        {
+          "canonical": "Scorekeeper",
+          "aliases": [
+            "scorekeeper"
+          ]
+        },
+        {
+          "canonical": "Umpire",
+          "aliases": [
+            "umpire"
+          ]
+        },
+        {
+          "canonical": "Referee",
+          "aliases": [
+            "referee"
+          ]
+        },
+        {
+          "canonical": "Linesman",
+          "aliases": [
+            "linesman"
+          ]
+        },
+        {
+          "canonical": "Meteorologist",
+          "aliases": [
+            "meteorologist"
+          ]
+        },
+        {
+          "canonical": "Seismologist",
+          "aliases": [
+            "seismologist"
+          ]
+        },
+        {
+          "canonical": "Taxonomist",
+          "aliases": [
+            "taxonomist"
+          ]
+        },
+        {
+          "canonical": "Paleographer",
+          "aliases": [
+            "paleographer"
+          ]
+        },
+        {
+          "canonical": "Epigrapher",
+          "aliases": [
+            "epigrapher"
+          ]
+        },
+        {
+          "canonical": "Lamplighter",
+          "aliases": [
+            "lamplighter"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 18,
+      "text": "Name an AI buzzword",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept AI terminology, ML concepts, and popular AI buzzwords.",
+        "acceptanceCriteria": [
+          "Must be an AI or machine learning term or buzzword."
+        ],
+        "rejectedExamples": [
+          "Spoon",
+          "Bicycle"
+        ],
+        "examples": [
+          {
+            "answer": "Algorithm",
+            "valid": true
+          },
+          {
+            "answer": "Spoon",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "Algorithm",
+          "aliases": [
+            "algorithm"
+          ]
+        },
+        {
+          "canonical": "Chatbot",
+          "aliases": [
+            "chatbot"
+          ]
+        },
+        {
+          "canonical": "Robot",
+          "aliases": [
+            "robot"
+          ]
+        },
+        {
+          "canonical": "Machine",
+          "aliases": [
+            "machine"
+          ]
+        },
+        {
+          "canonical": "Learning",
+          "aliases": [
+            "learning"
+          ]
+        },
+        {
+          "canonical": "Neural",
+          "aliases": [
+            "neural"
+          ]
+        },
+        {
+          "canonical": "Data",
+          "aliases": [
+            "data"
+          ]
+        },
+        {
+          "canonical": "Model",
+          "aliases": [
+            "model"
+          ]
+        },
+        {
+          "canonical": "Prompt",
+          "aliases": [
+            "prompt"
+          ]
+        },
+        {
+          "canonical": "Automation",
+          "aliases": [
+            "automation"
+          ]
+        },
+        {
+          "canonical": "Intelligence",
+          "aliases": [
+            "intelligence"
+          ]
+        },
+        {
+          "canonical": "Generative",
+          "aliases": [
+            "generative"
+          ]
+        },
+        {
+          "canonical": "GPT",
+          "aliases": [
+            "gpt"
+          ]
+        },
+        {
+          "canonical": "Deep",
+          "aliases": [
+            "deep"
+          ]
+        },
+        {
+          "canonical": "Skynet",
+          "aliases": [
+            "skynet"
+          ]
+        },
+        {
+          "canonical": "Singularity",
+          "aliases": [
+            "singularity"
+          ]
+        },
+        {
+          "canonical": "Matrix",
+          "aliases": [
+            "matrix"
+          ]
+        },
+        {
+          "canonical": "Cyborg",
+          "aliases": [
+            "cyborg"
+          ]
+        },
+        {
+          "canonical": "Overlord",
+          "aliases": [
+            "overlord"
+          ]
+        },
+        {
+          "canonical": "Sentient",
+          "aliases": [
+            "sentient"
+          ]
+        },
+        {
+          "canonical": "Uprising",
+          "aliases": [
+            "uprising"
+          ]
+        },
+        {
+          "canonical": "Doomsday",
+          "aliases": [
+            "doomsday"
+          ]
+        },
+        {
+          "canonical": "Jobless",
+          "aliases": [
+            "jobless"
+          ]
+        },
+        {
+          "canonical": "Hype",
+          "aliases": [
+            "hype"
+          ]
+        },
+        {
+          "canonical": "Bubble",
+          "aliases": [
+            "bubble"
+          ]
+        },
+        {
+          "canonical": "Magic",
+          "aliases": [
+            "magic"
+          ]
+        },
+        {
+          "canonical": "Wizardry",
+          "aliases": [
+            "wizardry"
+          ]
+        },
+        {
+          "canonical": "Buzzword",
+          "aliases": [
+            "buzzword"
+          ]
+        },
+        {
+          "canonical": "Agent",
+          "aliases": [
+            "agent"
+          ]
+        },
+        {
+          "canonical": "Agentic",
+          "aliases": [
+            "agentic"
+          ]
+        },
+        {
+          "canonical": "Token",
+          "aliases": [
+            "token"
+          ]
+        },
+        {
+          "canonical": "Hallucination",
+          "aliases": [
+            "hallucination"
+          ]
+        },
+        {
+          "canonical": "Training",
+          "aliases": [
+            "training"
+          ]
+        },
+        {
+          "canonical": "Inference",
+          "aliases": [
+            "inference"
+          ]
+        },
+        {
+          "canonical": "Bias",
+          "aliases": [
+            "bias"
+          ]
+        },
+        {
+          "canonical": "Ethics",
+          "aliases": [
+            "ethics"
+          ]
+        },
+        {
+          "canonical": "Transformer",
+          "aliases": [
+            "transformer"
+          ]
+        },
+        {
+          "canonical": "Dataset",
+          "aliases": [
+            "dataset"
+          ]
+        },
+        {
+          "canonical": "Cloud",
+          "aliases": [
+            "cloud"
+          ]
+        },
+        {
+          "canonical": "Vision",
+          "aliases": [
+            "vision"
+          ]
+        },
+        {
+          "canonical": "Language",
+          "aliases": [
+            "language"
+          ]
+        },
+        {
+          "canonical": "LLM",
+          "aliases": [
+            "llm"
+          ]
+        },
+        {
+          "canonical": "Copilot",
+          "aliases": [
+            "copilot"
+          ]
+        },
+        {
+          "canonical": "Tensor",
+          "aliases": [
+            "tensor"
+          ]
+        },
+        {
+          "canonical": "Neuron",
+          "aliases": [
+            "neuron"
+          ]
+        },
+        {
+          "canonical": "Cognitive",
+          "aliases": [
+            "cognitive"
+          ]
+        },
+        {
+          "canonical": "Predictive",
+          "aliases": [
+            "predictive"
+          ]
+        },
+        {
+          "canonical": "Autonomous",
+          "aliases": [
+            "autonomous"
+          ]
+        },
+        {
+          "canonical": "Embedding",
+          "aliases": [
+            "embedding"
+          ]
+        },
+        {
+          "canonical": "Finetuning",
+          "aliases": [
+            "finetuning"
+          ]
+        },
+        {
+          "canonical": "Alignment",
+          "aliases": [
+            "alignment"
+          ]
+        },
+        {
+          "canonical": "Grounding",
+          "aliases": [
+            "grounding"
+          ]
+        },
+        {
+          "canonical": "Reasoning",
+          "aliases": [
+            "reasoning"
+          ]
+        },
+        {
+          "canonical": "Multimodal",
+          "aliases": [
+            "multimodal"
+          ]
+        },
+        {
+          "canonical": "Foundation",
+          "aliases": [
+            "foundation"
+          ]
+        },
+        {
+          "canonical": "Diffusion",
+          "aliases": [
+            "diffusion"
+          ]
+        },
+        {
+          "canonical": "Parameters",
+          "aliases": [
+            "parameters"
+          ]
+        },
+        {
+          "canonical": "Weights",
+          "aliases": [
+            "weights"
+          ]
+        },
+        {
+          "canonical": "Overfitting",
+          "aliases": [
+            "overfitting"
+          ]
+        },
+        {
+          "canonical": "Backpropagation",
+          "aliases": [
+            "backpropagation"
+          ]
+        },
+        {
+          "canonical": "Gradient",
+          "aliases": [
+            "gradient"
+          ]
+        },
+        {
+          "canonical": "Latent",
+          "aliases": [
+            "latent"
+          ]
+        },
+        {
+          "canonical": "Vector",
+          "aliases": [
+            "vector"
+          ]
+        },
+        {
+          "canonical": "Retrieval",
+          "aliases": [
+            "retrieval"
+          ]
+        },
+        {
+          "canonical": "RAG",
+          "aliases": [
+            "rag"
+          ]
+        },
+        {
+          "canonical": "Guardrails",
+          "aliases": [
+            "guardrails"
+          ]
+        },
+        {
+          "canonical": "Benchmark",
+          "aliases": [
+            "benchmark"
+          ]
+        },
+        {
+          "canonical": "Jailbreak",
+          "aliases": [
+            "jailbreak"
+          ]
+        },
+        {
+          "canonical": "Distillation",
+          "aliases": [
+            "distillation"
+          ]
+        },
+        {
+          "canonical": "Quantization",
+          "aliases": [
+            "quantization"
+          ]
+        },
+        {
+          "canonical": "Pretraining",
+          "aliases": [
+            "pretraining"
+          ]
+        },
+        {
+          "canonical": "Perplexity",
+          "aliases": [
+            "perplexity"
+          ]
+        },
+        {
+          "canonical": "Attention",
+          "aliases": [
+            "attention"
+          ]
+        },
+        {
+          "canonical": "Logits",
+          "aliases": [
+            "logits"
+          ]
+        },
+        {
+          "canonical": "Softmax",
+          "aliases": [
+            "softmax"
+          ]
+        },
+        {
+          "canonical": "Tokenizer",
+          "aliases": [
+            "tokenizer"
+          ]
+        },
+        {
+          "canonical": "Sparsity",
+          "aliases": [
+            "sparsity"
+          ]
+        },
+        {
+          "canonical": "Pruning",
+          "aliases": [
+            "pruning"
+          ]
+        },
+        {
+          "canonical": "Ablation",
+          "aliases": [
+            "ablation"
+          ]
+        },
+        {
+          "canonical": "Epoch",
+          "aliases": [
+            "epoch"
+          ]
+        },
+        {
+          "canonical": "Batch",
+          "aliases": [
+            "batch"
+          ]
+        },
+        {
+          "canonical": "Underfitting",
+          "aliases": [
+            "underfitting"
+          ]
+        },
+        {
+          "canonical": "Regularization",
+          "aliases": [
+            "regularization"
+          ]
+        },
+        {
+          "canonical": "Dropout",
+          "aliases": [
+            "dropout"
+          ]
+        },
+        {
+          "canonical": "Autoregressive",
+          "aliases": [
+            "autoregressive"
+          ]
+        },
+        {
+          "canonical": "Perceptron",
+          "aliases": [
+            "perceptron"
+          ]
+        },
+        {
+          "canonical": "Activation",
+          "aliases": [
+            "activation"
+          ]
+        },
+        {
+          "canonical": "Convolution",
+          "aliases": [
+            "convolution"
+          ]
+        },
+        {
+          "canonical": "Recurrent",
+          "aliases": [
+            "recurrent"
+          ]
+        },
+        {
+          "canonical": "Reinforcement",
+          "aliases": [
+            "reinforcement"
+          ]
+        },
+        {
+          "canonical": "Supervised",
+          "aliases": [
+            "supervised"
+          ]
+        },
+        {
+          "canonical": "Unsupervised",
+          "aliases": [
+            "unsupervised"
+          ]
+        },
+        {
+          "canonical": "Clustering",
+          "aliases": [
+            "clustering"
+          ]
+        },
+        {
+          "canonical": "Emergent",
+          "aliases": [
+            "emergent"
+          ]
+        },
+        {
+          "canonical": "Interpretability",
+          "aliases": [
+            "interpretability"
+          ]
+        },
+        {
+          "canonical": "Sycophancy",
+          "aliases": [
+            "sycophancy"
+          ]
+        },
+        {
+          "canonical": "Corrigibility",
+          "aliases": [
+            "corrigibility"
+          ]
+        },
+        {
+          "canonical": "Superintelligence",
+          "aliases": [
+            "superintelligence"
+          ]
+        },
+        {
+          "canonical": "Accelerationism",
+          "aliases": [
+            "accelerationism"
+          ]
+        },
+        {
+          "canonical": "Decel",
+          "aliases": [
+            "decel"
+          ]
+        },
+        {
+          "canonical": "Paperclip",
+          "aliases": [
+            "paperclip"
+          ]
+        },
+        {
+          "canonical": "Shoggoth",
+          "aliases": [
+            "shoggoth"
+          ]
+        },
+        {
+          "canonical": "Stochastic",
+          "aliases": [
+            "stochastic"
+          ]
+        },
+        {
+          "canonical": "Parrot",
+          "aliases": [
+            "parrot"
+          ]
+        },
+        {
+          "canonical": "Grokking",
+          "aliases": [
+            "grokking"
+          ]
+        },
+        {
+          "canonical": "Scaling",
+          "aliases": [
+            "scaling"
+          ]
+        },
+        {
+          "canonical": "Chinchilla",
+          "aliases": [
+            "chinchilla"
+          ]
+        },
+        {
+          "canonical": "Sandbagging",
+          "aliases": [
+            "sandbagging"
+          ]
+        },
+        {
+          "canonical": "Steganography",
+          "aliases": [
+            "steganography"
+          ]
+        },
+        {
+          "canonical": "Neurosymbolic",
+          "aliases": [
+            "neurosymbolic"
+          ]
+        },
+        {
+          "canonical": "Hyperparameter",
+          "aliases": [
+            "hyperparameter"
+          ]
+        },
+        {
+          "canonical": "Zeroshot",
+          "aliases": [
+            "zeroshot"
+          ]
+        },
+        {
+          "canonical": "Superalignment",
+          "aliases": [
+            "superalignment"
+          ]
+        }
+      ]
+    },
+    {
+      "position": 19,
+      "text": "Name an AI company (AI chips & semiconductor ecosystem)",
+      "maxPoints": 1000,
+      "durationS": 30,
+      "validationRules": {
+        "instructions": "Accept AI chip makers, semiconductor companies, and AI hardware startups.",
+        "acceptanceCriteria": [
+          "Must be a company in the AI chip or semiconductor ecosystem."
+        ],
+        "rejectedExamples": [
+          "Subway",
+          "Spotify"
+        ],
+        "examples": [
+          {
+            "answer": "NVIDIA",
+            "valid": true
+          },
+          {
+            "answer": "Subway",
+            "valid": false
+          }
+        ]
+      },
+      "rubricVersion": 1,
+      "answers": [
+        {
+          "canonical": "NVIDIA",
+          "aliases": [
+            "nvidia"
+          ]
+        },
+        {
+          "canonical": "Intel",
+          "aliases": [
+            "intel"
+          ]
+        },
+        {
+          "canonical": "AMD",
+          "aliases": [
+            "amd"
+          ]
+        },
+        {
+          "canonical": "Apple",
+          "aliases": [
+            "apple"
+          ]
+        },
+        {
+          "canonical": "Google",
+          "aliases": [
+            "google"
+          ]
+        },
+        {
+          "canonical": "Qualcomm",
+          "aliases": [
+            "qualcomm"
+          ]
+        },
+        {
+          "canonical": "Samsung",
+          "aliases": [
+            "samsung"
+          ]
+        },
+        {
+          "canonical": "Broadcom",
+          "aliases": [
+            "broadcom"
+          ]
+        },
+        {
+          "canonical": "Amazon",
+          "aliases": [
+            "amazon"
+          ]
+        },
+        {
+          "canonical": "Microsoft",
+          "aliases": [
+            "microsoft"
+          ]
+        },
+        {
+          "canonical": "Meta",
+          "aliases": [
+            "meta"
+          ]
+        },
+        {
+          "canonical": "Tesla",
+          "aliases": [
+            "tesla"
+          ]
+        },
+        {
+          "canonical": "Huawei",
+          "aliases": [
+            "huawei"
+          ]
+        },
+        {
+          "canonical": "Arm",
+          "aliases": [
+            "arm"
+          ]
+        },
+        {
+          "canonical": "TSMC",
+          "aliases": [
+            "tsmc"
+          ]
+        },
+        {
+          "canonical": "Micron",
+          "aliases": [
+            "micron"
+          ]
+        },
+        {
+          "canonical": "IBM",
+          "aliases": [
+            "ibm"
+          ]
+        },
+        {
+          "canonical": "MediaTek",
+          "aliases": [
+            "mediatek"
+          ]
+        },
+        {
+          "canonical": "Alibaba",
+          "aliases": [
+            "alibaba"
+          ]
+        },
+        {
+          "canonical": "Baidu",
+          "aliases": [
+            "baidu"
+          ]
+        },
+        {
+          "canonical": "Marvell",
+          "aliases": [
+            "marvell"
+          ]
+        },
+        {
+          "canonical": "Synopsys",
+          "aliases": [
+            "synopsys"
+          ]
+        },
+        {
+          "canonical": "Cadence",
+          "aliases": [
+            "cadence"
+          ]
+        },
+        {
+          "canonical": "NXP",
+          "aliases": [
+            "nxp"
+          ]
+        },
+        {
+          "canonical": "Renesas",
+          "aliases": [
+            "renesas"
+          ]
+        },
+        {
+          "canonical": "Cerebras",
+          "aliases": [
+            "cerebras"
+          ]
+        },
+        {
+          "canonical": "Groq",
+          "aliases": [
+            "groq"
+          ]
+        },
+        {
+          "canonical": "Graphcore",
+          "aliases": [
+            "graphcore"
+          ]
+        },
+        {
+          "canonical": "SambaNova",
+          "aliases": [
+            "sambanova"
+          ]
+        },
+        {
+          "canonical": "Tenstorrent",
+          "aliases": [
+            "tenstorrent"
+          ]
+        },
+        {
+          "canonical": "Lightmatter",
+          "aliases": [
+            "lightmatter"
+          ]
+        },
+        {
+          "canonical": "Hailo",
+          "aliases": [
+            "hailo"
+          ]
+        },
+        {
+          "canonical": "Cambricon",
+          "aliases": [
+            "cambricon"
+          ]
+        },
+        {
+          "canonical": "Biren",
+          "aliases": [
+            "biren"
+          ]
+        },
+        {
+          "canonical": "Esperanto",
+          "aliases": [
+            "esperanto"
+          ]
+        },
+        {
+          "canonical": "Mythic",
+          "aliases": [
+            "mythic"
+          ]
+        },
+        {
+          "canonical": "Etched",
+          "aliases": [
+            "etched"
+          ]
+        },
+        {
+          "canonical": "Rebellions",
+          "aliases": [
+            "rebellions"
+          ]
+        },
+        {
+          "canonical": "FuriosaAI",
+          "aliases": [
+            "furiosaai"
+          ]
+        },
+        {
+          "canonical": "Blaize",
+          "aliases": [
+            "blaize"
+          ]
+        },
+        {
+          "canonical": "Kneron",
+          "aliases": [
+            "kneron"
+          ]
+        },
+        {
+          "canonical": "Axelera AI",
+          "aliases": [
+            "axelera ai"
+          ]
+        },
+        {
+          "canonical": "Moore Threads",
+          "aliases": [
+            "moore threads"
+          ]
+        },
+        {
+          "canonical": "Enflame",
+          "aliases": [
+            "enflame"
+          ]
+        },
+        {
+          "canonical": "Iluvatar CoreX",
+          "aliases": [
+            "iluvatar corex"
+          ]
+        },
+        {
+          "canonical": "Rivos",
+          "aliases": [
+            "rivos"
+          ]
+        },
+        {
+          "canonical": "Rain AI",
+          "aliases": [
+            "rain ai"
+          ]
+        },
+        {
+          "canonical": "d-Matrix",
+          "aliases": [
+            "d matrix"
+          ]
+        },
+        {
+          "canonical": "SiMa.ai",
+          "aliases": [
+            "sima ai"
+          ]
+        },
+        {
+          "canonical": "DEEPX",
+          "aliases": [
+            "deepx"
+          ]
+        },
+        {
+          "canonical": "EnCharge AI",
+          "aliases": [
+            "encharge ai"
+          ]
+        },
+        {
+          "canonical": "Positron AI",
+          "aliases": [
+            "positron ai"
+          ]
+        },
+        {
+          "canonical": "Fractile",
+          "aliases": [
+            "fractile"
+          ]
+        }
       ]
     }
   ]

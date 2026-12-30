@@ -31,6 +31,14 @@ export interface AdminState {
   paused: boolean;
   remainingMs: number | null;
   question: HostQuestion | null;
+  stage?: 1 | 2;
+  stage1Count?: number | null;
+  qualifiedCount?: number | null;
+}
+
+export interface StageAdvanceResult {
+  qualifiedCount: number;
+  cutoffScore: number;
 }
 
 export interface AdminCounts {
@@ -82,7 +90,10 @@ export type RoundCommand =
 export type ReviewTarget = { answerId: string } | { newCanonical: string };
 
 /** Payload and ack data of every command the host can send. */
-export interface AdminCommands extends Record<RoundCommand, { payload: undefined; data: undefined }> {
+export interface AdminCommands extends Record<Exclude<RoundCommand, "round:start">, { payload: undefined; data: undefined }> {
+  "round:start": { payload: { stage1Count?: number } | undefined; data: undefined };
+  "stage:advance": { payload: { topN: number }; data: StageAdvanceResult };
+  "game:reset": { payload: undefined; data: undefined };
   "review:list": { payload: { questionId: string }; data: PendingGroup[] };
   "review:answers": { payload: { questionId: string }; data: AnswerOption[] };
   "review:approve": { payload: { questionId: string; normalized: string } & ReviewTarget; data: undefined };

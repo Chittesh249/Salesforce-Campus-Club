@@ -1,16 +1,13 @@
 /**
  * Generic typed socket client helper for KRILLION.
  *
- * Shared by both Player (M4, namespace `/`) and Host/Admin (M5, namespace `/admin`).
- *
- * Integration note:
- * `socket.io-client` is not yet installed in the root Next.js `package.json`.
- * To avoid adding unrequested dependencies before M1/M2/M6 finalize the backend,
- * `createSocket` accepts an optional `transportFactory` (pass `io` from
- * `socket.io-client` once installed) and otherwise returns a clearly disconnected
- * stub transport so the UI never pretends a live backend is connected.
+ * Shared by Player (M4, namespace `/`) and reusable for other namespaces (e.g. `/admin`).
+ * Uses `socket.io-client` when `NEXT_PUBLIC_SERVER_URL` (or `options.serverUrl`) is set.
+ * Pass `options.transportFactory` to override the transport (e.g. in tests); if no server
+ * URL is configured, returns a clearly disconnected stub so the UI never fakes a live game.
  */
 
+import { io } from "socket.io-client";
 import type {
   ClientToServerEvents,
   ServerToClientEvents,
@@ -82,7 +79,91 @@ export function createSocket<
     });
   }
 
+  if (baseUrl) {
+    return createSocketIoTransport<TServerEvents, TClientEvents>(
+      `${baseUrl}${normalizedNs}`,
+      normalizedNs,
+      { auth: { token }, reconnection: true }
+    );
+  }
+
   return createOfflineSocketStub<TServerEvents, TClientEvents>(normalizedNs);
+}
+
+function createSocketIoTransport<
+  TServerEvents extends object,
+  TClientEvents extends object,
+>(
+  url: string,
+  namespace: string,
+  options: { auth: { token: string }; reconnection: boolean }
+): KrillionSocket<TServerEvents, TClientEvents> {
+  const socket = io(url, {
+    auth: options.auth,
+    reconnection: options.reconnection,
+    autoConnect: false,
+  });
+  const untyped = socket as unknown as {
+    on(event: string, listener: (...args: unknown[]) => void): void;
+    off(event: string, listener: (...args: unknown[]) => void): void;
+  };
+
+  const fatalListeners = new Set<
+    (payload: { code: "kicked" | "unauthorized" }) => void
+  >();
+
+  socket.on("connect_error", (error: Error & { data?: { code?: string } }) => {
+    if (error.data?.code === "unauthorized") {
+      fatalListeners.forEach((listener) => listener({ code: "unauthorized" }));
+      socket.disconnect();
+    }
+  });
+
+  return {
+    get connected() {
+      return socket.connected;
+    },
+    isMock: false,
+    namespace,
+    connect() {
+      socket.connect();
+    },
+    disconnect() {
+      socket.disconnect();
+    },
+    on(event, listener) {
+      if (event === "error:fatal") {
+        fatalListeners.add(
+          listener as unknown as (payload: {
+            code: "kicked" | "unauthorized";
+          }) => void
+        );
+      }
+      untyped.on(event, listener as (...args: unknown[]) => void);
+    },
+    off(event, listener) {
+      if (event === "error:fatal") {
+        fatalListeners.delete(
+          listener as unknown as (payload: {
+            code: "kicked" | "unauthorized";
+          }) => void
+        );
+      }
+      untyped.off(event, listener as (...args: unknown[]) => void);
+    },
+    onConnect(listener) {
+      socket.on("connect", listener);
+    },
+    onDisconnect(listener) {
+      socket.on("disconnect", listener);
+    },
+    onReconnectAttempt(listener) {
+      socket.io.on("reconnect_attempt", listener);
+    },
+    emit(event, ...args) {
+      socket.emit(event, ...args);
+    },
+  };
 }
 
 function createOfflineSocketStub<

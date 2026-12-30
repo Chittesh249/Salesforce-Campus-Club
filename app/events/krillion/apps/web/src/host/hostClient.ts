@@ -8,6 +8,7 @@ import {
   type PendingGroup,
   type ReviewTarget,
   type RoundCommand,
+  type StageAdvanceResult,
 } from "./contracts";
 import type { Connection, HostSocket } from "./hostSocket";
 
@@ -28,6 +29,9 @@ export interface HostClient {
   getView(): HostView;
   subscribe(listener: () => void): () => void;
   run(command: RoundCommand): Promise<Ack>;
+  start(stage1Count?: number): Promise<Ack>;
+  advanceToStage2(topN: number): Promise<Ack<StageAdvanceResult>>;
+  resetGame(): Promise<Ack>;
   approve(normalized: string, target: ReviewTarget): Promise<Ack>;
   reject(normalized: string): Promise<Ack>;
   reloadQueue(): Promise<void>;
@@ -120,6 +124,9 @@ export function createHostClient(socket: HostSocket): HostClient {
       return () => listeners.delete(listener);
     },
     run: (command) => socket.send(command, undefined),
+    start: (stage1Count) => socket.send("round:start", stage1Count !== undefined ? { stage1Count } : undefined),
+    advanceToStage2: (topN) => socket.send("stage:advance", { topN }),
+    resetGame: () => socket.send("game:reset", undefined),
     approve: (normalized, target) =>
       decide(normalized, (questionId) => socket.send("review:approve", { questionId, normalized, ...target })),
     reject: (normalized) => decide(normalized, (questionId) => socket.send("review:reject", { questionId, normalized })),

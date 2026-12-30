@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { isMockMode, logIn, serverUrl } from "./session";
+import { logIn, serverUrl } from "./session";
 import styles from "./host.module.css";
 
-const canLogIn = isMockMode || serverUrl !== null;
+const canLogIn = serverUrl !== null;
 
 export default function LoginScreen({ expired, onLogin }: { expired: boolean; onLogin: () => void }) {
   const [error, setError] = useState<string | null>(null);
@@ -28,11 +28,9 @@ export default function LoginScreen({ expired, onLogin }: { expired: boolean; on
             Your host session ended. Log in again. The game keeps running.
           </p>
         )}
-        {isMockMode && <p>This is a practice game with made-up players. Any secret works.</p>}
         {!canLogIn && (
           <p className={styles.notice}>
-            This page is not connected to a game server. Set <code>NEXT_PUBLIC_SERVER_URL</code>, or practise with{" "}
-            <code>NEXT_PUBLIC_GAME_MOCK=1</code>.
+            This page is not connected to a game server. Set <code>NEXT_PUBLIC_SERVER_URL</code>.
           </p>
         )}
         <label htmlFor="secret">Host secret</label>

@@ -98,17 +98,27 @@ export interface RoundManagerState {
   questionIndex: number;
   endsAt: number | null;
   paused: boolean;
+  stage?: 1 | 2;
+  stage1Count?: number | null;
+  qualifiedCount?: number | null;
+}
+
+export interface StageAdvanceResult {
+  qualifiedCount: number;
+  cutoffScore: number;
 }
 
 export interface IRoundManager {
   getState(): Promise<RoundManagerState>;
-  startQuestion(): Promise<void>;
+  startQuestion(opts?: { stage1Count?: number }): Promise<void>;
   lockNow(): Promise<void>;
   forceContinue(): Promise<void>;
   reveal(): Promise<void>;
   pause(): Promise<void>;
   resume(): Promise<void>;
   skipQuestion(): Promise<void>;
+  advanceToStage2?(topN: number): Promise<StageAdvanceResult>;
+  resetGame?(): Promise<void>;
   onStateChange(cb: (s: RoundState) => void): void;
 }
 

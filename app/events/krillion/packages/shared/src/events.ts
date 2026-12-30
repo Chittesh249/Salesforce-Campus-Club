@@ -1,4 +1,4 @@
-import type { PendingGroup, RevealPayload } from './types.js';
+import type { PendingGroup, RevealPayload, StageAdvanceResult } from './types.js';
 import type {
   AdminCountsPayload,
   AdminLeaderboardPayload,
@@ -16,7 +16,9 @@ import type {
   ReviewListPayload,
   ReviewRejectPayload,
   RoundLockedPayload,
+  RoundStartPayload,
   RoundVerifyingPayload,
+  StageAdvancePayload,
   StateSnapshotPayload,
 } from './schemas.js';
 
@@ -43,6 +45,8 @@ export const EV = {
   ROUND_PAUSE: 'round:pause',
   ROUND_RESUME: 'round:resume',
   ROUND_SKIP: 'round:skip',
+  STAGE_ADVANCE: 'stage:advance',
+  GAME_RESET: 'game:reset',
   REVIEW_LIST: 'review:list',
   REVIEW_ANSWERS: 'review:answers',
   REVIEW_APPROVE: 'review:approve',
@@ -91,12 +95,20 @@ export interface AdminServerToClientEvents {
 }
 
 export interface AdminClientToServerEvents {
-  'round:start': (ack: (res: AdminAck) => void) => void;
+  'round:start': (
+    payloadOrAck: RoundStartPayload | ((res: AdminAck) => void),
+    ack?: (res: AdminAck) => void
+  ) => void;
   'round:lock': (ack: (res: AdminAck) => void) => void;
   'round:forceContinue': (ack: (res: AdminAck) => void) => void;
   'round:pause': (ack: (res: AdminAck) => void) => void;
   'round:resume': (ack: (res: AdminAck) => void) => void;
   'round:skip': (ack: (res: AdminAck) => void) => void;
+  'stage:advance': (
+    payload: StageAdvancePayload,
+    ack: (res: AdminDataAck<StageAdvanceResult>) => void
+  ) => void;
+  'game:reset': (ack: (res: AdminAck) => void) => void;
   'review:list': (
     payload: ReviewListPayload,
     ack: (res: AdminDataAck<PendingGroup[]>) => void

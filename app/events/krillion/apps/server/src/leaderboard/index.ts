@@ -12,6 +12,13 @@ export function createLeaderboard({ redis, gameId }: { redis: RedisLike; gameId:
       if (args.length > 0) await redis.zadd(key, ...args);
     },
 
+    // Replaces the entire leaderboard (used when advancing to Round 2 or resetting).
+    async replaceTotals(totals: Record<string, number>): Promise<void> {
+      await redis.del(key);
+      const args = Object.entries(totals).flatMap(([playerId, total]) => [total, playerId]);
+      if (args.length > 0) await redis.zadd(key, ...args);
+    },
+
     async getScore(playerId: string): Promise<number> {
       return Number((await redis.zscore(key, playerId)) ?? 0);
     },

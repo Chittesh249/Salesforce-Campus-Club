@@ -147,6 +147,8 @@ export const StateSnapshotSchema = z.object({
   myAnswer: z.string().nullable(),
   myTotalScore: z.number().int().nonnegative(),
   reveal: RevealPayloadSchema.nullable(),
+  stage: z.union([z.literal(1), z.literal(2)]).optional(),
+  spectator: z.boolean().optional(),
 });
 export type StateSnapshotPayload = z.infer<typeof StateSnapshotSchema>;
 
@@ -225,6 +227,24 @@ export const ReviewRejectSchema = z.object({
 });
 export type ReviewRejectPayload = z.infer<typeof ReviewRejectSchema>;
 
+export const RoundStartSchema = z
+  .object({
+    stage1Count: z.number().int().positive().optional(),
+  })
+  .optional();
+export type RoundStartPayload = z.infer<typeof RoundStartSchema>;
+
+export const StageAdvanceSchema = z.object({
+  topN: z.number().int().positive(),
+});
+export type StageAdvancePayload = z.infer<typeof StageAdvanceSchema>;
+
+export const StageAdvanceResultSchema = z.object({
+  qualifiedCount: z.number().int().positive(),
+  cutoffScore: z.number().int().nonnegative(),
+});
+export type StageAdvanceResultPayload = z.infer<typeof StageAdvanceResultSchema>;
+
 export const AdminStateSchema = z.object({
   state: RoundStateSchema,
   serverNow: z.number(),
@@ -234,6 +254,9 @@ export const AdminStateSchema = z.object({
   paused: z.boolean(),
   remainingMs: z.number().nonnegative().nullable(),
   question: QuestionSchema.nullable(),
+  stage: z.union([z.literal(1), z.literal(2)]).optional(),
+  stage1Count: z.number().int().positive().nullable().optional(),
+  qualifiedCount: z.number().int().nonnegative().nullable().optional(),
 });
 export type AdminStatePayload = z.infer<typeof AdminStateSchema>;
 
@@ -267,3 +290,4 @@ export const createAdminDataAckSchema = <T extends z.ZodTypeAny>(dataSchema: T) 
 
 export const ReviewListAckSchema = createAdminDataAckSchema(z.array(PendingGroupSchema));
 export const ReviewAnswersAckSchema = createAdminDataAckSchema(z.array(AnswerOptionSchema));
+export const StageAdvanceAckSchema = createAdminDataAckSchema(StageAdvanceResultSchema);

@@ -105,6 +105,16 @@ describe('HTTP', () => {
     expect(await res.json()).toEqual({ ok: true, redis: false, db: false });
   });
 
+  it('uses repo.ping() when available and treats false as down', async () => {
+    const redis = createFakeRedis();
+    const ping = vi.fn(async () => false);
+    const repo = Object.assign(createInMemoryRepo(), { ping });
+    const { base } = await boot({ redis, repo });
+    const res = await fetch(`${base}/api/health`);
+    expect(ping).toHaveBeenCalledTimes(1);
+    expect(await res.json()).toEqual({ ok: true, redis: true, db: false });
+  });
+
   it('answers unknown routes with {error}', async () => {
     const { base } = await boot();
     const res = await fetch(`${base}/api/nope`);

@@ -737,6 +737,10 @@ export function createRepoFromPool(pool: DbPool): KrillionRepo {
       };
     },
 
+    async resetRounds(gameId: string): Promise<void> {
+      await pool.query("DELETE FROM rounds WHERE game_id = $1", [gameId]);
+    },
+
     async ping(): Promise<boolean> {
       return checkDbHealth(pool);
     },
@@ -1181,6 +1185,30 @@ export function createInMemoryRepo(rawContent: GameContent): KrillionRepo {
       return last
         ? { snapshot: structuredClone(last.snapshot), createdAt: last.createdAt }
         : null;
+    },
+
+    async resetRounds(gameId: string): Promise<void> {
+      const removedRoundIds = new Set<string>();
+      for (const [id, r] of rounds.entries()) {
+        if (r.gameId === gameId) {
+          removedRoundIds.add(id);
+          rounds.delete(id);
+          roundIdsByKey.delete(`${r.gameId}:${r.questionId}`);
+          roundScores.delete(id);
+        }
+      }
+      for (const [key, sub] of submissionsByRoundPlayer.entries()) {
+        if (removedRoundIds.has(sub.roundId)) {
+          submissionsByRoundPlayer.delete(key);
+        }
+      }
+      for (const [subId, sub] of submissionsById.entries()) {
+        if (removedRoundIds.has(sub.roundId)) {
+          submissionsById.delete(subId);
+          verdictsBySubmissionId.delete(subId);
+          verificationJobs.delete(subId);
+        }
+      }
     },
 
     async ping(): Promise<boolean> {

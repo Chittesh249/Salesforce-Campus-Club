@@ -5,8 +5,7 @@ import ControlPanel from "./ControlPanel";
 import LoginScreen from "./LoginScreen";
 import { createHostClient, type HostClient } from "./hostClient";
 import { createLiveHostSocket } from "./liveHostSocket";
-import { createMockHostSocket, type MockHostSocket } from "./mockHostSocket";
-import { getToken, isMockMode, logOut, serverUrl, subscribeToSession } from "./session";
+import { getToken, logOut, serverUrl, subscribeToSession } from "./session";
 import styles from "./host.module.css";
 
 export default function HostApp() {
@@ -29,18 +28,18 @@ export default function HostApp() {
 }
 
 function HostSession({ token, onEnd }: { token: string; onEnd: (reason: "expired" | "logout") => void }) {
-  const [session, setSession] = useState<{ client: HostClient; practice?: MockHostSocket } | null>(null);
+  const [client, setClient] = useState<HostClient | null>(null);
 
   useEffect(() => {
-    const practice = isMockMode ? createMockHostSocket() : undefined;
-    const client = createHostClient(practice ?? createLiveHostSocket(serverUrl ?? "", token));
-    const start = setTimeout(() => setSession({ client, practice }), 0);
+    if (!serverUrl) return;
+    const nextClient = createHostClient(createLiveHostSocket(serverUrl, token));
+    const start = setTimeout(() => setClient(nextClient), 0);
     return () => {
       clearTimeout(start);
-      client.close();
+      nextClient.close();
     };
   }, [token]);
 
-  if (!session) return <main className={styles.page} />;
-  return <ControlPanel client={session.client} practice={session.practice} onEnd={onEnd} />;
+  if (!client) return <main className={styles.page} />;
+  return <ControlPanel client={client} onEnd={onEnd} />;
 }

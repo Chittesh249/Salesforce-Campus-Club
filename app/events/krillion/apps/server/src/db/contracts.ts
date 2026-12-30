@@ -65,6 +65,7 @@ export interface KrillionRepo extends IRepo {
   getLatestRoundState(
     gameId: string
   ): Promise<{ snapshot: unknown; createdAt: number } | null>;
+  resetRounds(gameId: string): Promise<void>;
   ping(): Promise<boolean>;
   close(): Promise<void>;
 }

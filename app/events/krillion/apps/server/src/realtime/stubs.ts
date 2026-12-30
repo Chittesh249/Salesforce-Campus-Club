@@ -89,7 +89,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): ServerEnv {
     JOIN_CODE: z.string().min(1).default('KRILLION26'),
     HOST_TOKEN_TTL: z.string().min(1).default('30m'),
     MAX_PLAYERS: z.coerce.number().int().positive().default(500),
-    CORS_ORIGIN: z.string().min(1).default('http://localhost:5173'),
+    CORS_ORIGIN: z.string().min(1).default('http://localhost:3000'),
     GAME_ID: z.string().min(1).default('main'),
   });
   const env = EnvSchema.parse(source);

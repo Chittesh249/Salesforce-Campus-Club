@@ -36,6 +36,8 @@ export interface PlayerGameState {
   previousRanks: Record<string, number>;
   questionDurationMs: number | null;
   depthReported: boolean;
+  stage: 1 | 2;
+  spectator: boolean;
 }
 
 export const INITIAL_GAME_STATE: PlayerGameState = {
@@ -62,6 +64,8 @@ export const INITIAL_GAME_STATE: PlayerGameState = {
   previousRanks: {},
   questionDurationMs: null,
   depthReported: false,
+  stage: 1,
+  spectator: false,
 };
 
 export type GameAction =
@@ -139,13 +143,16 @@ export function gameReducer(
         leaderboardTop: nextTop,
         leaderboardMe: nextMe,
         previousRanks: recordRankMap(state.leaderboardTop, state.leaderboardMe),
-        questionDurationMs: p.question
-           ? Math.max(0, p.question.endsAt - p.serverNow)
-           : null,
+        questionDurationMs:
+          p.question && p.question.endsAt !== null
+            ? Math.max(0, p.question.endsAt - p.serverNow)
+            : null,
 
         depthReported:
            typeof p.myDepth === "number" ||
            typeof p.reveal?.depth === "number",
+        stage: p.stage ?? state.stage,
+        spectator: p.spectator ?? state.spectator,
       };
     }
 

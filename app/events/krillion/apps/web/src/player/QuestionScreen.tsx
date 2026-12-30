@@ -28,6 +28,7 @@ interface QuestionScreenProps {
   submitted?: boolean;
   submitting?: boolean;
   paused?: boolean;
+  spectator?: boolean;
   savedAnswer?: string | null;
   submitError?: AnswerRejectReason | null;
   connectionStatus?: ConnectionStatus;
@@ -54,6 +55,7 @@ export default function QuestionScreen({
   submitted = false,
   submitting = false,
   paused = false,
+  spectator = false,
   savedAnswer = null,
   submitError = null,
   connectionStatus = "connected",
@@ -63,7 +65,7 @@ export default function QuestionScreen({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const timeExpired = remainingSeconds <= 0;
-  const locked = submitted || submitting || paused || timeExpired;
+  const locked = spectator || submitted || submitting || paused || timeExpired;
   const urgent = remainingSeconds > 0 && remainingSeconds <= 5 && !submitted;
   const litCells =
     maxSeconds > 0
@@ -82,15 +84,17 @@ export default function QuestionScreen({
     onSubmit(cleaned);
   }
 
-  const buttonLabel = submitted
-    ? "Answer locked in"
-    : submitting
-      ? "Sending…"
-      : paused
-        ? "Paused by the host"
-        : timeExpired
-          ? "Time’s up"
-          : "Submit answer";
+  const buttonLabel = spectator
+    ? "Spectating Round 2"
+    : submitted
+      ? "Answer locked in"
+      : submitting
+        ? "Sending…"
+        : paused
+          ? "Paused by the host"
+          : timeExpired
+            ? "Time’s up"
+            : "Submit answer";
 
   return (
     <OceanStage depth={depth} mood="active">
@@ -167,13 +171,15 @@ export default function QuestionScreen({
               className={`${styles.note} ${submitError ? styles.noteError : ""}`}
               role={submitError ? "alert" : "status"}
             >
-              {submitError
-                ? REJECT_MESSAGES[submitError]
-                : submitted
-                  ? "Holding here until everyone has answered."
-                  : timeExpired && !paused
-                    ? "Waiting for the server to close the question."
-                    : "Think of something nobody else will say."}
+              {spectator
+                ? "You didn’t make the Top N cutoff — watching Round 2 live."
+                : submitError
+                  ? REJECT_MESSAGES[submitError]
+                  : submitted
+                    ? "Holding here until everyone has answered."
+                    : timeExpired && !paused
+                      ? "Waiting for the server to close the question."
+                      : "Think of something nobody else will say."}
             </p>
           </form>
         </section>

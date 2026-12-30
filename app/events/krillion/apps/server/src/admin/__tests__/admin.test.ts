@@ -7,7 +7,15 @@ import { registerAdmin } from '../index.js';
 const group = (normalized: string): PendingGroup => ({ normalized, rawExamples: [normalized], playerCount: 1, suggestedCanonical: null, confidence: 0 });
 
 function setup() {
-  let current = { state: 'LOBBY' as RoundState, questionIndex: 0, endsAt: null as number | null, paused: false };
+  let current: {
+    state: RoundState;
+    questionIndex: number;
+    endsAt: number | null;
+    paused: boolean;
+    stage?: 1 | 2;
+    stage1Count?: number | null;
+    qualifiedCount?: number | null;
+  } = { state: 'LOBBY', questionIndex: 0, endsAt: null, paused: false };
   let pending = [group('dragonfruit')];
   const stateListeners: ((s: RoundState) => void)[] = [];
   const pendingListeners: ((q: string, n: number) => void)[] = [];
@@ -21,6 +29,8 @@ function setup() {
     pause: vi.fn(async () => undefined),
     resume: vi.fn(async () => undefined),
     skipQuestion: vi.fn(async () => undefined),
+    advanceToStage2: vi.fn(async () => ({ qualifiedCount: 2, cutoffScore: 500 })),
+    resetGame: vi.fn(async () => undefined),
     onStateChange: (cb: (s: RoundState) => void) => void stateListeners.push(cb),
   } satisfies IRoundManager;
   const resolve = async (_q: string, normalized: string) => {
@@ -282,5 +292,37 @@ describe('updates to the host', () => {
     await vi.waitFor(() => expect(t.logger.error).toHaveBeenCalledTimes(1));
     const retry = t.connect();
     await vi.waitFor(() => expect(retry.sent).toHaveLength(1));
+  });
+});
+
+describe('2-round advancement and game reset', () => {
+  it('passes stage1Count on round:start and rejects invalid counts', async () => {
+    const { send } = t.connect();
+    expect(await send('round:start', { stage1Count: 1 })).toEqual({ ok: true });
+    expect(t.roundManager.startQuestion).toHaveBeenLastCalledWith({ stage1Count: 1 });
+    expect((await send('round:start', { stage1Count: 0 })).ok).toBe(false);
+  });
+
+  it('advances to Round 2 only from Round 1 FINISHED when questions remain', async () => {
+    const { send } = t.connect();
+    t.set({ state: 'REVEAL', stage: 1, stage1Count: 1 });
+    expect((await send('stage:advance', { topN: 2 })).ok).toBe(false);
+
+    t.set({ state: 'FINISHED', stage: 1, stage1Count: 2 });
+    expect((await send('stage:advance', { topN: 2 })).ok).toBe(false);
+
+    t.set({ state: 'FINISHED', stage: 1, stage1Count: 1 });
+    expect(await send('stage:advance', { topN: 2 })).toEqual({ ok: true, data: { qualifiedCount: 2, cutoffScore: 500 } });
+    expect(t.roundManager.advanceToStage2).toHaveBeenCalledWith(2);
+    expect((await send('stage:advance', { topN: 0 })).ok).toBe(false);
+  });
+
+  it('resets the game only when FINISHED', async () => {
+    const { send } = t.connect();
+    t.set({ state: 'LOBBY' });
+    expect((await send('game:reset')).ok).toBe(false);
+    t.set({ state: 'FINISHED' });
+    expect(await send('game:reset')).toEqual({ ok: true });
+    expect(t.roundManager.resetGame).toHaveBeenCalledTimes(1);
   });
 });
