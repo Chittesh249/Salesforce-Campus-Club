@@ -31,6 +31,7 @@ export interface ServerOptions {
   repo?: IRepo;
   verification?: IVerification;
   registerAdmin?: ReturnType<typeof createStubRegisterAdmin>;
+  revealDurationMs?: number | undefined;
 }
 
 export interface GameServer {
@@ -97,7 +98,16 @@ export function createServer(options: ServerOptions): GameServer {
   io.of('/admin').use(guard('host'));
 
   const leaderboard = createLeaderboard({ redis, gameId: env.GAME_ID });
-  const roundManager = createRoundManager({ io, redis, repo, verification, leaderboard, gameId: env.GAME_ID, log });
+  const roundManager = createRoundManager({
+    io,
+    redis,
+    repo,
+    verification,
+    leaderboard,
+    gameId: env.GAME_ID,
+    revealDurationMs: options.revealDurationMs,
+    log,
+  });
   const stopHandlers = registerSocketHandlers({ io, roundManager, redis, log });
   registerAdmin({ io, roundManager, verification, redis, repo });
 

@@ -38,6 +38,7 @@ export interface RoundManagerDeps {
   verification: IVerification;
   leaderboard: Leaderboard;
   gameId: string;
+  revealDurationMs?: number | undefined;
   log?: (msg: string, err?: unknown) => void;
 }
 
@@ -89,6 +90,7 @@ function parseState(h: Record<string, string>): PersistedState {
 
 export function createRoundManager(deps: RoundManagerDeps): RoundManager {
   const { io, redis, repo, verification, leaderboard, gameId } = deps;
+  const revealDurationMs = deps.revealDurationMs ?? 0;
   const log = deps.log ?? ((msg: string, err?: unknown) => console.error(msg, err));
 
   let s: PersistedState = {
@@ -110,6 +112,7 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
   let lockTimer: NodeJS.Timeout | undefined;
   let retryTimer: NodeJS.Timeout | undefined;
   let lbTimer: NodeJS.Timeout | undefined;
+  let revealTimer: NodeJS.Timeout | undefined;
   let lbLastAt = 0;
   let saving: Promise<void> = Promise.resolve();
   let disposed = false;
@@ -333,6 +336,21 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
     await commit({ state: 'REVEAL' });
     for (const p of players()) io.to(p.socketId).emit('round:reveal', revealFor(p.playerId, r, totals[p.playerId] ?? 0));
     await safe(broadcastLeaderboard(), 'leaderboard broadcast failed');
+    scheduleRevealAdvance();
+  }
+
+  function scheduleRevealAdvance() {
+    clearTimeout(revealTimer);
+    if (revealDurationMs <= 0 || disposed) return;
+    const expectedIndex = s.questionIndex;
+    const expectedStage = s.stage;
+    revealTimer = setTimeout(() => {
+      if (disposed) return;
+      void safe(
+        openNextQuestion(undefined, { state: 'REVEAL', questionIndex: expectedIndex, stage: expectedStage }),
+        'auto-advance failed',
+      );
+    }, revealDurationMs);
   }
 
   async function broadcastLeaderboard(): Promise<void> {
@@ -447,6 +465,40 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
     void advance(s.questionIndex);
   });
 
+  const openNextQuestion = (
+    opts?: { stage1Count?: number },
+    onlyIf?: { state: RoundState; questionIndex: number; stage: 1 | 2 },
+  ) =>
+    serial(async () => {
+      if (onlyIf && (s.state !== onlyIf.state || s.questionIndex !== onlyIf.questionIndex || s.stage !== onlyIf.stage)) {
+        return;
+      }
+      clearTimeout(revealTimer);
+      assertState('start a question', ['LOBBY', 'REVEAL']);
+      let stage1Count = s.stage1Count;
+      if (s.state === 'LOBBY' && s.stage === 1 && opts?.stage1Count !== undefined) {
+        stage1Count = Math.min(Math.max(1, opts.stage1Count), Math.max(1, questions.length));
+      }
+      const endIndex = s.stage === 1 && stage1Count !== null ? Math.min(stage1Count, questions.length) : questions.length;
+      const next = s.state === 'LOBBY' ? s.stageStartIndex : s.questionIndex + 1;
+      const q = next < endIndex ? questions[next] : undefined;
+      if (!q) {
+        await commit({ state: 'FINISHED', endsAt: null, paused: false, remainingMs: null, stage1Count });
+        const top = await leaderboard.top(10);
+        await Promise.all(
+          players().map(async (p) => io.to(p.socketId).emit('game:finished', { top, me: await leaderboard.entry(p.playerId) })),
+        );
+        return;
+      }
+      await loadBank(q);
+      const now = Date.now();
+      const endsAt = now + q.durationS * 1000;
+      await ensureRoundRow(q, 'QUESTION_OPEN', now, endsAt);
+      await commit({ state: 'QUESTION_OPEN', questionIndex: next, endsAt, paused: false, remainingMs: null, stage1Count });
+      scheduleLock();
+      io.emit('question:open', { questionId: q.id, text: q.text, maxPoints: q.maxPoints, endsAt, serverNow: now, index: next, total: questions.length });
+    });
+
   return {
     async getState() {
       await load();
@@ -461,32 +513,7 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
       };
     },
 
-    startQuestion: (opts) =>
-      serial(async () => {
-        assertState('start a question', ['LOBBY', 'REVEAL']);
-        let stage1Count = s.stage1Count;
-        if (s.state === 'LOBBY' && s.stage === 1 && opts?.stage1Count !== undefined) {
-          stage1Count = Math.min(Math.max(1, opts.stage1Count), Math.max(1, questions.length));
-        }
-        const endIndex = s.stage === 1 && stage1Count !== null ? Math.min(stage1Count, questions.length) : questions.length;
-        const next = s.state === 'LOBBY' ? s.stageStartIndex : s.questionIndex + 1;
-        const q = next < endIndex ? questions[next] : undefined;
-        if (!q) {
-          await commit({ state: 'FINISHED', endsAt: null, paused: false, remainingMs: null, stage1Count });
-          const top = await leaderboard.top(10);
-          await Promise.all(
-            players().map(async (p) => io.to(p.socketId).emit('game:finished', { top, me: await leaderboard.entry(p.playerId) })),
-          );
-          return;
-        }
-        await loadBank(q);
-        const now = Date.now();
-        const endsAt = now + q.durationS * 1000;
-        await ensureRoundRow(q, 'QUESTION_OPEN', now, endsAt);
-        await commit({ state: 'QUESTION_OPEN', questionIndex: next, endsAt, paused: false, remainingMs: null, stage1Count });
-        scheduleLock();
-        io.emit('question:open', { questionId: q.id, text: q.text, maxPoints: q.maxPoints, endsAt, serverNow: now, index: next, total: questions.length });
-      }),
+    startQuestion: (opts) => openNextQuestion(opts),
 
     advanceToStage2: (topN: number): Promise<StageAdvanceResult> =>
       serial(async () => {
@@ -508,6 +535,7 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
         clearTimeout(lockTimer);
         clearTimeout(retryTimer);
         clearTimeout(lbTimer);
+        clearTimeout(revealTimer);
         result = null;
 
         await leaderboard.replaceTotals(resetTotals);
@@ -536,6 +564,7 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
         clearTimeout(lockTimer);
         clearTimeout(retryTimer);
         clearTimeout(lbTimer);
+        clearTimeout(revealTimer);
         result = null;
 
         const resetRounds = (repo as RoundRepo).resetRounds;
@@ -610,6 +639,7 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
         const q = current()!;
         await commit({ state: 'REVEAL', paused: false, remainingMs: null, skipped: [...s.skipped, q.id] });
         await safe(broadcastSnapshots(), 'snapshot broadcast failed');
+        scheduleRevealAdvance();
       }),
 
     onStateChange(cb) {
@@ -632,6 +662,7 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
           if (s.state === 'LOCKED') await enterVerifying(q);
         });
       } else if (s.state === 'VERIFYING' || s.state === 'REVIEW' || s.state === 'SCORING') void advance(s.questionIndex);
+      else if (s.state === 'REVEAL') scheduleRevealAdvance();
     },
 
     async submit(playerId, payload) {
@@ -673,6 +704,7 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
       clearTimeout(lockTimer);
       clearTimeout(retryTimer);
       clearTimeout(lbTimer);
+      clearTimeout(revealTimer);
     },
   };
 }
