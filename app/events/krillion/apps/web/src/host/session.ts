@@ -1,11 +1,9 @@
 import { getServerUrl } from "../lib/api";
 
 const KEY = "krillion_host_token_v1";
-const MOCK_TOKEN = "mock-host";
 const LOGIN_TIMEOUT_MS = 10_000;
 const listeners = new Set<() => void>();
 
-export const isMockMode = process.env.NEXT_PUBLIC_GAME_MOCK === "1";
 export const serverUrl = getServerUrl();
 
 export function subscribeToSession(listener: () => void) {
@@ -14,10 +12,9 @@ export function subscribeToSession(listener: () => void) {
 }
 
 export function getToken(): string | null {
+  if (!serverUrl) return null;
   try {
-    const token = window.sessionStorage.getItem(KEY);
-    // A practice token must never open the live panel, or the other way round.
-    return token && (token === MOCK_TOKEN) === isMockMode ? token : null;
+    return window.sessionStorage.getItem(KEY) || null;
   } catch {
     return null;
   }
@@ -37,10 +34,7 @@ export const logOut = () => setToken(null);
 
 /** Returns what went wrong, or null after a login. */
 export async function logIn(secret: string): Promise<string | null> {
-  if (isMockMode) {
-    setToken(MOCK_TOKEN);
-    return null;
-  }
+  if (!serverUrl) return "This page is not connected to a game server";
   try {
     const response = await fetch(`${serverUrl}/api/host/login`, {
       method: "POST",

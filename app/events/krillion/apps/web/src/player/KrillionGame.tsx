@@ -295,6 +295,7 @@ export default function KrillionGame() {
             submitted={state.answered}
             submitting={state.submitting}
             paused={state.paused}
+            spectator={state.spectator}
             savedAnswer={state.myAnswer}
             submitError={state.submitError}
             connectionStatus={state.connectionStatus}

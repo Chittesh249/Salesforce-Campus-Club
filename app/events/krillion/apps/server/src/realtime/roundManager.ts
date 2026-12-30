@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   AnswerSubmitSchema,
   K,
@@ -11,12 +12,16 @@ import {
   type Question,
   type RevealPayload,
   type RoundState,
+  type StageAdvanceResult,
   type StateSnapshotPayload,
   type StoredSubmission,
 } from '@krillion/shared';
+import type { KrillionRepo } from '../db/contracts.js';
 import type { Leaderboard } from '../leaderboard/index.js';
 import { buildDistribution, rankTotals, scoreQuestion, type ScoredQuestion } from './scoring.js';
 import { deriveSubmissionId, type AdminIO, type GameIO, type RedisLike } from './stubs.js';
+
+type RoundRepo = IRepo & Partial<Pick<KrillionRepo, 'ensureRound' | 'resetRounds'>>;
 
 export interface RoundManager extends IRoundManager {
   recover(): Promise<void>;
@@ -36,7 +41,7 @@ export interface RoundManagerDeps {
   log?: (msg: string, err?: unknown) => void;
 }
 
-// Mirrors the game:{g}:state hash. `skipped` (question ids) is an extra field so skipped questions stay unscored after a restart.
+// Mirrors the game:{g}:state hash. Extra fields track skipped questions, 2-stage advancement, and game resets across restarts.
 interface PersistedState {
   state: RoundState;
   questionIndex: number;
@@ -44,6 +49,11 @@ interface PersistedState {
   paused: boolean;
   remainingMs: number | null;
   skipped: string[];
+  stage: 1 | 2;
+  stage1Count: number | null;
+  stageStartIndex: number;
+  qualifiedIds: string[] | null;
+  runId: string;
 }
 
 interface RoundResult {
@@ -69,6 +79,11 @@ function parseState(h: Record<string, string>): PersistedState {
     paused: h.paused === '1',
     remainingMs: num(h.remainingMs),
     skipped: h.skipped ? (JSON.parse(h.skipped) as string[]) : [],
+    stage: h.stage === '2' ? 2 : 1,
+    stage1Count: num(h.stage1Count),
+    stageStartIndex: Number(h.stageStartIndex ?? 0),
+    qualifiedIds: h.qualifiedIds ? (JSON.parse(h.qualifiedIds) as string[]) : null,
+    runId: h.runId ?? '',
   };
 }
 
@@ -76,7 +91,19 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
   const { io, redis, repo, verification, leaderboard, gameId } = deps;
   const log = deps.log ?? ((msg: string, err?: unknown) => console.error(msg, err));
 
-  let s: PersistedState = { state: 'LOBBY', questionIndex: 0, endsAt: null, paused: false, remainingMs: null, skipped: [] };
+  let s: PersistedState = {
+    state: 'LOBBY',
+    questionIndex: 0,
+    endsAt: null,
+    paused: false,
+    remainingMs: null,
+    skipped: [],
+    stage: 1,
+    stage1Count: null,
+    stageStartIndex: 0,
+    qualifiedIds: null,
+    runId: '',
+  };
   let questions: Question[] = [];
   let loaded: Promise<void> | null = null;
   let chain: Promise<unknown> = Promise.resolve();
@@ -133,6 +160,9 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
     return out;
   };
 
+  const roundIdFor = (questionId: string) => deriveRoundId(s.runId ? `${gameId}:${s.runId}` : gameId, questionId);
+  const isSpectator = (playerId: string) => s.stage === 2 && s.qualifiedIds !== null && !s.qualifiedIds.includes(playerId);
+
   // In-memory state changes synchronously, before any await, so submit() sees it immediately.
   async function commit(patch: Partial<PersistedState>) {
     s = { ...s, ...patch };
@@ -145,9 +175,14 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
       'paused', s.paused ? 1 : 0,
       'remainingMs', s.remainingMs ?? '',
       'skipped', JSON.stringify(s.skipped),
+      'stage', s.stage,
+      'stage1Count', s.stage1Count ?? '',
+      'stageStartIndex', s.stageStartIndex,
+      'qualifiedIds', s.qualifiedIds ? JSON.stringify(s.qualifiedIds) : '',
+      'runId', s.runId,
     );
     // Non-blocking, but chained so the durable snapshots are written in transition order.
-    const snapshot = { ...s, questionId: q?.id ?? null, roundId: q ? deriveRoundId(gameId, q.id) : null, savedAt: Date.now() };
+    const snapshot = { ...s, questionId: q?.id ?? null, roundId: q ? roundIdFor(q.id) : null, savedAt: Date.now() };
     saving = saving.then(() => safe(repo.saveRoundState(gameId, snapshot), 'saveRoundState failed'));
     for (const cb of listeners) {
       try {
@@ -218,7 +253,7 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
 
   // Recovery sweep: an accepted submission whose enqueue failed has no verdict yet. Jobs are idempotent.
   async function requeueMissing(q: Question) {
-    const roundId = deriveRoundId(gameId, q.id);
+    const roundId = roundIdFor(q.id);
     const [subs, verdicts] = await Promise.all([repo.getSubmissions(q.id), repo.getVerdicts(q.id)]);
     const done = new Set(verdicts.map((v) => v.submissionId));
     for (const x of subs) {
@@ -228,7 +263,7 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
   }
 
   async function buildResult(q: Question): Promise<RoundResult> {
-    const scored = await scoreQuestion(repo, q, deriveRoundId(gameId, q.id));
+    const scored = await scoreQuestion(repo, q, roundIdFor(q.id));
     let canonicalById = await redis.hgetall(K.answerMeta(q.id));
     if (Object.keys(scored.countByAnswer).some((id) => !(id in canonicalById))) {
       canonicalById = { ...Object.fromEntries((await repo.getAnswers(q.id)).map((a) => [a.id, a.canonical])), ...canonicalById };
@@ -236,21 +271,30 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
     return { questionId: q.id, scored, canonicalById, distribution: buildDistribution(scored.countByAnswer, canonicalById) };
   }
 
-  // Sum of points over the first `count` questions, skipped ones excluded, from durable data only.
-  async function durableTotals(count: number): Promise<Record<string, number>> {
+  // Sum of points over the current stage's questions before `count`, skipped ones excluded, from durable data only.
+  async function durableTotals(count: number, opts?: { allPlayers?: boolean; fromIndex?: number }): Promise<Record<string, number>> {
     const totals: Record<string, number> = {};
-    for (const id of Object.keys(await redis.hgetall(K.players(gameId)))) totals[id] = 0;
-    for (const q of questions.slice(0, count)) {
+    const playerIds =
+      !opts?.allPlayers && s.stage === 2 && s.qualifiedIds !== null
+        ? s.qualifiedIds
+        : Object.keys(await redis.hgetall(K.players(gameId)));
+    for (const id of playerIds) totals[id] = 0;
+    const start = opts?.fromIndex ?? s.stageStartIndex;
+    for (const q of questions.slice(start, count)) {
       if (s.skipped.includes(q.id)) continue;
-      const { pointsByPlayer } = await scoreQuestion(repo, q, deriveRoundId(gameId, q.id));
-      for (const [id, p] of Object.entries(pointsByPlayer)) totals[id] = (totals[id] ?? 0) + p;
+      const { pointsByPlayer } = await scoreQuestion(repo, q, roundIdFor(q.id));
+      for (const [id, p] of Object.entries(pointsByPlayer)) {
+        if (id in totals || opts?.allPlayers || s.stage === 1 || s.qualifiedIds === null) {
+          totals[id] = (totals[id] ?? 0) + p;
+        }
+      }
     }
     return totals;
   }
 
-  // Absolute and idempotent: totals are recomputed from durable data of every scored (non-skipped) question.
+  // Absolute and idempotent: totals are recomputed from durable data of every scored (non-skipped) question in this stage.
   async function scoreAndPersist(q: Question): Promise<{ r: RoundResult; totals: Record<string, number> }> {
-    const roundId = deriveRoundId(gameId, q.id);
+    const roundId = roundIdFor(q.id);
     const r = await buildResult(q);
     const totals = await durableTotals(s.questionIndex);
     for (const [id, p] of Object.entries(r.scored.pointsByPlayer)) totals[id] = (totals[id] ?? 0) + p;
@@ -314,6 +358,13 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
     await Promise.all(players().map(async (p) => io.to(p.socketId).emit('state:snapshot', await getSnapshot(p.playerId))));
   }
 
+  const ensureRoundRow = async (q: Question, state: RoundState, startedAt: number | null, endsAt: number | null) => {
+    const ensure = (repo as RoundRepo).ensureRound;
+    if (ensure) {
+      await ensure.call(repo, { id: roundIdFor(q.id), gameId, questionId: q.id, state, startedAt, endsAt });
+    }
+  };
+
   async function loadBank(q: Question) {
     const answers = await repo.getAnswers(q.id);
     const bank = answers.flatMap((a) => a.aliases.flatMap((alias) => [alias, a.id]));
@@ -324,7 +375,7 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
 
   // After a restart the Redis hot answers may be missing; refill them from PostgreSQL.
   async function hydrateAnswers(q: Question) {
-    const roundId = deriveRoundId(gameId, q.id);
+    const roundId = roundIdFor(q.id);
     const subs = await repo.getSubmissions(q.id);
     await Promise.all(
       subs
@@ -370,11 +421,13 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
       myAnswer: stored?.raw ?? null,
       myTotalScore,
       reveal: revealPayload,
+      stage: s.stage,
+      spectator: isSpectator(playerId),
     };
   }
 
   async function accept(q: Question, playerId: string, raw: string, normalized: string, submittedAt: number): Promise<AnswerAckPayload> {
-    const roundId = deriveRoundId(gameId, q.id);
+    const roundId = roundIdFor(q.id);
     const created = await repo.createSubmission({ roundId, questionId: q.id, playerId, raw, normalized, submittedAt });
     if (created === 'duplicate') return { questionId: q.id, accepted: false, reason: 'duplicate' };
     // The durable insert succeeded, so the answer is accepted even if the steps below fail.
@@ -397,16 +450,29 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
   return {
     async getState() {
       await load();
-      return { state: s.state, questionIndex: s.questionIndex, endsAt: s.endsAt, paused: s.paused };
+      return {
+        state: s.state,
+        questionIndex: s.questionIndex,
+        endsAt: s.endsAt,
+        paused: s.paused,
+        stage: s.stage,
+        stage1Count: s.stage1Count,
+        qualifiedCount: s.qualifiedIds?.length ?? null,
+      };
     },
 
-    startQuestion: () =>
+    startQuestion: (opts) =>
       serial(async () => {
         assertState('start a question', ['LOBBY', 'REVEAL']);
-        const next = s.state === 'LOBBY' ? 0 : s.questionIndex + 1;
-        const q = questions[next];
+        let stage1Count = s.stage1Count;
+        if (s.state === 'LOBBY' && s.stage === 1 && opts?.stage1Count !== undefined) {
+          stage1Count = Math.min(Math.max(1, opts.stage1Count), Math.max(1, questions.length));
+        }
+        const endIndex = s.stage === 1 && stage1Count !== null ? Math.min(stage1Count, questions.length) : questions.length;
+        const next = s.state === 'LOBBY' ? s.stageStartIndex : s.questionIndex + 1;
+        const q = next < endIndex ? questions[next] : undefined;
         if (!q) {
-          await commit({ state: 'FINISHED', endsAt: null, paused: false, remainingMs: null });
+          await commit({ state: 'FINISHED', endsAt: null, paused: false, remainingMs: null, stage1Count });
           const top = await leaderboard.top(10);
           await Promise.all(
             players().map(async (p) => io.to(p.socketId).emit('game:finished', { top, me: await leaderboard.entry(p.playerId) })),
@@ -416,9 +482,89 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
         await loadBank(q);
         const now = Date.now();
         const endsAt = now + q.durationS * 1000;
-        await commit({ state: 'QUESTION_OPEN', questionIndex: next, endsAt, paused: false, remainingMs: null });
+        await ensureRoundRow(q, 'QUESTION_OPEN', now, endsAt);
+        await commit({ state: 'QUESTION_OPEN', questionIndex: next, endsAt, paused: false, remainingMs: null, stage1Count });
         scheduleLock();
         io.emit('question:open', { questionId: q.id, text: q.text, maxPoints: q.maxPoints, endsAt, serverNow: now, index: next, total: questions.length });
+      }),
+
+    advanceToStage2: (topN: number): Promise<StageAdvanceResult> =>
+      serial(async () => {
+        assertState('advance to Round 2', ['FINISHED']);
+        if (s.stage !== 1) throw new Error('Already in Round 2');
+        const startIndex = s.stage1Count ?? questions.length;
+        if (startIndex >= questions.length) throw new Error('There are no questions left for Round 2');
+        if (!Number.isInteger(topN) || topN < 1) throw new Error('Top N must be at least 1');
+
+        const totals = await durableTotals(startIndex, { allPlayers: true, fromIndex: 0 });
+        const ranked = rankTotals(totals);
+        if (ranked.length === 0) throw new Error('No players to advance to Round 2');
+
+        const cutoffScore = ranked[Math.min(topN, ranked.length) - 1]!.score;
+        // Include everyone tied at the Nth cutoff score.
+        const qualifiedIds = ranked.filter((e) => e.score >= cutoffScore).map((e) => e.playerId);
+        const resetTotals = Object.fromEntries(qualifiedIds.map((id) => [id, 0]));
+
+        clearTimeout(lockTimer);
+        clearTimeout(retryTimer);
+        clearTimeout(lbTimer);
+        result = null;
+
+        await leaderboard.replaceTotals(resetTotals);
+        await commit({
+          state: 'LOBBY',
+          stage: 2,
+          stageStartIndex: startIndex,
+          questionIndex: startIndex,
+          endsAt: null,
+          paused: false,
+          remainingMs: null,
+          qualifiedIds,
+        });
+        const top20 = await leaderboard.top(20);
+        (io.of('/admin') as unknown as AdminIO).emit('admin:leaderboard', { top: top20 });
+        await safe(broadcastSnapshots(), 'snapshot broadcast failed');
+        await Promise.all(
+          players().map(async (p) => io.to(p.socketId).emit('leaderboard:update', { top: top20.slice(0, 10), me: await leaderboard.entry(p.playerId) })),
+        );
+        return { qualifiedCount: qualifiedIds.length, cutoffScore };
+      }),
+
+    resetGame: () =>
+      serial(async () => {
+        assertState('start a new game', ['FINISHED']);
+        clearTimeout(lockTimer);
+        clearTimeout(retryTimer);
+        clearTimeout(lbTimer);
+        result = null;
+
+        const resetRounds = (repo as RoundRepo).resetRounds;
+        if (resetRounds) await resetRounds.call(repo, gameId);
+
+        const keys = [K.leaderboard(gameId)];
+        for (const q of questions) {
+          keys.push(K.answers(q.id), K.verdicts(q.id), K.pending(q.id), K.bank(q.id), K.answerMeta(q.id));
+        }
+        await redis.del(...keys);
+
+        await commit({
+          state: 'LOBBY',
+          questionIndex: 0,
+          endsAt: null,
+          paused: false,
+          remainingMs: null,
+          skipped: [],
+          stage: 1,
+          stage1Count: null,
+          stageStartIndex: 0,
+          qualifiedIds: null,
+          runId: randomUUID(),
+        });
+        (io.of('/admin') as unknown as AdminIO).emit('admin:leaderboard', { top: [] });
+        await safe(broadcastSnapshots(), 'snapshot broadcast failed');
+        await Promise.all(
+          players().map(async (p) => io.to(p.socketId).emit('leaderboard:update', { top: [], me: null })),
+        );
       }),
 
     lockNow,
@@ -473,7 +619,10 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
     async recover() {
       await load();
       const q = current();
-      if (q) await hydrateAnswers(q);
+      if (q) {
+        await ensureRoundRow(q, s.state, null, s.endsAt);
+        await hydrateAnswers(q);
+      }
       // Questions already scored; the current one counts once its reveal has happened.
       const scoredCount = s.state === 'REVEAL' || s.state === 'FINISHED' ? s.questionIndex + 1 : s.questionIndex;
       if (scoredCount > 0 && (await leaderboard.top(1)).length === 0) await leaderboard.setTotals(await durableTotals(scoredCount));
@@ -497,7 +646,7 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
       }
       const { questionId, text } = parsed.data;
       const q = current();
-      if (s.state !== 'QUESTION_OPEN' || s.paused || q?.id !== questionId) return { questionId, accepted: false, reason: 'closed' };
+      if (s.state !== 'QUESTION_OPEN' || s.paused || q?.id !== questionId || isSpectator(playerId)) return { questionId, accepted: false, reason: 'closed' };
       const now = Date.now();
       if (s.endsAt === null || now > s.endsAt + SUBMIT_GRACE_MS) return { questionId, accepted: false, reason: 'late' };
       const normalized = normalize(text);

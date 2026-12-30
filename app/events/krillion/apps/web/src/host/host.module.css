@@ -202,7 +202,33 @@
 .buttons {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.625rem;
+}
+
+.stageBar {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.625rem;
+  border-top: 1px solid #2d4557;
+  padding-top: 0.75rem;
+}
+
+.inlineField {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.inlineField input {
+  width: 5.5rem;
+  padding: 0 0.625rem;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Queue and leaderboard */

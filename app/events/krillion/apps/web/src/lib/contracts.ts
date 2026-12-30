@@ -86,7 +86,7 @@ export interface ActiveQuestionSnapshot {
   id: string;
   text: string;
   maxPoints: number;
-  endsAt: number;
+  endsAt: number | null;
 }
 
 export interface StateSnapshotPayload {
@@ -101,6 +101,8 @@ export interface StateSnapshotPayload {
   myAnswer: string | null;
   myTotalScore: number;
   reveal: RevealPayload | null;
+  stage?: 1 | 2;
+  spectator?: boolean;
   /** [M1 alignment] Server-provided player count in lobby/room. */
   playerCount?: number;
   /** [M1 alignment] Server-provided current depth in meters. */

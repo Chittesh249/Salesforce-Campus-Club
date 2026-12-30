@@ -136,7 +136,7 @@ describe('startQuestion', () => {
     expect(env.fio.events('question:open')).toEqual([
       { questionId: 'q-1', text: 'Name a fruit that is red', maxPoints: 1000, endsAt: 1_030_000, serverNow: 1_000_000, index: 0, total: 2 },
     ]);
-    expect(await env.rm.getState()).toEqual({ state: 'QUESTION_OPEN', questionIndex: 0, endsAt: 1_030_000, paused: false });
+    expect(await env.rm.getState()).toEqual({ state: 'QUESTION_OPEN', questionIndex: 0, endsAt: 1_030_000, paused: false, stage: 1, stage1Count: null, qualifiedCount: null });
     const hash = await env.redis.hgetall(K.gameState('main'));
     expect(hash).toMatchObject({ state: 'QUESTION_OPEN', questionIndex: '0', endsAt: '1030000', paused: '0' });
     expect(await env.redis.hget(K.bank('q-1'), 'red apple')).toBe('a-apple');
@@ -385,7 +385,7 @@ describe('pause and resume', () => {
     await vi.advanceTimersByTimeAsync(60_000);
     expect(await stateOf(env.rm)).toBe('QUESTION_OPEN');
     await env.rm.resume();
-    expect(await env.rm.getState()).toEqual({ state: 'QUESTION_OPEN', questionIndex: 0, endsAt: 90_000, paused: false });
+    expect(await env.rm.getState()).toEqual({ state: 'QUESTION_OPEN', questionIndex: 0, endsAt: 90_000, paused: false, stage: 1, stage1Count: null, qualifiedCount: null });
     expect(sentOf(p1, 'state:snapshot').at(-1)).toMatchObject({ paused: false, question: { endsAt: 90_000 } });
 
     await vi.advanceTimersByTimeAsync(20_000 + SUBMIT_GRACE_MS - 1);
@@ -432,7 +432,7 @@ describe('recover', () => {
     await vi.advanceTimersByTimeAsync(5_000);
     const env2 = await restart(env);
 
-    expect(await env2.rm.getState()).toEqual({ state: 'QUESTION_OPEN', questionIndex: 0, endsAt: 30_000, paused: false });
+    expect(await env2.rm.getState()).toEqual({ state: 'QUESTION_OPEN', questionIndex: 0, endsAt: 30_000, paused: false, stage: 1, stage1Count: null, qualifiedCount: null });
     // Same roundId after restart, so the durable unique constraint still applies.
     expect(await env2.rm.submit('p1', { questionId: 'q-1', text: 'cherry' })).toMatchObject({ accepted: false, reason: 'duplicate' });
     await vi.advanceTimersByTimeAsync(25_000 + SUBMIT_GRACE_MS - 1);
@@ -503,6 +503,7 @@ describe('getSnapshot', () => {
       state: 'QUESTION_OPEN', serverNow: 1_000, questionIndex: 0, totalQuestions: 2,
       question: { id: 'q-1', text: 'Name a fruit that is red', maxPoints: 1000, endsAt: 30_000 },
       paused: false, remainingMs: 29_000, answered: true, myAnswer: 'Apple!', myTotalScore: 0, reveal: null,
+      stage: 1, spectator: false,
     });
     expect(await env.rm.getSnapshot('p2')).toMatchObject({ answered: false, myAnswer: null });
   });
@@ -626,5 +627,91 @@ describe('audit fixes', () => {
     await vi.waitFor(() => expect(saved).toHaveLength(5), { timeout: 2000 });
     expect(saved).toEqual(['QUESTION_OPEN', 'LOCKED', 'VERIFYING', 'SCORING', 'REVEAL']);
     expect(maxActive).toBe(1);
+  });
+
+  it('calls ensureRound before accepting submissions when the repo supports it', async () => {
+    const repo = createInMemoryRepo();
+    const order: string[] = [];
+    const ensureRound = vi.fn(async (row: { id?: string; gameId: string; questionId: string; state: string }) => {
+      order.push(`ensureRound:${row.id}:${row.questionId}:${row.state}`);
+      return { id: row.id ?? 'generated' };
+    });
+    const origCreate = repo.createSubmission.bind(repo);
+    repo.createSubmission = async (row) => {
+      order.push(`createSubmission:${row.roundId}:${row.questionId}`);
+      return origCreate(row);
+    };
+    const env = setup({ repo: Object.assign(repo, { ensureRound }) });
+    await env.rm.startQuestion();
+    const ack = await env.rm.submit('p1', { questionId: 'q-1', text: 'Apple' });
+    expect(ack.accepted).toBe(true);
+    const expectedRoundId = deriveRoundId('main', 'q-1');
+    expect(order).toEqual([
+      `ensureRound:${expectedRoundId}:q-1:QUESTION_OPEN`,
+      `createSubmission:${expectedRoundId}:q-1`,
+    ]);
+  });
+
+  it('advances top N including ties to Round 2, resets scores, and blocks spectators', async () => {
+    const env = setup();
+    await addPlayers(env.redis, 'p1', 'p2', 'p3');
+    const p1 = env.fio.connect('p1');
+    const p2 = env.fio.connect('p2');
+    const p3 = env.fio.connect('p3');
+
+    // Stage 1 with only the first question (q-1)
+    await env.rm.startQuestion({ stage1Count: 1 });
+    await env.rm.submit('p1', { questionId: 'q-1', text: 'Cherry' }); // unique -> 500
+    await env.rm.submit('p2', { questionId: 'q-1', text: 'Apple' }); // unique -> 500 (tie!)
+    await env.rm.submit('p3', { questionId: 'q-1', text: 'Banana' }); // invalid -> 0
+    await env.rm.lockNow();
+    await waitForState(env.rm, 'REVEAL');
+
+    await env.rm.startQuestion();
+    expect(await stateOf(env.rm)).toBe('FINISHED');
+
+    // Top 1 has score 500; both p1 and p2 tie at 500 so both advance!
+    const adv = await env.rm.advanceToStage2!(1);
+    expect(adv).toEqual({ qualifiedCount: 2, cutoffScore: 500 });
+    expect(await env.rm.getState()).toMatchObject({ state: 'LOBBY', stage: 2, questionIndex: 1, qualifiedCount: 2 });
+
+    // Round 2 scores reset to 0 and p3 is a spectator.
+    expect((await env.rm.getSnapshot('p1')).myTotalScore).toBe(0);
+    expect((await env.rm.getSnapshot('p1')).spectator).toBe(false);
+    expect((await env.rm.getSnapshot('p3')).spectator).toBe(true);
+
+    // Start Round 2 (q-2)
+    await env.rm.startQuestion();
+    expect((await env.rm.submit('p3', { questionId: 'q-2', text: 'Rust' }))).toEqual({ questionId: 'q-2', accepted: false, reason: 'closed' });
+    expect((await env.rm.submit('p1', { questionId: 'q-2', text: 'Rust' })).accepted).toBe(true);
+    expect((await env.rm.submit('p2', { questionId: 'q-2', text: 'Rust' })).accepted).toBe(true);
+    await env.rm.lockNow();
+    await waitForState(env.rm, 'REVEAL');
+
+    // Both tied in Q2 (2/2) => 0 points each, NOT carried over from Round 1 (500).
+    expect(sentOf(p1, 'round:reveal').at(-1)).toMatchObject({ points: 0, totalScore: 0 });
+    expect(sentOf(p2, 'round:reveal').at(-1)).toMatchObject({ points: 0, totalScore: 0 });
+    expect(sentOf(p3, 'round:reveal').at(-1)).toMatchObject({ valid: false, points: 0, totalScore: 0 });
+  });
+
+  it('resets a finished game to Round 1 lobby so players can play again', async () => {
+    const repo = createInMemoryRepo();
+    const resetRounds = vi.fn(async () => undefined);
+    const env = setup({ repo: Object.assign(repo, { resetRounds }) });
+    await addPlayers(env.redis, 'p1');
+    await env.rm.startQuestion({ stage1Count: 1 });
+    await env.rm.submit('p1', { questionId: 'q-1', text: 'Apple' });
+    await env.rm.lockNow();
+    await waitForState(env.rm, 'REVEAL');
+    await env.rm.startQuestion();
+    expect(await stateOf(env.rm)).toBe('FINISHED');
+
+    await env.rm.resetGame!();
+    expect(resetRounds).toHaveBeenCalledWith('main');
+    expect(await env.rm.getState()).toMatchObject({ state: 'LOBBY', stage: 1, questionIndex: 0 });
+
+    // Playing again uses a new runId so the same player can submit Q1 without hitting duplicate.
+    await env.rm.startQuestion();
+    expect((await env.rm.submit('p1', { questionId: 'q-1', text: 'Cherry' })).accepted).toBe(true);
   });
 });

@@ -9,9 +9,12 @@ import { Server, type ExtendedError } from 'socket.io';
 import type { IRepo, IVerification } from '@krillion/shared';
 import { registerAdmin } from './admin/index.js';
 import { registerAuthRoutes, socketAuth } from './auth/index.js';
+import type { KrillionRepo } from './db/contracts.js';
+import { createRepo } from './db/repo.js';
 import { createLeaderboard } from './leaderboard/index.js';
 import { createRoundManager, type RoundManager } from './realtime/roundManager.js';
 import { registerSocketHandlers } from './realtime/socketHandlers.js';
+import { createVerification } from './verification/index.js';
 import {
   createInMemoryRepo,
   createInMemoryVerification,
@@ -52,7 +55,7 @@ for (const [address, prefix] of [['::1', 128], ['fc00::', 7], ['fe80::', 10]] as
 const trustLocalProxy = (address: string, hop: number) => hop === 0 && localPeers.check(address, isIPv6(address) ? 'ipv6' : 'ipv4');
 
 const isUp = (check: Promise<unknown>): Promise<boolean> =>
-  Promise.race([check.then(() => true, () => false), sleep(HEALTH_TIMEOUT_MS, false, { ref: false })]);
+  Promise.race([check.then((v) => v !== false, () => false), sleep(HEALTH_TIMEOUT_MS, false, { ref: false })]);
 
 export function createServer(options: ServerOptions): GameServer {
   const { env, redis } = options;
@@ -72,7 +75,11 @@ export function createServer(options: ServerOptions): GameServer {
   app.register(cors, { origin: env.CORS_ORIGIN });
   registerAuthRoutes(app, { env, repo, redis });
   app.get('/api/health', async () => {
-    const [redisUp, dbUp] = await Promise.all([isUp(redis.ping()), isUp(repo.getGame(env.GAME_ID))]);
+    const dbCheck =
+      typeof (repo as Partial<KrillionRepo>).ping === 'function'
+        ? (repo as KrillionRepo).ping()
+        : repo.getGame(env.GAME_ID);
+    const [redisUp, dbUp] = await Promise.all([isUp(redis.ping()), isUp(dbCheck)]);
     return { ok: true, redis: redisUp, db: dbUp };
   });
 
@@ -126,16 +133,20 @@ async function main() {
     redisErrorLogged = false;
   });
 
-  // Plug the real modules in here. createRepo already exists but is not wired yet; M3 is still a placeholder:
-  //   const repo = createRepo(env.DATABASE_URL);                                  // M6, src/db/repo.ts
-  //   const verification = createVerification({ redis, repo });                   // M3, src/verification
-  //   createServer({ env, redis, repo, verification, registerAdmin: ... });
-  // Until they are wired createServer falls back to the in-memory stubs.
-  const server = createServer({ env, redis, registerAdmin: (deps) => registerAdmin({ ...deps, gameId: env.GAME_ID }) });
-  console.warn('Using in-memory stubs for repo and verification: data is lost on restart.');
+  const repo = createRepo(env.DATABASE_URL);
+  const verification = createVerification({ redis, repo });
+  const server = createServer({
+    env,
+    redis,
+    repo,
+    verification,
+    registerAdmin: (deps) => registerAdmin({ ...deps, gameId: env.GAME_ID }),
+  });
 
   const shutdown = async () => {
     await server.close();
+    await verification.close();
+    await repo.close();
     redis.disconnect();
     process.exit(0);
   };
@@ -147,6 +158,8 @@ async function main() {
     console.log(`Krillion server listening on port ${port}`);
   } catch (err) {
     console.error('Server failed to start:', err instanceof Error ? err.message : err);
+    await verification.close().catch(() => {});
+    await repo.close().catch(() => {});
     redis.disconnect();
     process.exit(1);
   }

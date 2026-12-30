@@ -6,14 +6,23 @@ import styles from "./host.module.css";
 type Tone = "calm" | "open" | "paused" | "attention";
 
 function describe(game: AdminState, view: HostView): { title: string; hint: string; tone: Tone } {
-  const last = game.questionIndex + 1 >= game.totalQuestions;
+  const stage = game.stage ?? 1;
+  const stageEnd = stage === 1 && game.stage1Count ? Math.min(game.stage1Count, game.totalQuestions) : game.totalQuestions;
+  const last = game.questionIndex + 1 >= stageEnd;
+  const hasRound2 = stage === 1 && (game.stage1Count ?? game.totalQuestions) < game.totalQuestions;
   switch (game.state) {
     case "LOBBY":
-      return { title: "Lobby open", hint: "Start when everyone has joined.", tone: "calm" };
+      return stage === 2
+        ? {
+            title: "Round 2 lobby",
+            hint: `${game.qualifiedCount ?? 0} finalists advance. Scores reset to 0.`,
+            tone: "calm",
+          }
+        : { title: "Round 1 lobby", hint: "Start when everyone has joined.", tone: "calm" };
     case "QUESTION_OPEN":
       return game.paused
         ? { title: "Paused", hint: "Players cannot answer until you resume.", tone: "paused" }
-        : { title: "Taking answers", hint: "Answers lock when the time runs out.", tone: "open" };
+        : { title: `Round ${stage} · Taking answers`, hint: "Answers lock when the time runs out.", tone: "open" };
     case "LOCKED":
     case "VERIFYING":
       return { title: "Checking answers", hint: "This takes a few seconds.", tone: "calm" };
@@ -26,9 +35,19 @@ function describe(game: AdminState, view: HostView): { title: string; hint: stri
     case "SCORING":
       return { title: "Scoring", hint: "Results appear in a moment.", tone: "calm" };
     case "REVEAL":
-      return { title: "Showing results", hint: last ? "That was the last question." : "Start the next question when players are ready.", tone: "calm" };
+      return {
+        title: "Showing results",
+        hint: last
+          ? hasRound2
+            ? "That was the last question of Round 1."
+            : "That was the last question."
+          : "Start the next question when players are ready.",
+        tone: "calm",
+      };
     case "FINISHED":
-      return { title: "Game finished", hint: "Players see the final leaderboard.", tone: "calm" };
+      return hasRound2
+        ? { title: "Round 1 finished", hint: "Choose Top N to advance finalists to Round 2, or start a new game.", tone: "calm" }
+        : { title: "Game finished", hint: "Players see the final leaderboard. You can start a new game.", tone: "calm" };
   }
 }
 
