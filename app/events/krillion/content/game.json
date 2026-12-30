@@ -6,7 +6,7 @@
       "position": 0,
       "text": "Name an AI chatbot or assistant",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept widely recognized AI chatbots, virtual assistants, and AI agents.",
         "acceptanceCriteria": [
@@ -342,7 +342,7 @@
       "position": 1,
       "text": "Name an AI model (LLM)",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept large language models and foundation model families.",
         "acceptanceCriteria": [
@@ -833,7 +833,7 @@
       "position": 2,
       "text": "Name a cybersecurity tool",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept antivirus, network security, SIEM/EDR, penetration testing, and forensics tools.",
         "acceptanceCriteria": [
@@ -1229,7 +1229,7 @@
       "position": 3,
       "text": "Name an AI image generator",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept AI image generation tools and diffusion/GAN image models.",
         "acceptanceCriteria": [
@@ -1630,7 +1630,7 @@
       "position": 4,
       "text": "Name an AI coding assistant",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept AI-powered coding assistants, IDE agents, and code-generation tools.",
         "acceptanceCriteria": [
@@ -2028,7 +2028,7 @@
       "position": 5,
       "text": "Name a messaging app",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept instant messaging apps and chat platforms (current or legacy).",
         "acceptanceCriteria": [
@@ -2431,7 +2431,7 @@
       "position": 6,
       "text": "Name a social media platform",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept social networks, microblogging, video-sharing, and community platforms.",
         "acceptanceCriteria": [
@@ -2959,7 +2959,7 @@
       "position": 7,
       "text": "Name a video conferencing tool",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept video call, online meeting, and web conferencing platforms.",
         "acceptanceCriteria": [
@@ -3287,7 +3287,7 @@
       "position": 8,
       "text": "Name a Microsoft 365 app",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept Microsoft 365 / Office 365 apps and services (current or retired).",
         "acceptanceCriteria": [
@@ -3617,7 +3617,7 @@
       "position": 9,
       "text": "Name a Google Workspace app",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept Google Workspace apps, admin/migration tools, and retired Workspace services.",
         "acceptanceCriteria": [
@@ -3897,7 +3897,7 @@
       "position": 10,
       "text": "Name a design tool",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept UI/UX, graphic design, illustration, vector, 3D, and prototyping tools.",
         "acceptanceCriteria": [
@@ -4357,7 +4357,7 @@
       "position": 11,
       "text": "Name a web browser",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept desktop, mobile, privacy, AI, and text-based web browsers.",
         "acceptanceCriteria": [
@@ -4748,7 +4748,7 @@
       "position": 12,
       "text": "Name a UPI or payment app",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept UPI apps, digital wallets, and mobile payment apps.",
         "acceptanceCriteria": [
@@ -5140,7 +5140,7 @@
       "position": 13,
       "text": "Name an AI voice assistant",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept voice assistants, smart speakers, and fictional/open-source voice assistants.",
         "acceptanceCriteria": [
@@ -5661,7 +5661,7 @@
       "position": 14,
       "text": "Name a programming language used for AI",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept programming languages, query languages, or domain languages used for AI.",
         "acceptanceCriteria": [
@@ -6170,7 +6170,7 @@
       "position": 15,
       "text": "Name an everyday app that uses AI",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept consumer apps and everyday digital tools that use AI.",
         "acceptanceCriteria": [
@@ -6949,7 +6949,7 @@
       "position": 16,
       "text": "Name a smart home device",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept smart home appliances, IoT sensors, hubs, and home devices.",
         "acceptanceCriteria": [
@@ -7698,7 +7698,7 @@
       "position": 17,
       "text": "Name a job AI could replace",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept professions, roles, or occupations that AI could automate or replace.",
         "acceptanceCriteria": [
@@ -8387,7 +8387,7 @@
       "position": 18,
       "text": "Name an AI buzzword",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept AI terminology, ML concepts, and popular AI buzzwords.",
         "acceptanceCriteria": [
@@ -9094,7 +9094,7 @@
       "position": 19,
       "text": "Name an AI company (AI chips & semiconductor ecosystem)",
       "maxPoints": 1000,
-      "durationS": 30,
+      "durationS": 25,
       "validationRules": {
         "instructions": "Accept AI chip makers, semiconductor companies, and AI hardware startups.",
         "acceptanceCriteria": [

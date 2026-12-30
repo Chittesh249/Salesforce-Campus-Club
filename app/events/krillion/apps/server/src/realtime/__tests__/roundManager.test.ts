@@ -78,14 +78,14 @@ interface Env {
 
 const managers: RoundManager[] = [];
 
-function setup(opts: { redis?: RedisLike; repo?: Repo; resolver?: Resolver | undefined; verification?: IVerification } = {}): Env {
+function setup(opts: { redis?: RedisLike; repo?: Repo; resolver?: Resolver | undefined; verification?: IVerification; revealDurationMs?: number } = {}): Env {
   const redis = opts.redis ?? createFakeRedis();
   const repo = opts.repo ?? createInMemoryRepo();
   const verification = opts.verification ?? createInMemoryVerification({ redis, repo, resolver: opts.resolver ?? defaultResolver });
   const fio = createFakeIO();
   const log = vi.fn();
   const rm = createRoundManager({
-    io: fio.io, redis, repo: repo as IRepo, verification, leaderboard: createLeaderboard({ redis, gameId: 'main' }), gameId: 'main', log,
+    io: fio.io, redis, repo: repo as IRepo, verification, leaderboard: createLeaderboard({ redis, gameId: 'main' }), gameId: 'main', revealDurationMs: opts.revealDurationMs, log,
   });
   managers.push(rm);
   return { redis, repo, verification, fio, rm, log };
@@ -713,5 +713,25 @@ describe('audit fixes', () => {
     // Playing again uses a new runId so the same player can submit Q1 without hitting duplicate.
     await env.rm.startQuestion();
     expect((await env.rm.submit('p1', { questionId: 'q-1', text: 'Cherry' })).accepted).toBe(true);
+  });
+
+  it('auto-advances continuously through a round when revealDurationMs is set', async () => {
+    const env = setup({ revealDurationMs: 40 });
+    await addPlayers(env.redis, 'p1');
+    await env.rm.startQuestion({ stage1Count: 2 });
+    await env.rm.submit('p1', { questionId: 'q-1', text: 'Apple' });
+    await env.rm.lockNow();
+    await waitForState(env.rm, 'REVEAL');
+
+    // Should automatically open Q2 after revealDurationMs without another startQuestion() call.
+    await waitForState(env.rm, 'QUESTION_OPEN');
+    expect((await env.rm.getState()).questionIndex).toBe(1);
+
+    await env.rm.lockNow();
+    await waitForState(env.rm, 'REVEAL');
+
+    // After the final question of Round 1, it should automatically transition to FINISHED.
+    await waitForState(env.rm, 'FINISHED');
+    expect(await stateOf(env.rm)).toBe('FINISHED');
   });
 });
