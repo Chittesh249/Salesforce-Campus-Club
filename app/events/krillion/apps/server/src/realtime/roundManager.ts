@@ -18,7 +18,7 @@ import {
 } from '@krillion/shared';
 import type { KrillionRepo } from '../db/contracts.js';
 import type { Leaderboard } from '../leaderboard/index.js';
-import { buildDistribution, rankTotals, scoreQuestion, type ScoredQuestion } from './scoring.js';
+import { buildDistribution, rankTotals, scoreQuestion, STAGE2_SPEED_BONUS_MAX, type ScoredQuestion } from './scoring.js';
 import { deriveSubmissionId, type AdminIO, type GameIO, type RedisLike } from './stubs.js';
 
 type RoundRepo = IRepo & Partial<Pick<KrillionRepo, 'ensureRound' | 'resetRounds'>>;
@@ -55,6 +55,7 @@ interface PersistedState {
   stageStartIndex: number;
   qualifiedIds: string[] | null;
   runId: string;
+  roundEndsAt: Record<string, number>;
 }
 
 interface RoundResult {
@@ -85,6 +86,7 @@ function parseState(h: Record<string, string>): PersistedState {
     stageStartIndex: Number(h.stageStartIndex ?? 0),
     qualifiedIds: h.qualifiedIds ? (JSON.parse(h.qualifiedIds) as string[]) : null,
     runId: h.runId ?? '',
+    roundEndsAt: h.roundEndsAt ? (JSON.parse(h.roundEndsAt) as Record<string, number>) : {},
   };
 }
 
@@ -105,6 +107,7 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
     stageStartIndex: 0,
     qualifiedIds: null,
     runId: '',
+    roundEndsAt: {},
   };
   let questions: Question[] = [];
   let loaded: Promise<void> | null = null;
@@ -183,6 +186,7 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
       'stageStartIndex', s.stageStartIndex,
       'qualifiedIds', s.qualifiedIds ? JSON.stringify(s.qualifiedIds) : '',
       'runId', s.runId,
+      'roundEndsAt', JSON.stringify(s.roundEndsAt),
     );
     // Non-blocking, but chained so the durable snapshots are written in transition order.
     const snapshot = { ...s, questionId: q?.id ?? null, roundId: q ? roundIdFor(q.id) : null, savedAt: Date.now() };
@@ -265,8 +269,14 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
     }
   }
 
+  const speedBonusFor = (q: Question) => {
+    if (s.stage !== 2) return undefined;
+    const endsAt = s.roundEndsAt[roundIdFor(q.id)] ?? s.endsAt;
+    return endsAt ? { endsAt, maxBonus: STAGE2_SPEED_BONUS_MAX } : undefined;
+  };
+
   async function buildResult(q: Question): Promise<RoundResult> {
-    const scored = await scoreQuestion(repo, q, roundIdFor(q.id));
+    const scored = await scoreQuestion(repo, q, roundIdFor(q.id), speedBonusFor(q));
     let canonicalById = await redis.hgetall(K.answerMeta(q.id));
     if (Object.keys(scored.countByAnswer).some((id) => !(id in canonicalById))) {
       canonicalById = { ...Object.fromEntries((await repo.getAnswers(q.id)).map((a) => [a.id, a.canonical])), ...canonicalById };
@@ -285,7 +295,7 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
     const start = opts?.fromIndex ?? s.stageStartIndex;
     for (const q of questions.slice(start, count)) {
       if (s.skipped.includes(q.id)) continue;
-      const { pointsByPlayer } = await scoreQuestion(repo, q, roundIdFor(q.id));
+      const { pointsByPlayer } = await scoreQuestion(repo, q, roundIdFor(q.id), speedBonusFor(q));
       for (const [id, p] of Object.entries(pointsByPlayer)) {
         if (id in totals || opts?.allPlayers || s.stage === 1 || s.qualifiedIds === null) {
           totals[id] = (totals[id] ?? 0) + p;
@@ -494,7 +504,15 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
       const now = Date.now();
       const endsAt = now + q.durationS * 1000;
       await ensureRoundRow(q, 'QUESTION_OPEN', now, endsAt);
-      await commit({ state: 'QUESTION_OPEN', questionIndex: next, endsAt, paused: false, remainingMs: null, stage1Count });
+      await commit({
+        state: 'QUESTION_OPEN',
+        questionIndex: next,
+        endsAt,
+        paused: false,
+        remainingMs: null,
+        stage1Count,
+        roundEndsAt: { ...s.roundEndsAt, [roundIdFor(q.id)]: endsAt },
+      });
       scheduleLock();
       io.emit('question:open', { questionId: q.id, text: q.text, maxPoints: q.maxPoints, endsAt, serverNow: now, index: next, total: questions.length });
     });
@@ -548,6 +566,7 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
           paused: false,
           remainingMs: null,
           qualifiedIds,
+          roundEndsAt: {},
         });
         const top20 = await leaderboard.top(20);
         (io.of('/admin') as unknown as AdminIO).emit('admin:leaderboard', { top: top20 });
@@ -588,6 +607,7 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
           stageStartIndex: 0,
           qualifiedIds: null,
           runId: randomUUID(),
+          roundEndsAt: {},
         });
         (io.of('/admin') as unknown as AdminIO).emit('admin:leaderboard', { top: [] });
         await safe(broadcastSnapshots(), 'snapshot broadcast failed');
@@ -627,7 +647,14 @@ export function createRoundManager(deps: RoundManagerDeps): RoundManager {
       serial(async () => {
         assertState('resume', ['QUESTION_OPEN']);
         if (!s.paused) throw new Error('Cannot resume: not paused');
-        await commit({ paused: false, endsAt: Date.now() + (s.remainingMs ?? 0), remainingMs: null });
+        const endsAt = Date.now() + (s.remainingMs ?? 0);
+        const q = current();
+        await commit({
+          paused: false,
+          endsAt,
+          remainingMs: null,
+          ...(q ? { roundEndsAt: { ...s.roundEndsAt, [roundIdFor(q.id)]: endsAt } } : {}),
+        });
         scheduleLock();
         await safe(broadcastSnapshots(), 'snapshot broadcast failed');
       }),
