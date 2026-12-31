@@ -684,13 +684,19 @@ describe('audit fixes', () => {
     await env.rm.startQuestion();
     expect((await env.rm.submit('p3', { questionId: 'q-2', text: 'Rust' }))).toEqual({ questionId: 'q-2', accepted: false, reason: 'closed' });
     expect((await env.rm.submit('p1', { questionId: 'q-2', text: 'Rust' })).accepted).toBe(true);
+    await new Promise((r) => setTimeout(r, 200));
     expect((await env.rm.submit('p2', { questionId: 'q-2', text: 'Rust' })).accepted).toBe(true);
     await env.rm.lockNow();
     await waitForState(env.rm, 'REVEAL');
 
-    // Both tied in Q2 (2/2) => 0 points each, NOT carried over from Round 1 (500).
-    expect(sentOf(p1, 'round:reveal').at(-1)).toMatchObject({ points: 0, totalScore: 0 });
-    expect(sentOf(p2, 'round:reveal').at(-1)).toMatchObject({ points: 0, totalScore: 0 });
+    // Both tied on answer in Q2 (2/2 => 0 base), but Round 2 adds speed bonus so faster p1 beats p2, and Round 1 (500) is not carried over.
+    const r1 = sentOf(p1, 'round:reveal').at(-1) as { points: number; totalScore: number };
+    const r2 = sentOf(p2, 'round:reveal').at(-1) as { points: number; totalScore: number };
+    expect(r1.points).toBeGreaterThan(0);
+    expect(r1.points).toBeLessThanOrEqual(200);
+    expect(r1.totalScore).toBe(r1.points);
+    expect(r1.points).toBeGreaterThan(r2.points);
+    expect(r2.totalScore).toBe(r2.points);
     expect(sentOf(p3, 'round:reveal').at(-1)).toMatchObject({ valid: false, points: 0, totalScore: 0 });
   });
 

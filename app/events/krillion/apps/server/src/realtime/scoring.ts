@@ -23,8 +23,20 @@ export interface ScoredQuestion {
   validTotal: number;
 }
 
+export const STAGE2_SPEED_BONUS_MAX = 200;
+
+export interface SpeedBonusConfig {
+  endsAt: number;
+  maxBonus: number;
+}
+
 // Scores one question purely from durable submissions and verdicts, so it gives the same result on every retry.
-export async function scoreQuestion(repo: IRepo, question: Question, roundId: string): Promise<ScoredQuestion> {
+export async function scoreQuestion(
+  repo: IRepo,
+  question: Question,
+  roundId: string,
+  speedBonus?: SpeedBonusConfig,
+): Promise<ScoredQuestion> {
   const [subs, verdicts] = await Promise.all([repo.getSubmissions(question.id), repo.getVerdicts(question.id)]);
   const verdictBySub = new Map(verdicts.map((v) => [v.submissionId, v.verdict]));
   const validAnswerIdByPlayer: Record<string, string | null> = {};
@@ -37,6 +49,15 @@ export async function scoreQuestion(repo: IRepo, question: Question, roundId: st
       return { playerId: s.playerId, raw: s.raw, normalized: s.normalized, submittedAt: s.submittedAt, answerId, verdict: verdict?.status ?? 'pending' };
     });
   const { pointsByPlayer, countByAnswer, validTotal } = computeRoundScores({ maxPoints: question.maxPoints, validAnswerIdByPlayer });
+  if (speedBonus && speedBonus.maxBonus > 0 && question.durationS > 0) {
+    const durationMs = question.durationS * 1000;
+    for (const r of rows) {
+      if (r.verdict !== 'valid') continue;
+      const remainingMs = Math.max(0, Math.min(durationMs, speedBonus.endsAt - r.submittedAt));
+      const bonus = Math.round((speedBonus.maxBonus * remainingMs) / durationMs);
+      pointsByPlayer[r.playerId] = (pointsByPlayer[r.playerId] ?? 0) + bonus;
+    }
+  }
   const byPlayer = new Map(rows.map((r) => [r.playerId, { ...r, score: pointsByPlayer[r.playerId] ?? 0 }]));
   return { byPlayer, pointsByPlayer, countByAnswer, validTotal };
 }
